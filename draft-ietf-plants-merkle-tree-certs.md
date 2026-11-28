@@ -1630,6 +1630,8 @@ A relying party whose latest trusted subtree ({{trusted-subtrees}}) in log `N` i
 
 If this landmark information becomes too stale, such a relying party SHOULD switch to advertising just the CA ID. In the above example, this would be `32473.100`.
 
+A relying party whose landmark information stays up-to-date can go long periods without receiving a standalone certificate from a given authenticating party (see {{landmark-relative-certificates-tls}}). To keep standalone certificates exercised and detect problems early, a relying party MAY choose to advertise just the CA ID on some connections.
+
 ### Timestamped Landmark Groups
 
 Landmark groups for a single CA, described above, allow relying parties to advertise one ID per supported CA. Depending on the number of trust anchors, this can be sufficient to efficiently represent relying party state. When needed, {{Section 6 of !I-D.ietf-tls-trust-anchor-ids}} describes how PKIs can use trust anchor groups that span multiple CAs. This section defines a variation of the versioning construction described in {{Section 6.1 of !I-D.ietf-tls-trust-anchor-ids}}, as applied to landmarks.
@@ -1652,7 +1654,7 @@ Given non-negative integers `V` and `T`, the group `base.V` contains standalone 
 
 If the CA has not been removed in the latest version, `V_max` is infinity, similar to the construction described in {{Section 6.1 of !I-D.ietf-tls-trust-anchor-ids}}. `T_min` and `T_max` are measured based on `start_time` and `tick_duration` as described above.
 
-A relying party sets `V` based on its current trust anchors and `T` based on the age of its landmark information. If its landmarks are too stale, it sends `base.V` without any landmark timestamp.
+A relying party sets `V` based on its current trust anchors and `T` based on the age of its landmark information. If its landmarks are too stale, it sends `base.V` without any landmark timestamp. To keep standalone certificates exercised, it MAY also choose to send just `base.V` on some connections, as described in {{single-log-landmark-groups}}.
 
 In some cases, the relying party's landmark information may only be partially up-to-date. The relying party, or its update service, may be unable to reach one CA in the group, e.g. due to a transient outage. This complicates timestamp-based strategies:
 
