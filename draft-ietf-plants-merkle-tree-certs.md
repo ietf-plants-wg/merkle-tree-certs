@@ -1466,7 +1466,7 @@ When verifying the signature of an X.509 certificate (Step (a)(1) of {{Section 6
 
 1. Let `expected_subtree_hash` be the result of evaluating the MTCProof's `inclusion_proof` for entry `index`, with hash `entry_hash`, of the subtree described by the MTCProof's `start` and `end`, following the procedure in {{evaluating-a-subtree-inclusion-proof}}. If evaluation fails, abort this process and fail verification.
 
-1. If `log_number`, `start`, and `end` match a trusted subtree ({{trusted-subtrees}}) for the CA, check that `expected_subtree_hash` is equal to the trusted subtree's hash. Return success if it matches and failure if it does not.
+1. If `log_number`, `start`, and `end` match a trusted subtree ({{trusted-subtrees}}) for the CA, check that `expected_subtree_hash` is equal to the trusted subtree's hash. If it does not match, return failure. If it matches, return success, or optionally continue to the next step, for example to exercise cosignature verification ({{single-log-landmark-groups}}).
 
 1. Otherwise, check that the MTCProof's `signatures` contain a sufficient set of valid signatures from cosigners to satisfy the relying party's cosigner requirements ({{trusted-cosigners}}). Unrecognized cosigners MUST be ignored.
 
@@ -1633,6 +1633,8 @@ A relying party whose latest trusted subtree ({{trusted-subtrees}}) in log `N` i
 If this landmark information becomes too stale, such a relying party SHOULD switch to advertising just the CA ID. In the above example, this would be `32473.100`.
 
 A relying party whose landmark information stays up-to-date can go long periods without receiving a standalone certificate from a given authenticating party (see {{landmark-relative-certificates-tls}}). To keep standalone certificates exercised and detect problems early, a relying party MAY choose to advertise just the CA ID on some connections.
+
+A standalone certificate received this way can still match one of the relying party's trusted subtrees, for example if it was constructed from a landmark subtree. {{verifying-certificate-signatures}} then accepts it by comparing the subtree hash, without checking cosignatures. To also exercise cosignature verification on those connections, a relying party MAY check the cosignatures after the subtree hash matches.
 
 ### Timestamped Landmark Groups
 
