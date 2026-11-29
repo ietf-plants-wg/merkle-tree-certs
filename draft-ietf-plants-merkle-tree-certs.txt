@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 29 May 2027                                          Apple Inc.
+Expires: 2 June 2027                                          Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                        25 November 2026
+                                                        29 November 2026
 
 
                         Merkle Tree Certificates
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 29 May 2027.
+   This Internet-Draft will expire on 2 June 2027.
 
 Copyright Notice
 
@@ -2615,6 +2615,12 @@ Table of Contents
    SHOULD switch to advertising just the CA ID.  In the above example,
    this would be 32473.100.
 
+   A relying party whose landmark information stays up-to-date can go
+   long periods without receiving a standalone certificate from a given
+   authenticating party (see Section 8.2).  To keep standalone
+   certificates exercised and detect problems early, a relying party MAY
+   choose to advertise just the CA ID on some connections.
+
 8.2.2.  Timestamped Landmark Groups
 
    Landmark groups for a single CA, described above, allow relying
@@ -2669,7 +2675,9 @@ Table of Contents
 
    A relying party sets V based on its current trust anchors and T based
    on the age of its landmark information.  If its landmarks are too
-   stale, it sends base.V without any landmark timestamp.
+   stale, it sends base.V without any landmark timestamp.  To keep
+   standalone certificates exercised, it MAY also choose to send just
+   base.V on some connections, as described in Section 8.2.1.
 
    In some cases, the relying party's landmark information may only be
    partially up-to-date.  The relying party, or its update service, may
