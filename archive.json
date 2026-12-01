@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-29T07:02:35.370620+00:00",
+  "timestamp": "2026-12-01T15:46:21.478161+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -24915,52 +24915,165 @@
       "id": "PR_kwDOJIBkVc8AAAABSkKD3Q",
       "title": "Allow sending a standalone certificate to keep it exercised",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/370",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "raycoll",
-      "authorAssociation": "NONE",
+      "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Adds a paragraph after the preference for landmark-relative certificates to allow an authenticating party to send a standalone certificate when a landmark-relative one is also usable, so that standalone certificates stay exercised.\n\nSee https://mailarchive.ietf.org/arch/msg/plants/mJNwdidFHpb9v7jM0FNQM0eqnnk/",
       "createdAt": "2026-11-28T13:55:30Z",
-      "updatedAt": "2026-11-28T14:38:46Z",
+      "updatedAt": "2026-11-29T17:24:06Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "321db60281ac36344c9917f2a5abbacf9ca6bc63",
       "headRepository": "raycoll/merkle-tree-certs",
       "headRefName": "exercise-standalone",
       "headRefOid": "72b59be2a0553762425cc55b93052a3c8219e230",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-11-29T17:24:06Z",
+      "mergedAt": "2026-11-29T17:24:06Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "da9221d8339f7ef1358ce5cab37cb6b76d78fb4d"
+      },
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABa9L6wA",
+          "commit": {
+            "abbreviatedOid": "72b59be"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-11-29T17:23:57Z",
+          "updatedAt": "2026-11-29T17:23:57Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 371,
       "id": "PR_kwDOJIBkVc8AAAABSkpUhg",
       "title": "Allow relying parties to keep standalone certificates exercised",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/371",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "raycoll",
-      "authorAssociation": "NONE",
+      "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Adds the relying-party counterpart to #370: a relying party MAY choose to advertise just the CA ID, or `base.V` for timestamped landmark groups, on some connections, so that standalone certificates stay exercised from its side as well.\n\nsee https://mailarchive.ietf.org/arch/msg/plants/mJNwdidFHpb9v7jM0FNQM0eqnnk/",
       "createdAt": "2026-11-28T14:52:27Z",
-      "updatedAt": "2026-11-28T14:52:27Z",
+      "updatedAt": "2026-11-29T17:23:36Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "321db60281ac36344c9917f2a5abbacf9ca6bc63",
       "headRepository": "raycoll/merkle-tree-certs",
       "headRefName": "exercise-standalone-relying-party",
       "headRefOid": "cffb71a30a431d6abc563e4b4e1e85772328da7e",
-      "closedAt": null,
+      "closedAt": "2026-11-29T17:19:26Z",
+      "mergedAt": "2026-11-29T17:19:26Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "6220436a0b5462037c4bfca6006d916d8fa9be9d"
+      },
+      "comments": [
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "> Oh interesting. I interpreted your mail to say that the server should vary its behavior rather than the client, but this works too.\r\n\r\n(Aha, you sent a second PR. Hadn't seen that one yet.)",
+          "createdAt": "2026-11-29T17:23:36Z",
+          "updatedAt": "2026-11-29T17:23:36Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABa9Kt9g",
+          "commit": {
+            "abbreviatedOid": "cffb71a"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Oh interesting. I interpreted your mail to say that the server should vary its behavior rather than the client, but this works too.",
+          "createdAt": "2026-11-29T17:18:24Z",
+          "updatedAt": "2026-11-29T17:18:24Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 372,
+      "id": "PR_kwDOJIBkVc8AAAABSxqrIA",
+      "title": "Allow relying parties to check cosignatures when a trusted subtree matches",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/372",
+      "state": "CLOSED",
+      "author": "VeriCommons",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "A relying party that advertises just the CA ID to keep standalone certificates exercised (#371) can still receive a standalone certificate whose subtree matches one of its trusted subtrees, for example one constructed from a landmark subtree. Verification then succeeds at the trusted subtree step without checking any cosignature, so the exercise never reaches cosignature verification. This lets the relying party continue to the cosignature check after the subtree hash matches. A mismatch still fails.\n\nI checked this with a test verifier and certificate. With a matching trusted subtree, a copy whose cosignature had one bit flipped was accepted under the current procedure and rejected with this change. A trusted subtree with a different hash was rejected in both.\n\nSee https://mailarchive.ietf.org/arch/msg/plants/BQEyHN7dA29ujji-gBs3_Mp2nlU/",
+      "createdAt": "2026-11-29T20:53:16Z",
+      "updatedAt": "2026-11-29T21:44:56Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "da9221d8339f7ef1358ce5cab37cb6b76d78fb4d",
+      "headRepository": "VeriCommons/merkle-tree-certs",
+      "headRefName": "patch-1",
+      "headRefOid": "2d8d08387fdaec467bdd2f200445d0f6e83c7599",
+      "closedAt": "2026-11-29T21:44:09Z",
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABa-DDUQ",
+          "commit": {
+            "abbreviatedOid": "2d8d083"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-29T21:21:04Z",
+          "updatedAt": "2026-11-29T21:31:18Z",
+          "comments": [
+            {
+              "originalPosition": 5,
+              "body": "I don't think this change works as-is because continuing on to the next step will then fail the RP's cosigner requirements. You would need the cosigner's requirements to be modified based on whether we saw a match or not.",
+              "createdAt": "2026-11-29T21:21:04Z",
+              "updatedAt": "2026-11-29T21:31:19Z"
+            },
+            {
+              "originalPosition": 13,
+              "body": "While, strictly speaking, this is possible, it's more the exception than the rule. I think one would more expect a CA to operate like this (numbers are just illustrative):\n\n1. As the CA validates certificate requests, it adds entries to the log.\n2. Every 1 second, the CA signs subtrees for the last 1 second's worth of issuance and mints standalone certificates for entries in that range.\n3. Every 1 hour, the CA publishes a landmark and mints landmark-relative certificates for entries over the last hour.\n\nThat means standalone certificates will generally be built over different, smaller subtrees than landmark-relative certificates. There are several reasons to expect this kind of flow:\n* The subscriber probably wants their standalone certificate immediately. They won't want to wait a whole hour for them.\n* The smaller subtrees give slightly smaller inclusion proofs. We can't use them for landmark-relative certificates because we need landmarks to be infrequent, but there's no problem with doing it for landmark-relative ones.\n\nThere has been _some_ interest in landmark-rooted standalones for CDNs that need to store tons and tons of certificates. But even then it's a little tricky getting the signatures out anyway. There's some discussion of this here: https://github.com/C2SP/C2SP/issues/397\n\nAnd so I suspect the exercising benefit here will be pretty negligible.",
+              "createdAt": "2026-11-29T21:31:15Z",
+              "updatedAt": "2026-11-29T21:31:19Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABa-ISkQ",
+          "commit": {
+            "abbreviatedOid": "2d8d083"
+          },
+          "author": "VeriCommons",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-29T21:43:24Z",
+          "updatedAt": "2026-11-29T21:43:24Z",
+          "comments": [
+            {
+              "originalPosition": 13,
+              "body": "Thanks, David, that makes sense. You're right that the step 12 requirements would have to depend on whether a trusted subtree matched, which makes this more than a small edit. And if standalone certificates are normally built over the per-checkpoint subtrees, a relying party that advertises just the CA ID will already reach the cosignature check, because those subtrees won't match its landmark subtrees. That leaves only landmark-rooted standalones, which as you say are the exception, so I'll close this.",
+              "createdAt": "2026-11-29T21:43:24Z",
+              "updatedAt": "2026-11-29T21:43:24Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
