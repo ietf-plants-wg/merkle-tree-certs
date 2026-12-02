@@ -2886,4 +2886,4 @@ In draft-04, there is no fast issuance mode. In draft-05, frequent, non-landmark
 
 - Remove references to old `trust_anchor_negotiation` certificate property.
 
-- Define the `TBSCERTIFICATELOGENTRY` PEM label.
+- Define the `TBS CERTIFICATE LOG ENTRY` PEM label.
