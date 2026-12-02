@@ -1068,6 +1068,10 @@ MTCLogEntry is an extensible structure. Future documents MAY define new values f
 
 An MTCLogEntry's size MUST NOT exceed 65535 (2<sup>16</sup>-1) bytes. TBSCertificateLogEntry does not include signatures and hashes public keys, so post-quantum algorithms do not contribute to this size.
 
+### Textual Encoding of TBSCertificateLogEntry {#tbscertificatelogentry-pem}
+
+When represented in the textual encoding defined in {{!RFC7468}}, a TBSCertificateLogEntry structure uses the `TBS CERTIFICATE LOG ENTRY` label. The encoded data MUST be a DER-encoded {{X.690}} TBSCertificateLogEntry, as defined in {{log-entries}}. Unlike `tbs_cert_entry_data`, this encoding includes the TBSCertificateLogEntry's identifier and length octets.
+
 ### Publishing Logs
 
 This protocol aims to enable monitors to detect misissued certificates by observing the issuance log. See {{transparency}}.
@@ -2881,3 +2885,5 @@ In draft-04, there is no fast issuance mode. In draft-05, frequent, non-landmark
 - Moved the landmark sequence publishing format to {{MTC-TLOG}}.
 
 - Remove references to old `trust_anchor_negotiation` certificate property.
+
+- Define the `TBS CERTIFICATE LOG ENTRY` PEM label.
