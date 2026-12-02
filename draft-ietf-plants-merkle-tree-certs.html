@@ -1048,7 +1048,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Benjamin, et al.</td>
-<td class="center">Expires 4 June 2027</td>
+<td class="center">Expires 5 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1061,12 +1061,12 @@ svg {
 <dd class="internet-draft">draft-ietf-plants-merkle-tree-certs-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-01" class="published">1 December 2026</time>
+<time datetime="2026-12-02" class="published">2 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-04">4 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-05">5 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1132,7 +1132,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 4 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 5 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1235,7 +1235,10 @@ svg {
                     <p id="section-toc.1-1.5.2.2.2.1.1"><a href="#section-5.2.1" class="auto internal xref">5.2.1</a>.  <a href="#name-log-entries" class="internal xref">Log Entries</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2.2.2">
-                    <p id="section-toc.1-1.5.2.2.2.2.1"><a href="#section-5.2.2" class="auto internal xref">5.2.2</a>.  <a href="#name-publishing-logs" class="internal xref">Publishing Logs</a></p>
+                    <p id="section-toc.1-1.5.2.2.2.2.1"><a href="#section-5.2.2" class="auto internal xref">5.2.2</a>.  <a href="#name-textual-encoding-of-tbscert" class="internal xref">Textual Encoding of TBSCertificateLogEntry</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2.2.3">
+                    <p id="section-toc.1-1.5.2.2.2.3.1"><a href="#section-5.2.3" class="auto internal xref">5.2.3</a>.  <a href="#name-publishing-logs" class="internal xref">Publishing Logs</a></p>
 </li>
                 </ul>
 </li>
@@ -3995,18 +3998,26 @@ TBSCertificateLogEntry ::= SEQUENCE {
 <p id="section-5.2.1-12">An MTCLogEntry's size <span class="bcp14">MUST NOT</span> exceed 65535 (2<sup>16</sup>-1) bytes. TBSCertificateLogEntry does not include signatures and hashes public keys, so post-quantum algorithms do not contribute to this size.<a href="#section-5.2.1-12" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="publishing-logs">
+<div id="tbscertificatelogentry-pem">
 <section id="section-5.2.2">
-          <h4 id="name-publishing-logs">
-<a href="#section-5.2.2" class="section-number selfRef">5.2.2. </a><a href="#name-publishing-logs" class="section-name selfRef">Publishing Logs</a>
+          <h4 id="name-textual-encoding-of-tbscert">
+<a href="#section-5.2.2" class="section-number selfRef">5.2.2. </a><a href="#name-textual-encoding-of-tbscert" class="section-name selfRef">Textual Encoding of TBSCertificateLogEntry</a>
           </h4>
-<p id="section-5.2.2-1">This protocol aims to enable monitors to detect misissued certificates by observing the issuance log. See <a href="#transparency" class="auto internal xref">Section 12.2</a>.<a href="#section-5.2.2-1" class="pilcrow">¶</a></p>
-<p id="section-5.2.2-2">This document does not prescribe a particular method of observing the issuance log. The access protocols do not affect certificate interoperability, and different applications could have different needs. For example, a PKI that authenticates public services might publicly serve issuance logs, while a PKI that authenticates a single organization's intranet services might keep the log private to the organization. Relying parties <span class="bcp14">SHOULD</span> define log serving requirements, including the allowed protocols and expected availability, as part of their policies on which CAs to support. See also <a href="#log-availability" class="auto internal xref">Section 10.3</a>.<a href="#section-5.2.2-2" class="pilcrow">¶</a></p>
-<p id="section-5.2.2-3">If a serving protocol supports serving only a portion of the log, relying party policies <span class="bcp14">SHOULD</span> include requirements on which portions to serve.<a href="#section-5.2.2-3" class="pilcrow">¶</a></p>
-<p id="section-5.2.2-4">For example, <span>[<a href="#MTC-TLOG" class="cite xref">MTC-TLOG</a>]</span> defines a profile for Merkle Tree Certificates that uses <span>[<a href="#TLOG-TILES" class="cite xref">TLOG-TILES</a>]</span>.<a href="#section-5.2.2-4" class="pilcrow">¶</a></p>
+<p id="section-5.2.2-1">When represented in the textual encoding defined in <span>[<a href="#RFC7468" class="cite xref">RFC7468</a>]</span>, a TBSCertificateLogEntry structure uses the <code>TBS CERTIFICATE LOG ENTRY</code> label. The encoded data <span class="bcp14">MUST</span> be a DER-encoded <span>[<a href="#X.690" class="cite xref">X.690</a>]</span> TBSCertificateLogEntry, as defined in <a href="#log-entries" class="auto internal xref">Section 5.2.1</a>. Unlike <code>tbs_cert_entry_data</code>, this encoding includes the TBSCertificateLogEntry's identifier and length octets.<a href="#section-5.2.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="publishing-logs">
+<section id="section-5.2.3">
+          <h4 id="name-publishing-logs">
+<a href="#section-5.2.3" class="section-number selfRef">5.2.3. </a><a href="#name-publishing-logs" class="section-name selfRef">Publishing Logs</a>
+          </h4>
+<p id="section-5.2.3-1">This protocol aims to enable monitors to detect misissued certificates by observing the issuance log. See <a href="#transparency" class="auto internal xref">Section 12.2</a>.<a href="#section-5.2.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-2">This document does not prescribe a particular method of observing the issuance log. The access protocols do not affect certificate interoperability, and different applications could have different needs. For example, a PKI that authenticates public services might publicly serve issuance logs, while a PKI that authenticates a single organization's intranet services might keep the log private to the organization. Relying parties <span class="bcp14">SHOULD</span> define log serving requirements, including the allowed protocols and expected availability, as part of their policies on which CAs to support. See also <a href="#log-availability" class="auto internal xref">Section 10.3</a>.<a href="#section-5.2.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-3">If a serving protocol supports serving only a portion of the log, relying party policies <span class="bcp14">SHOULD</span> include requirements on which portions to serve.<a href="#section-5.2.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-4">For example, <span>[<a href="#MTC-TLOG" class="cite xref">MTC-TLOG</a>]</span> defines a profile for Merkle Tree Certificates that uses <span>[<a href="#TLOG-TILES" class="cite xref">TLOG-TILES</a>]</span>.<a href="#section-5.2.3-4" class="pilcrow">¶</a></p>
 <ul class="normal ulEmpty">
-<li class="normal ulEmpty" id="section-5.2.2-5.1">
-              <p id="section-5.2.2-5.1.1"><strong>RFC Editor's Note:</strong> <span>[<a href="#MTC-TLOG" class="cite xref">MTC-TLOG</a>]</span> and other non-normative C2SP references cite this document and are themselves versioned. Ideally, the final RFC would reference C2SP versions that reference the final RFC. After the final RFC number is allocated, the authors can help coordinate the document clustering across those references, including tagging the appropriate versions of the C2SP documents.<a href="#section-5.2.2-5.1.1" class="pilcrow">¶</a></p>
+<li class="normal ulEmpty" id="section-5.2.3-5.1">
+              <p id="section-5.2.3-5.1.1"><strong>RFC Editor's Note:</strong> <span>[<a href="#MTC-TLOG" class="cite xref">MTC-TLOG</a>]</span> and other non-normative C2SP references cite this document and are themselves versioned. Ideally, the final RFC would reference C2SP versions that reference the final RFC. After the final RFC number is allocated, the authors can help coordinate the document clustering across those references, including tagging the appropriate versions of the C2SP documents.<a href="#section-5.2.3-5.1.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 </section>
@@ -4398,7 +4409,7 @@ struct {
 <a href="#section-6.4.3" class="section-number selfRef">6.4.3. </a><a href="#name-publishing-landmarks" class="section-name selfRef">Publishing Landmarks</a>
           </h4>
 <p id="section-6.4.3-1">Relying parties, and parties constructing landmark-relative certificates (<a href="#constructing-landmark-relative-certificates" class="auto internal xref">Section 6.4.4</a>), need to obtain the CA's active landmarks, including each landmark's tree size and expiration time. Relying parties additionally use them to determine the trusted subtrees (<a href="#trusted-subtrees" class="auto internal xref">Section 7.4</a>).<a href="#section-6.4.3-1" class="pilcrow">¶</a></p>
-<p id="section-6.4.3-2">This document does not prescribe a particular format or protocol for publishing a landmark sequence. As with issuance logs (<a href="#publishing-logs" class="auto internal xref">Section 5.2.2</a>), the access protocols do not affect certificate interoperability, and different applications could have different needs. Relying parties <span class="bcp14">SHOULD</span> define landmark publishing requirements, including the allowed protocols and expected availability, as part of their policies on which CAs to support.<a href="#section-6.4.3-2" class="pilcrow">¶</a></p>
+<p id="section-6.4.3-2">This document does not prescribe a particular format or protocol for publishing a landmark sequence. As with issuance logs (<a href="#publishing-logs" class="auto internal xref">Section 5.2.3</a>), the access protocols do not affect certificate interoperability, and different applications could have different needs. Relying parties <span class="bcp14">SHOULD</span> define landmark publishing requirements, including the allowed protocols and expected availability, as part of their policies on which CAs to support.<a href="#section-6.4.3-2" class="pilcrow">¶</a></p>
 <p id="section-6.4.3-3">A serving protocol that publishes landmarks <span class="bcp14">SHOULD</span> publish enough information to determine each active landmark's number, tree size, and expiration time.<a href="#section-6.4.3-3" class="pilcrow">¶</a></p>
 <p id="section-6.4.3-4">For example, <span>[<a href="#MTC-TLOG" class="cite xref">MTC-TLOG</a>]</span> defines a format for publishing active landmarks for Merkle Tree Certificates that use <span>[<a href="#TLOG-TILES" class="cite xref">TLOG-TILES</a>]</span>.<a href="#section-6.4.3-4" class="pilcrow">¶</a></p>
 </section>
@@ -4715,7 +4726,7 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
 <p id="section-7.5-3">This revocation allows the rest of a PKI to disregard old entries, even if they are not known to be expired. In particular:<a href="#section-7.5-3" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.5-4.1">
-            <p id="section-7.5-4.1.1">A relying party could permit a CA to skip serving old entries (see <a href="#publishing-logs" class="auto internal xref">Section 5.2.2</a>) if long-expired and revoked.<a href="#section-7.5-4.1.1" class="pilcrow">¶</a></p>
+            <p id="section-7.5-4.1.1">A relying party could permit a CA to skip serving old entries (see <a href="#publishing-logs" class="auto internal xref">Section 5.2.3</a>) if long-expired and revoked.<a href="#section-7.5-4.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-7.5-4.2">
             <p id="section-7.5-4.2.1">Newly-established monitors can skip processing long-expired and revoked entries.<a href="#section-7.5-4.2.1" class="pilcrow">¶</a></p>
@@ -4935,7 +4946,7 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
 <a href="#section-10.1.1" class="section-number selfRef">10.1.1. </a><a href="#name-certification-authority-cost" class="section-name selfRef">Certification Authority Costs</a>
           </h4>
 <p id="section-10.1.1-1">While Merkle Tree certificates expect CAs to operate logs, the costs of these logs are expected to be much lower than a CT log from <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> or <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>:<a href="#section-10.1.1-1" class="pilcrow">¶</a></p>
-<p id="section-10.1.1-2"><a href="#publishing-logs" class="auto internal xref">Section 5.2.2</a> does not constrain the API to the one defined in <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> or <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>. If the PKI uses a tile-based protocol, such as <span>[<a href="#TLOG-TILES" class="cite xref">TLOG-TILES</a>]</span> (profiled for Merkle Tree Certificates in <span>[<a href="#MTC-TLOG" class="cite xref">MTC-TLOG</a>]</span>), the issuance log benefits from the improved caching properties of such designs.<a href="#section-10.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-10.1.1-2"><a href="#publishing-logs" class="auto internal xref">Section 5.2.3</a> does not constrain the API to the one defined in <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> or <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>. If the PKI uses a tile-based protocol, such as <span>[<a href="#TLOG-TILES" class="cite xref">TLOG-TILES</a>]</span> (profiled for Merkle Tree Certificates in <span>[<a href="#MTC-TLOG" class="cite xref">MTC-TLOG</a>]</span>), the issuance log benefits from the improved caching properties of such designs.<a href="#section-10.1.1-2" class="pilcrow">¶</a></p>
 <p id="section-10.1.1-3">Unlike a CT log, an issuance log does not have public submission APIs. Log entries are only added by the CA directly. Costs are thus expected to scale with the CA's own issuance.<a href="#section-10.1.1-3" class="pilcrow">¶</a></p>
 <p id="section-10.1.1-4">A CA only needs to produce a digital signature for every checkpoint, rather than for every certificate. The lower signature rate requirements could allow more secure and/or economical key storage choices.<a href="#section-10.1.1-4" class="pilcrow">¶</a></p>
 <p id="section-10.1.1-5">Individual entries are kept small and do not scale with public key or signature sizes. This mitigates growth from post-quantum algorithms. Public keys in entries are replaced with fixed-sized hashes. There are no signatures in entries themselves, and only signatures on the very latest checkpoint are retained. Every new checkpoint completely subsumes the old checkpoint, so there is no need to retain older signatures. Likewise, a subtree is only signed if contained in another signed checkpoint.<a href="#section-10.1.1-5" class="pilcrow">¶</a></p>
@@ -5533,6 +5544,10 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
 <dt id="RFC6960">[RFC6960]</dt>
         <dd>
 <span class="refAuthor">Santesson, S.</span>, <span class="refAuthor">Myers, M.</span>, <span class="refAuthor">Ankney, R.</span>, <span class="refAuthor">Malpani, A.</span>, <span class="refAuthor">Galperin, S.</span>, and <span class="refAuthor">C. Adams</span>, <span class="refTitle">"X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP"</span>, <span class="seriesInfo">RFC 6960</span>, <span class="seriesInfo">DOI 10.17487/RFC6960</span>, <time datetime="2013-06" class="refDate">June 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6960">https://www.rfc-editor.org/rfc/rfc6960</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7468">[RFC7468]</dt>
+        <dd>
+<span class="refAuthor">Josefsson, S.</span> and <span class="refAuthor">S. Leonard</span>, <span class="refTitle">"Textual Encodings of PKIX, PKCS, and CMS Structures"</span>, <span class="seriesInfo">RFC 7468</span>, <span class="seriesInfo">DOI 10.17487/RFC7468</span>, <time datetime="2015-04" class="refDate">April 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7468">https://www.rfc-editor.org/rfc/rfc7468</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC8126">[RFC8126]</dt>
         <dd>
@@ -7640,6 +7655,9 @@ final version of this document.<a href="#appendix-E-1.1.1" class="pilcrow">¶</a
 </li>
           <li class="normal" id="appendix-E.20-1.4">
             <p id="appendix-E.20-1.4.1">Remove references to old <code>trust_anchor_negotiation</code> certificate property.<a href="#appendix-E.20-1.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.20-1.5">
+            <p id="appendix-E.20-1.5.1">Define the <code>TBS CERTIFICATE LOG ENTRY</code> PEM label.<a href="#appendix-E.20-1.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>

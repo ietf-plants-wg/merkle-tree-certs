@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 4 June 2027                                          Apple Inc.
+Expires: 5 June 2027                                          Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                         1 December 2026
+                                                         2 December 2026
 
 
                         Merkle Tree Certificates
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 4 June 2027.
+   This Internet-Draft will expire on 5 June 2027.
 
 Copyright Notice
 
@@ -102,7 +102,8 @@ Table of Contents
      5.1.  Certification Authority Identifiers
      5.2.  Issuance Logs
        5.2.1.  Log Entries
-       5.2.2.  Publishing Logs
+       5.2.2.  Textual Encoding of TBSCertificateLogEntry
+       5.2.3.  Publishing Logs
      5.3.  Cosigners
        5.3.1.  Signature Format
        5.3.2.  Signature Semantics
@@ -1409,7 +1410,16 @@ Table of Contents
    TBSCertificateLogEntry does not include signatures and hashes public
    keys, so post-quantum algorithms do not contribute to this size.
 
-5.2.2.  Publishing Logs
+5.2.2.  Textual Encoding of TBSCertificateLogEntry
+
+   When represented in the textual encoding defined in [RFC7468], a
+   TBSCertificateLogEntry structure uses the TBS CERTIFICATE LOG ENTRY
+   label.  The encoded data MUST be a DER-encoded [X.690]
+   TBSCertificateLogEntry, as defined in Section 5.2.1.  Unlike
+   tbs_cert_entry_data, this encoding includes the
+   TBSCertificateLogEntry's identifier and length octets.
+
+5.2.3.  Publishing Logs
 
    This protocol aims to enable monitors to detect misissued
    certificates by observing the issuance log.  See Section 12.2.
@@ -2034,7 +2044,7 @@ Table of Contents
 
    This document does not prescribe a particular format or protocol for
    publishing a landmark sequence.  As with issuance logs
-   (Section 5.2.2), the access protocols do not affect certificate
+   (Section 5.2.3), the access protocols do not affect certificate
    interoperability, and different applications could have different
    needs.  Relying parties SHOULD define landmark publishing
    requirements, including the allowed protocols and expected
@@ -2446,7 +2456,7 @@ Table of Contents
    even if they are not known to be expired.  In particular:
 
    *  A relying party could permit a CA to skip serving old entries (see
-      Section 5.2.2) if long-expired and revoked.
+      Section 5.2.3) if long-expired and revoked.
 
    *  Newly-established monitors can skip processing long-expired and
       revoked entries.
@@ -2813,7 +2823,7 @@ Table of Contents
    of these logs are expected to be much lower than a CT log from
    [RFC6962] or [RFC9162]:
 
-   Section 5.2.2 does not constrain the API to the one defined in
+   Section 5.2.3 does not constrain the API to the one defined in
    [RFC6962] or [RFC9162].  If the PKI uses a tile-based protocol, such
    as [TLOG-TILES] (profiled for Merkle Tree Certificates in
    [MTC-TLOG]), the issuance log benefits from the improved caching
@@ -3614,6 +3624,10 @@ Table of Contents
               Infrastructure Online Certificate Status Protocol - OCSP",
               RFC 6960, DOI 10.17487/RFC6960, June 2013,
               <https://www.rfc-editor.org/rfc/rfc6960>.
+
+   [RFC7468]  Josefsson, S. and S. Leonard, "Textual Encodings of PKIX,
+              PKCS, and CMS Structures", RFC 7468, DOI 10.17487/RFC7468,
+              April 2015, <https://www.rfc-editor.org/rfc/rfc7468>.
 
    [RFC8126]  Cotton, M., Leiba, B., and T. Narten, "Guidelines for
               Writing an IANA Considerations Section in RFCs", BCP 26,
@@ -4919,6 +4933,8 @@ Since draft-ietf-plants-merkle-tree-certs-08
 
    *  Remove references to old trust_anchor_negotiation certificate
       property.
+
+   *  Define the TBS CERTIFICATE LOG ENTRY PEM label.
 
 Authors' Addresses
 
