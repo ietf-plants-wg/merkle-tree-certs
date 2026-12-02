@@ -1070,7 +1070,7 @@ An MTCLogEntry's size MUST NOT exceed 65535 (2<sup>16</sup>-1) bytes. TBSCertifi
 
 ### Textual Encoding of TBSCertificateLogEntry {#tbscertificatelogentry-pem}
 
-When represented in the textual encoding defined in {{!RFC7468}}, a TBSCertificateLogEntry structure uses the `TBSCERTIFICATELOGENTRY` label. The encoded data MUST be a DER-encoded {{X.690}} TBSCertificateLogEntry, as defined in {{log-entries}}. Unlike `tbs_cert_entry_data`, this encoding includes the TBSCertificateLogEntry's identifier and length octets.
+When represented in the textual encoding defined in {{!RFC7468}}, a TBSCertificateLogEntry structure uses the `TBS CERTIFICATE LOG ENTRY` label. The encoded data MUST be a DER-encoded {{X.690}} TBSCertificateLogEntry, as defined in {{log-entries}}. Unlike `tbs_cert_entry_data`, this encoding includes the TBSCertificateLogEntry's identifier and length octets.
 
 ### Publishing Logs
 
