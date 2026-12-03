@@ -2044,7 +2044,7 @@ DEFINITIONS IMPLICIT TAGS ::=
 BEGIN
 
 IMPORTS
-  SIGNATURE-ALGORITHM, AlgorithmIdentifier{}
+  PUBLIC-KEY, SIGNATURE-ALGORITHM, AlgorithmIdentifier{}
   FROM AlgorithmInformation-2009 -- in [RFC5912]
     { iso(1) identified-organization(3) dod(6) internet(1)
       security(5) mechanisms(5) pkix(7) id-mod(0)
