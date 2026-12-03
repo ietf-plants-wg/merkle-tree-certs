@@ -1,0 +1,22 @@
+name: Check ASN.1
+
+"on":
+  pull_request: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  asn1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check ASN.1 in the MTC draft
+        uses: turbolight-solutions/glint/action@v0.0.9
+        with:
+          files: draft-ietf-plants-merkle-tree-certs.md
+          version: v0.0.9
+          upload: 'false'
