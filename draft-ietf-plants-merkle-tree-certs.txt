@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 5 June 2027                                          Apple Inc.
+Expires: 6 June 2027                                          Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                         2 December 2026
+                                                         3 December 2026
 
 
                         Merkle Tree Certificates
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 5 June 2027.
+   This Internet-Draft will expire on 6 June 2027.
 
 Copyright Notice
 
@@ -3588,9 +3588,9 @@ Table of Contents
    [I-D.ietf-tls-trust-anchor-ids]
               Beck, B., Benjamin, D., O'Brien, D., and K. Nekritz, "TLS
               Trust Anchor Identifiers", Work in Progress, Internet-
-              Draft, draft-ietf-tls-trust-anchor-ids-07, 1 November
+              Draft, draft-ietf-tls-trust-anchor-ids-08, 2 December
               2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
-              tls-trust-anchor-ids-07>.
+              tls-trust-anchor-ids-08>.
 
    [POSIX]    "IEEE/Open Group Standard for Information Technology--
               Portable Operating System Interface (POSIX™) Base
@@ -3812,7 +3812,7 @@ Appendix A.  ASN.1 Module
    BEGIN
 
    IMPORTS
-     SIGNATURE-ALGORITHM, AlgorithmIdentifier{}
+     PUBLIC-KEY, SIGNATURE-ALGORITHM, AlgorithmIdentifier{}
      FROM AlgorithmInformation-2009 -- in [RFC5912]
        { iso(1) identified-organization(3) dod(6) internet(1)
          security(5) mechanisms(5) pkix(7) id-mod(0)
