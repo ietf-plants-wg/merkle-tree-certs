@@ -15,8 +15,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Check ASN.1 in the MTC draft
-        uses: turbolight-solutions/glint/action@v0.0.9
+        uses: turbolight-solutions/glint/action@v0.0.10
         with:
           files: draft-ietf-plants-merkle-tree-certs.md
-          version: v0.0.9
+          version: v0.0.10
           upload: 'false'
