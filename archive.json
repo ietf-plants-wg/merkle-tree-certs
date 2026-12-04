@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-01T15:46:21.478161+00:00",
+  "timestamp": "2026-12-04T00:52:34.461616+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -4361,15 +4361,15 @@
       "id": "I_kwDOJIBkVc8AAAABfTOvsQ",
       "title": "Guidance for designated experts",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/364",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "davidben",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Per IANA feedback in https://mailarchive.ietf.org/arch/msg/plants/Z7VdjgAwzDN2ZroDotQTOFKygkQ/\n\nLooking around, TLS just has the expert look for a specification, but they have a very defined process for this.\nhttps://www.rfc-editor.org/info/rfc8447/#section-17\n\nIf we need to go quite that far, that'll probably need guidance from the chairs and folks. I would not expect these registries to get quite the amount of traffic that TLS does.\n\nIt also has this text in the registries themselves:\n\n> Note:  The role of the designated expert is described in [RFC 8447](https://www.rfc-editor.org/info/rfc8447/).\n>      The designated expert [[RFC8126](https://www.rfc-editor.org/info/rfc8126/)] ensures that the specification is\n>      publicly available.  It is sufficient to have an Internet-Draft\n>      (that is posted and never published as an RFC) or a document from\n>      another standards body, industry consortium, university site, etc.\n>      The expert may provide more in-depth reviews, but their approval\n>      should not be taken as an endorsement of the extension.\n\nRFC 9162 just has a very short instruction:\nhttps://www.rfc-editor.org/rfc/rfc9162.html#name-new-ct-related-registries:~:text=RFC%209162-,The%20designated%20expert(s)%20should%20review%20the%20public%20specification%20to%20ensure%20that%20it%20is%20detailed%20enough%20to%20ensure%20implementation%20interoperability.,-10.2.4.%20Log\n\nPKIX OID arcs ask that the registration be strongly related to the PKIX WG's work, but that's probably less analogous because it's just an OID arc.\nhttps://www.rfc-editor.org/info/rfc7299/#section-3",
       "createdAt": "2026-11-14T20:23:47Z",
-      "updatedAt": "2026-11-25T22:18:33Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-01T22:49:04Z",
+      "closedAt": "2026-12-01T22:49:03Z",
       "comments": [
         {
           "author": "rjb4standards",
@@ -24889,26 +24889,42 @@
       "id": "PR_kwDOJIBkVc8AAAABR9WKWQ",
       "title": "Add a short set of instructions for designated experts",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/369",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "davidben",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "From the meeting, it sounds like we don't need anything quite so long as TLS has. Fixes #364.",
       "createdAt": "2026-11-25T22:18:31Z",
-      "updatedAt": "2026-11-25T22:18:31Z",
+      "updatedAt": "2026-12-01T22:49:02Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "321db60281ac36344c9917f2a5abbacf9ca6bc63",
       "headRepository": "ietf-plants-wg/merkle-tree-certs",
       "headRefName": "designated-expert",
       "headRefOid": "4c726ddb37fee4c311ba52d342de1e361ea9d9b8",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-01T22:49:02Z",
+      "mergedAt": "2026-12-01T22:49:02Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "b8c465dfb34763c5473cbd4fef9541c178f4ecf3"
+      },
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABbhDZoA",
+          "commit": {
+            "abbreviatedOid": "4c726dd"
+          },
+          "author": "devonobrien",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-01T22:46:58Z",
+          "updatedAt": "2026-12-01T22:46:58Z",
+          "comments": []
+        }
+      ]
     },
     {
       "number": 370,
@@ -25072,6 +25088,218 @@
               "updatedAt": "2026-11-29T21:43:24Z"
             }
           ]
+        }
+      ]
+    },
+    {
+      "number": 373,
+      "id": "PR_kwDOJIBkVc8AAAABTmKw8g",
+      "title": "Define a PEM label for TBSCertificateLogEntry",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/373",
+      "state": "MERGED",
+      "author": "robstradling",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "A well-defined PEM label for TBSCertificateLogEntry would be really helpful for linters.",
+      "createdAt": "2026-12-02T15:57:07Z",
+      "updatedAt": "2026-12-02T21:12:55Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "b8c465dfb34763c5473cbd4fef9541c178f4ecf3",
+      "headRepository": "robstradling/merkle-tree-certs",
+      "headRefName": "tbscertificatelogentry_pem_label",
+      "headRefOid": "42d564c50cc8017e74b96a2db638533ea69f8c7a",
+      "closedAt": "2026-12-02T18:55:30Z",
+      "mergedAt": "2026-12-02T18:55:30Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "f99228887d21c084b004465ef4c6cabbf6c4b968"
+      },
+      "comments": [
+        {
+          "author": "robstradling",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "cc @CBonnell ",
+          "createdAt": "2026-12-02T16:13:57Z",
+          "updatedAt": "2026-12-02T16:13:57Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABbtVgeg",
+          "commit": {
+            "abbreviatedOid": "b9698a8"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-02T16:00:35Z",
+          "updatedAt": "2026-12-02T16:00:35Z",
+          "comments": [
+            {
+              "originalPosition": 6,
+              "body": "SGTM! Should it be \"TBSCERTIFICATELOGENTRY\" or \"TBSCERTIFICATE LOG ENTRY\"  or \"TBS CERTIFICATE LOG ENTRY\". Other PEM labels I've seen tend to have spaces, but then it's slightly unclear how many words this is...",
+              "createdAt": "2026-12-02T16:00:35Z",
+              "updatedAt": "2026-12-02T16:00:35Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABbtZLCQ",
+          "commit": {
+            "abbreviatedOid": "b9698a8"
+          },
+          "author": "devonobrien",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-02T16:04:06Z",
+          "updatedAt": "2026-12-02T16:04:06Z",
+          "comments": [
+            {
+              "originalPosition": 6,
+              "body": "Yeah, I\u2019m also cool with this addition. Since spaces are supported and this is designed to be a human-readable label, I\u2019m in favor of \u201cTBS CERTIFICATE LOG ENTRY\u201d but am fine with \u201cTBSCERTIFICATE LOG ENTRY\u201d if pedantry prevails.",
+              "createdAt": "2026-12-02T16:04:06Z",
+              "updatedAt": "2026-12-02T16:04:06Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABbtbSGg",
+          "commit": {
+            "abbreviatedOid": "b9698a8"
+          },
+          "author": "mcpherrinm",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-02T16:06:16Z",
+          "updatedAt": "2026-12-02T16:08:23Z",
+          "comments": [
+            {
+              "originalPosition": 6,
+              "body": "```suggestion\nWhen represented in the textual encoding defined in {{!RFC7468}}, a TBSCertificateLogEntry structure uses the `TBS CERTIFICATE LOG ENTRY` label. The encoded data MUST be a DER-encoded {{X.690}} TBSCertificateLogEntry, as defined in {{log-entries}}. Unlike `tbs_cert_entry_data`, this encoding includes the TBSCertificateLogEntry's identifier and length octets.\n```",
+              "createdAt": "2026-12-02T16:06:16Z",
+              "updatedAt": "2026-12-02T16:08:23Z"
+            },
+            {
+              "originalPosition": 16,
+              "body": "```suggestion\n- Define the `TBS CERTIFICATE LOG ENTRY` PEM label.\n```",
+              "createdAt": "2026-12-02T16:06:26Z",
+              "updatedAt": "2026-12-02T16:08:23Z"
+            },
+            {
+              "originalPosition": 6,
+              "body": "+1 to some spaces here. That aligns with other common types. Examples from RFC 7468 include \"ENCRYPTED PRIVATE KEY\" and \"CERTIFICATE REQUEST\"",
+              "createdAt": "2026-12-02T16:08:20Z",
+              "updatedAt": "2026-12-02T16:08:23Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABbtg3Uw",
+          "commit": {
+            "abbreviatedOid": "b9698a8"
+          },
+          "author": "robstradling",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-02T16:11:45Z",
+          "updatedAt": "2026-12-02T16:11:46Z",
+          "comments": [
+            {
+              "originalPosition": 6,
+              "body": "No objection to spaces, although if the structure name is not translated directly to a single upper-case then I wonder if \"BEGIN TBS \" should actually be \"BEGIN T B S \" or \"BEGIN TO BE SIGNED \" or...?  But maybe I'm overthinking this.  :-)",
+              "createdAt": "2026-12-02T16:11:46Z",
+              "updatedAt": "2026-12-02T16:11:46Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABbvsA8g",
+          "commit": {
+            "abbreviatedOid": "42d564c"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-02T18:55:22Z",
+          "updatedAt": "2026-12-02T18:55:22Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABbvuJ5g",
+          "commit": {
+            "abbreviatedOid": "b9698a8"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-02T18:57:41Z",
+          "updatedAt": "2026-12-02T18:57:41Z",
+          "comments": [
+            {
+              "originalPosition": 6,
+              "body": "There's also \"BEGIN MTC LOG ENTRY\" and store the whole typed MTCLogEntry structure instead of the TBSCertificateLogEntry, but I too am overthinking this.",
+              "createdAt": "2026-12-02T18:57:41Z",
+              "updatedAt": "2026-12-02T18:57:41Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 374,
+      "id": "PR_kwDOJIBkVc8AAAABT9gPhQ",
+      "title": "Add action that checks ASN.1 by using glint",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/374",
+      "state": "MERGED",
+      "author": "egudzenko",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Per Luke\u2019s request, here is an action that checks ASN.1.\nhttps://github.com/egudzenko/merkle-tree-certs/pull/1 - example how it works.\n\nSadly, it does not tell us why we got the error because Bash exits immediately with the -e flag and we don't reach the logging line. I think I will create a PR to fix that soon.\n\nAll props to the author of glint, @CBonnell",
+      "createdAt": "2026-12-03T20:37:48Z",
+      "updatedAt": "2026-12-03T21:23:21Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "bd7bfa5cb4f6d53907340946ec81ae13934a0c85",
+      "headRepository": "egudzenko/merkle-tree-certs",
+      "headRefName": "main",
+      "headRefOid": "5a96d4cacf460a398ce44e53fbaad65184ad4fed",
+      "closedAt": "2026-12-03T21:23:21Z",
+      "mergedAt": "2026-12-03T21:23:21Z",
+      "mergedBy": "lukevalenta",
+      "mergeCommit": {
+        "oid": "48c051ac2fb3cb6540dda67057ab42cb85b6cf19"
+      },
+      "comments": [
+        {
+          "author": "egudzenko",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "https://github.com/turbolight-solutions/glint/pull/19 - PR to show the exact reason why linter failed.",
+          "createdAt": "2026-12-03T20:54:06Z",
+          "updatedAt": "2026-12-03T20:54:06Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABcEkDWw",
+          "commit": {
+            "abbreviatedOid": "5a96d4c"
+          },
+          "author": "lukevalenta",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Nice, thanks for this! ",
+          "createdAt": "2026-12-03T21:22:33Z",
+          "updatedAt": "2026-12-03T21:22:33Z",
+          "comments": []
         }
       ]
     }
