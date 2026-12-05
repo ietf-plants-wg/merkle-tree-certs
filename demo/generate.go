@@ -242,7 +242,6 @@ func generate(args []string) error {
 		if props == nil {
 			props = &CertificatePropertyList{}
 			if info.landmarkNum > 0 {
-				props.TrustAnchorNegotiation = true
 				props.TrustAnchorID = slices.Clip(config.ID)
 				props.TrustAnchorID = appendBase128(props.TrustAnchorID, 1)
 				props.TrustAnchorID = appendBase128(props.TrustAnchorID, uint32(config.LogNumber))
