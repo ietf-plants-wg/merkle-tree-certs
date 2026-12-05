@@ -549,9 +549,8 @@ func CreateCACertificate(config *CAConfig, cosigner *Cosigner) ([]byte, error) {
 }
 
 const (
-	propertyTrustAnchorID          = 0
-	propertyTrustAnchorGroups      = 1
-	propertyTrustAnchorNegotiation = 2
+	propertyTrustAnchorID     = 0
+	propertyTrustAnchorGroups = 1
 )
 
 func MarshalCertificatePropertyList(l *CertificatePropertyList) ([]byte, error) {
@@ -581,10 +580,6 @@ func MarshalCertificatePropertyList(l *CertificatePropertyList) ([]byte, error) 
 					}
 				})
 			})
-		}
-		if l.TrustAnchorNegotiation {
-			props.AddUint16(propertyTrustAnchorNegotiation)
-			props.AddUint16LengthPrefixed(func(child *cryptobyte.Builder) {})
 		}
 	})
 	return b.Bytes()

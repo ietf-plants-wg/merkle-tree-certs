@@ -84,7 +84,6 @@
         {
           "Checkpoint": "standalone",
           "OverrideCertificatePropertyList": {
-            "TrustAnchorNegotiation": true,
             "TrustAnchorID": "32473.12",
             "TrustAnchorGroups": ["32473.34", "32473.{56-78}.{90-}"]
           }

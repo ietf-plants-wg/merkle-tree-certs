@@ -256,9 +256,8 @@ type Cosignature struct {
 }
 
 type CertificatePropertyList struct {
-	TrustAnchorID          TrustAnchorID
-	TrustAnchorGroups      []TrustAnchorIDPattern
-	TrustAnchorNegotiation bool
+	TrustAnchorID     TrustAnchorID
+	TrustAnchorGroups []TrustAnchorIDPattern
 }
 
 func parseBase128(in []byte) (ret uint32, rest []byte, ok bool) {
