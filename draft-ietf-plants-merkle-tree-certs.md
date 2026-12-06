@@ -156,8 +156,8 @@ informative:
 
   MTC-TLOG:
     title: Merkle Tree Certificates With Tiled Transparency Logs
-    target: https://c2sp.org/mtc-tlog@v0.1.0
-    date: October 2026
+    target: https://c2sp.org/mtc-tlog@v0.2.0
+    date: December 2026
     author:
       org: C2SP
 
