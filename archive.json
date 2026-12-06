@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-04T00:52:34.461616+00:00",
+  "timestamp": "2026-12-06T07:09:57.618134+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -25302,6 +25302,42 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 375,
+      "id": "PR_kwDOJIBkVc8AAAABUeeXng",
+      "title": "Remove TrustAnchorNegotiation from demo CertificatePropertyList",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/375",
+      "state": "MERGED",
+      "author": "digirenpeter",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/368 removed the document references for `trust_anchor_negotiation`. \n\nThis PR removes `TrustAnchorNegotiation` and `propertyTrustAnchorNegotiation` from `demo/` and the sample `demo/mtc.json` config so generated `CERTIFICATE PROPERTIES` blocks match the current draft.",
+      "createdAt": "2026-12-05T23:29:41Z",
+      "updatedAt": "2026-12-05T23:31:33Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "233135b0872380d610091585b63292229f5a295f",
+      "headRepository": "digirenpeter/merkle-tree-certs",
+      "headRefName": "remove-trust-anchor-negotiation",
+      "headRefOid": "769dbd7b5cf81f02a6dd78e8b13f9e5f6774d10d",
+      "closedAt": "2026-12-05T23:31:33Z",
+      "mergedAt": "2026-12-05T23:31:33Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "b11b283b8f2418e329ec101d56e90fd78ef264bd"
+      },
+      "comments": [
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Ah thanks! Forgot about that part.",
+          "createdAt": "2026-12-05T23:31:22Z",
+          "updatedAt": "2026-12-05T23:31:22Z"
+        }
+      ],
+      "reviews": []
     }
   ]
 }
