@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 8 June 2027                                          Apple Inc.
+Expires: 9 June 2027                                          Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                         5 December 2026
+                                                         6 December 2026
 
 
                         Merkle Tree Certificates
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 8 June 2027.
+   This Internet-Draft will expire on 9 June 2027.
 
 Copyright Notice
 
@@ -3745,7 +3745,7 @@ Table of Contents
               <https://letsencrypt.org/stats/>.
 
    [MTC-TLOG] C2SP, "Merkle Tree Certificates With Tiled Transparency
-              Logs", October 2026, <https://c2sp.org/mtc-tlog@v0.1.0>.
+              Logs", December 2026, <https://c2sp.org/mtc-tlog@v0.2.0>.
 
    [RFC6962]  Laurie, B., Langley, A., and E. Kasper, "Certificate
               Transparency", RFC 6962, DOI 10.17487/RFC6962, June 2013,
