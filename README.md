@@ -1,4 +1,4 @@
-<!-- regenerate: on (set to off if you edit this file) -->
+<!-- regenerate: off (set to off if you edit this file) -->
 
 # Merkle Tree Certificates
 
@@ -8,6 +8,11 @@ This is the working area for the IETF [PLANTS Working Group](https://datatracker
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs)
 * [Working Group Draft](https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs)
 * [Compare Editor's Copy to Working Group Draft](https://ietf-plants-wg.github.io/merkle-tree-certs/#go.draft-ietf-plants-merkle-tree-certs.diff)
+
+## Deployment Guides
+
+* [Certificate Agility for HTTP Servers](https://github.com/tlswg/tls-trust-anchor-ids/blob/main/certificate-agility.md) - A guide to serving Merkle Tree Certificates, focused on HTTP servers
+* Post-Quantum Web PKI Beyond Browsers (*Coming soon*) - A guide to verifying Merkle Tree Certificates, focused on HTTP clients with simpler needs than browsers
 
 
 ## Contributing
