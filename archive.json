@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-06T07:09:57.618134+00:00",
+  "timestamp": "2026-12-08T10:44:39.871048+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -25338,6 +25338,48 @@
         }
       ],
       "reviews": []
+    },
+    {
+      "number": 376,
+      "id": "PR_kwDOJIBkVc8AAAABU-HL2A",
+      "title": "Link to the deployment guide in the TAI repo",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/376",
+      "state": "MERGED",
+      "author": "davidben",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "~~Depends on https://github.com/tlswg/tls-trust-anchor-ids/pull/154, otherwise the link is broken.~~",
+      "createdAt": "2026-12-07T23:48:20Z",
+      "updatedAt": "2026-12-08T00:03:10Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "baaf15861554da030a1193bf0415969ec253e4fa",
+      "headRepository": "ietf-plants-wg/merkle-tree-certs",
+      "headRefName": "deployment-guide",
+      "headRefOid": "8dc1d68303b8b28c48c551b44a4772bad1dcbbaa",
+      "closedAt": "2026-12-08T00:03:06Z",
+      "mergedAt": "2026-12-08T00:03:06Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "e41014c939a513f7a961d5f2336dea259951cb5d"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABc3G59Q",
+          "commit": {
+            "abbreviatedOid": "8dc1d68"
+          },
+          "author": "lukevalenta",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-08T00:02:30Z",
+          "updatedAt": "2026-12-08T00:02:30Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
