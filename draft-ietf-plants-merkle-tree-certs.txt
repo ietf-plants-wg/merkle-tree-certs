@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 9 June 2027                                          Apple Inc.
+Expires: 16 June 2027                                         Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                         6 December 2026
+                                                        13 December 2026
 
 
                         Merkle Tree Certificates
@@ -26,9 +26,10 @@ Abstract
    large post-quantum signature algorithms, while still achieving
    comparable security properties to existing X.509 constructions and
    Certificate Transparency.  Merkle Tree certificates additionally
-   admit an optional size optimization that avoids signatures
-   altogether, at the cost of only applying to up-to-date relying
-   parties and older certificates.
+   support an optional size optimization, called landmark-relative
+   certificates.  Landmark-relative certificates avoid signatures
+   altogether, at the cost of a construction delay and only being
+   verifiable by sufficiently up-to-date relying parties.
 
 About This Document
 
@@ -63,7 +64,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 9 June 2027.
+   This Internet-Draft will expire on 16 June 2027.
 
 Copyright Notice
 
@@ -143,31 +144,32 @@ Table of Contents
      10.3.  Log Availability
      10.4.  Certificate Renewal
    11. Privacy Considerations
-   12. Security Considerations
-     12.1.  Authenticity
-     12.2.  Transparency
-       12.2.1.  Log Failures
-       12.2.2.  Limiting Issuance Logs
-     12.3.  Public Key Hashes
-     12.4.  Non-Repudiation
-     12.5.  Extensibility
-     12.6.  Certificate Malleability
-     12.7.  Revocation
-     12.8.  Signature Domain Separation
-     12.9.  Subordinate Certification Authorities
-   13. IANA Considerations
-     13.1.  Additions to Existing Registries
-       13.1.1.  Module Identifier
-       13.1.2.  Algorithm
-       13.1.3.  Certificate Extension
-       13.1.4.  Link Relation Type
-     13.2.  New Registries
-       13.2.1.  MTC Log Entry Types
-       13.2.2.  MTC Log Entry Extension Types
-       13.2.3.  MTC CA Identifier Child Components
-   14. References
-     14.1.  Normative References
-     14.2.  Informative References
+   12. Implementation Status
+   13. Security Considerations
+     13.1.  Authenticity
+     13.2.  Transparency
+       13.2.1.  Log Failures
+       13.2.2.  Limiting Issuance Logs
+     13.3.  Public Key Hashes
+     13.4.  Non-Repudiation
+     13.5.  Extensibility
+     13.6.  Certificate Malleability
+     13.7.  Revocation
+     13.8.  Signature Domain Separation
+     13.9.  Subordinate Certification Authorities
+   14. IANA Considerations
+     14.1.  Additions to Existing Registries
+       14.1.1.  Module Identifier
+       14.1.2.  Algorithm
+       14.1.3.  Certificate Extension
+       14.1.4.  Link Relation Type
+     14.2.  New Registries
+       14.2.1.  MTC Log Entry Types
+       14.2.2.  MTC Log Entry Extension Types
+       14.2.3.  MTC CA Identifier Child Components
+   15. References
+     15.1.  Normative References
+     15.2.  Informative References
    Appendix A.  ASN.1 Module
    Appendix B.  Merkle Tree Structure
      B.1.  Binary Representations
@@ -208,6 +210,7 @@ Table of Contents
      Since draft-ietf-plants-merkle-tree-certs-06
      Since draft-ietf-plants-merkle-tree-certs-07
      Since draft-ietf-plants-merkle-tree-certs-08
+     Since draft-ietf-plants-merkle-tree-certs-09
    Authors' Addresses
 
 1.  Introduction
@@ -234,26 +237,24 @@ Table of Contents
    Most of a log's costs scale with the total storage size of the log.
    Each log entry contains both a public key, and a signature from the
    CA.  With larger public keys and signatures, the size of each log
-   entry will grow.
-
-   Additionally, as PKIs transition to shorter-lived certificates
-   [CABF-153] [CABF-SC081], the rate at which entries are added to the
-   log will increase.
+   entry will grow.  Additionally, as PKIs transition to shorter-lived
+   certificates [CABF-153] [CABF-SC081], the rate at which entries are
+   added to the log will increase.
 
    This document introduces Merkle Tree Certificates (MTCs), a new form
-   of X.509 certificate that integrates logging with certificate
-   issuance.  Each CA maintains logs of everything it issues, signing
-   views of its logs to assert it has issued the contents.  The CA
-   signature is combined with cosignatures from other parties who verify
-   correct operation and optionally mirror the logs.  These signatures,
-   together with an inclusion proof for an individual entry, constitute
-   a certificate.
+   of X.509 certificate based on Merkle Trees [MERKLE87] that integrates
+   logging with certificate issuance.  Each CA maintains logs of
+   everything it issues, signing views of its logs to assert it has
+   issued the contents.  The CA signature is combined with cosignatures
+   from other parties who verify correct operation and optionally mirror
+   the logs.  These signatures, together with an inclusion proof for an
+   individual entry, constitute a certificate.
 
    This achieves the following:
 
    *  Log entries do not scale with public key and signature sizes.
       Entries replace public keys with hashes and do not contain
-      signatures, while preserving non-repudiability (Section 12.4).
+      signatures, while preserving non-repudiability (Section 13.4).
 
    *  Long-expired entries can be revoked from relying parties in bulk
       (see Section 7.5).  This allows logging and monitoring
@@ -606,7 +607,7 @@ Table of Contents
    In implementations using fixed-width integers, BIT_CEIL(end - start)
    above may exceed end and potentially overflow.  For example, if start
    is zero and end is 2^63+1, BIT_CEIL(end - start) is 2^64.  The
-   following is an example C++ implementation that handles this
+   following is an example C++20 implementation that handles this
    condition.
 
    bool is_valid_subtree(uint64_t start, uint64_t end) {
@@ -1158,7 +1159,7 @@ Table of Contents
    splits the interval by that ancestor's left and right children and
    returns the lowest common ancestor of each half.
 
-   The following Python code implements this procedure:
+   The following Python 3 code implements this procedure:
 
    def find_subtrees(start, end):
        """ Returns a pair of subtrees that efficiently cover
@@ -1254,9 +1255,9 @@ Table of Contents
       These OIDs may be used to advertise a series of landmarks at once.
 
    Future extensions to this protocol MAY define further allocations by
-   adding to the registry defined in Section 13.2.3.
+   adding to the registry defined in Section 14.2.3.
 
-   The CA's ID determine's the CA's PKIX distinguished name using the
+   The CA's ID determines the CA's PKIX distinguished name using the
    construction described in Section 4.1 of
    [I-D.ietf-tls-trust-anchor-ids].
 
@@ -1300,7 +1301,7 @@ Table of Contents
    is not the current log.  Logs before the current log may have
    historical entries.  Logs after the current log MUST be empty.  A CA
    MAY increment its current log number as part of recovering from
-   certain operational failures.  See Section 12.2.1 for further
+   certain operational failures.  See Section 13.2.1 for further
    discussion.
 
 5.2.1.  Log Entries
@@ -1402,8 +1403,8 @@ Table of Contents
 
    MTCLogEntry is an extensible structure.  Future documents MAY define
    new values for MTCLogEntryType or MTCLogEntryExtensionType by adding
-   to the registries defined in Section 13.2.1 and Section 13.2.2,
-   respectively.  See Section 5.4 and Section 12.5 for additional
+   to the registries defined in Section 14.2.1 and Section 14.2.2,
+   respectively.  See Section 5.4 and Section 13.5 for additional
    discussion.
 
    An MTCLogEntry's size MUST NOT exceed 65535 (2^16-1) bytes.
@@ -1422,7 +1423,7 @@ Table of Contents
 5.2.3.  Publishing Logs
 
    This protocol aims to enable monitors to detect misissued
-   certificates by observing the issuance log.  See Section 12.2.
+   certificates by observing the issuance log.  See Section 13.2.
 
    This document does not prescribe a particular method of observing the
    issuance log.  The access protocols do not affect certificate
@@ -1481,7 +1482,7 @@ Table of Contents
    Following the principle of key separation [KeyReuse], cosigner keys
    SHOULD NOT be used for purposes outside this document.  Additional
    uses MAY be defined but MUST NOT overlap with the signature format
-   defined in Section 5.3.1.  See Section 12.8 for additional
+   defined in Section 5.3.1.  See Section 13.8 for additional
    discussion.
 
    A single cosigner, with a single cosigner ID and public key, MAY
@@ -1639,7 +1640,7 @@ Table of Contents
    contain.  A CA MUST NOT sign a subtree if it contains an entry with
    type or extension_type that it does not recognize.  Doing so would
    certify that the CA has validated the information in some not-yet-
-   defined format.  Section 12.5 further discusses security implications
+   defined format.  Section 13.5 further discusses security implications
    of such extensions.
 
    If the CA issues certificate revocation lists (CRLs) [RFC5280] or
@@ -1648,7 +1649,7 @@ Table of Contents
    ResponseData structures, respectively, but only for this CA instance.
    Such uses remain subject to other X.509 constraints, such as the key
    usage extension, which are out of scope for this document.  See
-   Section 12.8 for a discussion of domain separation.
+   Section 13.8 for a discussion of domain separation.
 
    If the CA operator additionally operates a directly-signing X.509 CA,
    that CA key MUST be distinct from any Merkle Tree CA cosigner keys.
@@ -1802,12 +1803,17 @@ Table of Contents
 
    The TBSCertificate's signature and the Certificate's
    signatureAlgorithm MUST contain an AlgorithmIdentifier whose
-   algorithm is id-alg-mtcProof, defined below, and whose parameters is
-   omitted.
+   algorithm is id-alg-mtcProof and whose parameters field is omitted.
+   This AlgorithmIdentifier is defined below.
 
    id-alg-mtcProof OBJECT IDENTIFIER ::= {
        iso(1) identified-organization(3) dod(6) internet(1) security(5)
        mechanisms(5) pkix(7) algorithms(6) 67 }
+
+   sa-mtcProof SIGNATURE-ALGORITHM ::= {
+       IDENTIFIER id-alg-mtcProof
+       PARAMS ARE absent
+   }
 
    The signatureValue contains an MTCProof structure, defined below
    using the TLS presentation language (Section 3 of [RFC9846]):
@@ -1834,12 +1840,14 @@ Table of Contents
    start and end MUST contain the corresponding parameters of the chosen
    subtree. inclusion_proof MUST contain a subtree inclusion proof
    (Section 4.3) for the log entry and the subtree.  Each hash in the
-   proof is concatenated in order. signatures contains the chosen
-   subtree signatures.  In each signature, cosigner_id contains the
-   cosigner ID (Section 5.3) in its binary representation (Section 4 of
-   [I-D.ietf-tls-trust-anchor-ids]), and signature contains the
-   signature value as described in Section 5.3.1.  The timestamp field
-   used when computing the signature MUST be zero.
+   proof is concatenated in order.  The signatures field contains the
+   chosen subtree signatures, encoded as Cosignature structures.
+
+   In each Cosignature structure, cosigner_id contains the cosigner ID
+   (Section 5.3) in its binary representation (Section 4 of
+   [I-D.ietf-tls-trust-anchor-ids]), and the signature field contains
+   the signature value as described in Section 5.3.1.  The timestamp
+   field used when computing the signature MUST be zero.
 
    Each element of the signatures field MUST have a unique cosigner_id.
    Elements MUST be ordered by cosigner_id (excluding length prefix) as
@@ -2464,7 +2472,7 @@ Table of Contents
    A relying party with transparency requirements additionally SHOULD
    revoke all log numbers above some threshold to bound monitoring
    overhead.  If using the format defined in Section 5.5, this can be
-   configured with the maxSerial value.  See Section 12.2.2.
+   configured with the maxSerial value.  See Section 13.2.2.
 
    A misbehaving CA might correctly construct a globally consistent log,
    but refuse to make some entries or intermediate nodes available.
@@ -3021,9 +3029,76 @@ Table of Contents
    conditionally, e.g. gated on the recovery flow, the trust anchor list
    will require active probing.
 
-12.  Security Considerations
+12.  Implementation Status
 
-12.1.  Authenticity
+      *RFC Editor's Note:* Please remove this section prior to
+      publication of a final version of this document.
+
+   This section records the status of known implementations of the
+   protocol defined by this specification at the time of posting of this
+   Internet-Draft, and is based on a proposal described in RFC 7942.
+   The description of implementations in this section is intended to
+   assist the IETF in its decision processes in progressing drafts to
+   RFCs.  Please note that the listing of any individual implementation
+   here does not imply endorsement by the IETF.  Furthermore, no effort
+   has been spent to verify the information presented here that was
+   supplied by IETF contributors.  This is not intended as, and must not
+   be construed to be, a catalog of available implementations or their
+   features.  Readers are advised to note that other implementations may
+   exist.
+
+   According to RFC 7942, "this will allow reviewers and working groups
+   to assign due consideration to documents that have the benefit of
+   running code, which may serve as evidence of valuable experimentation
+   and feedback that have made the implemented protocols more mature.
+   It is up to the individual working groups to use this information as
+   they see fit".
+
+   Reference implementation (certification authority and relying
+   party)  https://github.com/ietf-plants-wg/merkle-tree-
+      certs/tree/main/demo (https://github.com/ietf-plants-wg/merkle-
+      tree-certs/tree/main/demo)
+
+   Akāmu (certification authority)  https://akamu.dev/
+      (https://akamu.dev/)
+
+   Azul (certification authority)  https://github.com/cloudflare/azul
+      (https://github.com/cloudflare/azul)
+
+   BoringSSL (relying party)  https://boringssl.googlesource.com/
+      boringssl/ (https://boringssl.googlesource.com/boringssl/)
+
+   Boulder (certification authority)  https://github.com/letsencrypt/
+      boulder (https://github.com/letsencrypt/boulder)
+
+   cactus (certification authority)  https://github.com/mcpherrinm/
+      cactus (https://github.com/mcpherrinm/cactus)
+
+   Chrome Quantum-resistant Root Program Policy (root program policy)  https://googlechrome.github.io/chromerootprogram/cqrp/
+      policy/ (https://googlechrome.github.io/chromerootprogram/cqrp/
+      policy/)
+
+   infrared (linter)  https://infrared.turbolightsolutions.com/
+      (https://infrared.turbolightsolutions.com/)
+
+   Magnolia (certification authority)  https://github.com/geomys/
+      magnolia (https://github.com/geomys/magnolia)
+
+   mtclint (linter)  https://github.com/mtc-kit/mtclint
+      (https://github.com/mtc-kit/mtclint)
+
+   OpenSSL (relying party)  https://github.com/openssl/openssl/tree/feature/
+      merkle-tree-certificates
+      (https://github.com/openssl/openssl/tree/feature/merkle-tree-
+      certificates)
+
+   TrustAsia (certification authority)  https://groups.google.com/a/chromium.org/g/mtcs/c/
+      ZLQh58w3YyE (https://groups.google.com/a/chromium.org/g/mtcs/c/
+      ZLQh58w3YyE)
+
+13.  Security Considerations
+
+13.1.  Authenticity
 
    A key security requirement of any PKI scheme is that relying parties
    only accept assertions that were certified by a trusted certification
@@ -3057,7 +3132,7 @@ Table of Contents
    Such an attacker could only certify colliding pairs of public keys
    for its own identities.
 
-12.2.  Transparency
+13.2.  Transparency
 
    The transparency mechanisms in this document do not prevent a CA from
    issuing an unauthorized certificate.  Rather, they provide comparable
@@ -3107,7 +3182,7 @@ Table of Contents
       then react by revoking the undisclosed entries (Section 7.5), and
       likely removing the CA.
 
-12.2.1.  Log Failures
+13.2.1.  Log Failures
 
    Merkle Tree Certificates introduce additional state to PKI
    deployments and thus new kinds of operational failures.  CAs are
@@ -3121,7 +3196,7 @@ Table of Contents
    *  A CA miscalculates some hash and signs a subtree hash that cannot
       be computed from some underlying sequence of entries
 
-   As described in Section 12.2, PKIs can use additional cosigners to
+   As described in Section 13.2, PKIs can use additional cosigners to
    provide transparency guarantees even in the face of such CA
    violations.  In doing so, individual cosigners may be locked to only
    one of two views of the log or unable to sign further checkpoints
@@ -3160,10 +3235,10 @@ Table of Contents
    removed CA instance if, for example, there remain unupdated relying
    parties that require it.
 
-12.2.2.  Limiting Issuance Logs
+13.2.2.  Limiting Issuance Logs
 
    While multiple issuance logs help mitigate log failures, as described
-   in Section 12.2.1, they introduce transparency risks.  If a CA
+   in Section 13.2.1, they introduce transparency risks.  If a CA
    violates the requirement to only use one issuance log at a time, it
    might add an entry in some far future log number.  To be accepted in
    transparency-enforcing relying parties, the log state must still be
@@ -3182,7 +3257,7 @@ Table of Contents
    using the format described in Section 5.5, this can be implemented
    with the maxSerial field.
 
-12.3.  Public Key Hashes
+13.3.  Public Key Hashes
 
    Unlike Certificate Transparency, the mechanisms in this document do
    not provide the subject public keys, only the hashed values.  This is
@@ -3200,7 +3275,7 @@ Table of Contents
    are primarily intended to allow monitors to observe certificate
    issuance.
 
-12.4.  Non-Repudiation
+13.4.  Non-Repudiation
 
    When a monitor finds an unauthorized certificate issuance in a log or
    mirror, it must be possible to prove the CA indeed certified the
@@ -3226,7 +3301,7 @@ Table of Contents
    entries it certifies, whether or not the preimage of the hash is
    known.
 
-12.5.  Extensibility
+13.5.  Extensibility
 
    MTCLogEntry (Section 5.2.1) contains several extension points:
 
@@ -3276,7 +3351,7 @@ Table of Contents
    extensions, they SHOULD coordinate with monitors to ensure the
    transparency ecosystem is able to monitor the new formats.
 
-12.6.  Certificate Malleability
+13.6.  Certificate Malleability
 
    An ASN.1 structure like X.509's Certificate is an abstract data type
    that is independent of its serialization.  There are multiple
@@ -3365,7 +3440,7 @@ Table of Contents
    MUST instead use the TBSCertificate, or some portion of it, for
    Merkle Tree Certificates.
 
-12.7.  Revocation
+13.7.  Revocation
 
    This document does not define a new certificate-level revocation
    mechanism.  Existing mechanisms like CRLs and OCSP apply unchanged to
@@ -3373,7 +3448,7 @@ Table of Contents
    issuance logs may enable future improvements to revocation, but such
    work is out of scope for this document.
 
-12.8.  Signature Domain Separation
+13.8.  Signature Domain Separation
 
    The signature format defined in Section 5.3.1 includes a fixed label
    prefix to ensure domain separation.  Provided other uses of the same
@@ -3400,7 +3475,7 @@ Table of Contents
    label prefix or a context string parameter if the signature scheme
    supports it.
 
-12.9.  Subordinate Certification Authorities
+13.9.  Subordinate Certification Authorities
 
    Merkle Tree Certificates' transparency properties only apply to
    certificates directly issued by the CA, not certification paths.  The
@@ -3435,11 +3510,11 @@ Table of Contents
    MTC CA might still issue CA certificates with the same name as
    itself.
 
-13.  IANA Considerations
+14.  IANA Considerations
 
-13.1.  Additions to Existing Registries
+14.1.  Additions to Existing Registries
 
-13.1.1.  Module Identifier
+14.1.1.  Module Identifier
 
    IANA is requested to add the following entry in the "SMI Security for
    PKIX Module Identifier" registry [RFC7299]:
@@ -3452,7 +3527,7 @@ Table of Contents
 
                                  Table 1
 
-13.1.2.  Algorithm
+14.1.2.  Algorithm
 
    IANA is requested to add the following entry to the "SMI Security for
    PKIX Algorithms" registry [RFC7299]:
@@ -3465,7 +3540,7 @@ Table of Contents
 
                                  Table 2
 
-13.1.3.  Certificate Extension
+14.1.3.  Certificate Extension
 
    IANA is requested to add the following entry to the "SMI Security for
    PKIX Certificate Extension" registry [RFC7299]:
@@ -3478,7 +3553,7 @@ Table of Contents
 
                                   Table 3
 
-13.1.4.  Link Relation Type
+14.1.4.  Link Relation Type
 
    IANA is requested to add the following entry to the "Link Relation
    Types" registry [RFC8288]:
@@ -3493,7 +3568,7 @@ Table of Contents
 
    Reference:  [this-RFC], Section 9.1
 
-13.2.  New Registries
+14.2.  New Registries
 
    IANA is requested to add a new registry group, "Merkle Tree
    Certificates", to the "Protocol Registries" page at
@@ -3504,7 +3579,7 @@ Table of Contents
    registries, the designated expert or experts verify that a
    specification exists and is readily accessible.
 
-13.2.1.  MTC Log Entry Types
+14.2.1.  MTC Log Entry Types
 
    IANA is requested to add a new registry, "MTC Log Entry Types" with
    the following registration policies from [RFC8126]:
@@ -3535,7 +3610,7 @@ Table of Contents
 
                                   Table 5
 
-13.2.2.  MTC Log Entry Extension Types
+14.2.2.  MTC Log Entry Extension Types
 
    IANA is requested to add a new registry, "MTC Log Entry Extension
    Types" with the following registration policies from [RFC8126]:
@@ -3562,7 +3637,7 @@ Table of Contents
 
                                   Table 7
 
-13.2.3.  MTC CA Identifier Child Components
+14.2.3.  MTC CA Identifier Child Components
 
    IANA is requested to add a new registry, "MTC CA Identifier Child
    Components", whose registration policy is Specification Required
@@ -3581,9 +3656,9 @@ Table of Contents
 
                                   Table 8
 
-14.  References
+15.  References
 
-14.1.  Normative References
+15.1.  Normative References
 
    [I-D.ietf-tls-trust-anchor-ids]
               Beck, B., Benjamin, D., O'Brien, D., and K. Nekritz, "TLS
@@ -3679,7 +3754,7 @@ Table of Contents
               (DER)", ISO/IEC 8825-1:2021, February 2021,
               <https://www.itu.int/rec/T-REC-X.690>.
 
-14.2.  Informative References
+15.2.  Informative References
 
    [Accumulated]
               Valsorda, F., "Accumulated Test Vectors", October 2024,
@@ -3743,6 +3818,13 @@ Table of Contents
    [LetsEncrypt]
               Let's Encrypt, "Let's Encrypt Stats", 18 September 2026,
               <https://letsencrypt.org/stats/>.
+
+   [MERKLE87] Merkle, R., "A Digital Signature Based on a Conventional
+              Encryption Function", Springer Berlin Heidelberg, Lecture
+              Notes in Computer Science pp. 369-378,
+              DOI 10.1007/3-540-48184-2_32, ISBN ["9783540187967",
+              "9783540481843"], 1988,
+              <https://doi.org/10.1007/3-540-48184-2_32>.
 
    [MTC-TLOG] C2SP, "Merkle Tree Certificates With Tiled Transparency
               Logs", December 2026, <https://c2sp.org/mtc-tlog@v0.2.0>.
@@ -3995,8 +4077,8 @@ B.1.  Binary Representations
 
 B.2.  Subtrees
 
-   Given a list of elements and Merkle Tree over them, it is possible to
-   construct a smaller Merkle Tree over any interval of elements.
+   Given a list of elements and a Merkle Tree over them, it is possible
+   to construct a smaller Merkle Tree over any interval of elements.
    However, those smaller trees may not have the same structure as the
    original tree.
 
@@ -4301,7 +4383,7 @@ C.1.1.  Subtree Hashes
 
    b82806ad4265bb151c1119c0f4db437bb4d1a1f887b3a7fba1cd4ebf552e3e81
 
-   In Python, this can be expressed as:
+   In Python 3, this can be expressed as:
 
    import hashlib
    h = hashlib.sha256()
@@ -4335,7 +4417,7 @@ C.1.2.  Subtree Inclusion Proofs
 
    ac2a8f989e44d99e399db448050ff5f19757df53cfb716aa81015d3955d8163f
 
-   In Python, this can be expressed as:
+   In Python 3, this can be expressed as:
 
    import hashlib
    h = hashlib.sha256()
@@ -4625,10 +4707,10 @@ Acknowledgements
    Collison, Ryan Dickson, Aaron Gable, Ameer Ghani, Nick Harper, Jacob
    Hoffman-Andrews, Russ Housley, Dennis Jackson, Ilari Liusvaara,
    Matthew McPherrin, Sanketh Menda, Matt Mueller, Mike Ounsworth, Chris
-   Patton, Michael Richardson, Ryan Sleevi, Emily Stark, and Rob
-   Stradling for many valuable discussions and insights which led to
-   this document, as well as feedback and contributions to the document
-   itself.  We wish to thank Mia Celeste in particular, whose
+   Patton, Michael Richardson, Ryan Sleevi, Job Snijders, Emily Stark,
+   and Rob Stradling for many valuable discussions and insights which
+   led to this document, as well as feedback and contributions to the
+   document itself.  We wish to thank Mia Celeste in particular, whose
    implementation of an earlier draft revealed several pitfalls.
 
    The idea to mint tree heads infrequently was originally described by
@@ -4935,6 +5017,12 @@ Since draft-ietf-plants-merkle-tree-certs-08
       property.
 
    *  Define the TBS CERTIFICATE LOG ENTRY PEM label.
+
+Since draft-ietf-plants-merkle-tree-certs-09
+
+   *  Address some editorial comments from WGLC.
+
+   *  Add an implementation status section a la RFC 7942
 
 Authors' Addresses
 

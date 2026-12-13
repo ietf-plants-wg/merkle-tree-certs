@@ -11,7 +11,7 @@
 <meta content="Luke Valenta" name="author">
 <meta content="Filippo Valsorda" name="author">
 <meta content="
-       This document describes Merkle Tree certificates, a new form of X.509 certificates which integrate public logging of the certificate, in the style of Certificate Transparency. The integrated design reduces logging overhead in the face of both shorter-lived certificates and large post-quantum signature algorithms, while still achieving comparable security properties to existing X.509 constructions and Certificate Transparency. Merkle Tree certificates additionally admit an optional size optimization that avoids signatures altogether, at the cost of only applying to up-to-date relying parties and older certificates. 
+       This document describes Merkle Tree certificates, a new form of X.509 certificates which integrate public logging of the certificate, in the style of Certificate Transparency. The integrated design reduces logging overhead in the face of both shorter-lived certificates and large post-quantum signature algorithms, while still achieving comparable security properties to existing X.509 constructions and Certificate Transparency. Merkle Tree certificates additionally support an optional size optimization, called landmark-relative certificates. Landmark-relative certificates avoid signatures altogether, at the cost of a construction delay and only being verifiable by sufficiently up-to-date relying parties. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="draft-ietf-plants-merkle-tree-certs-latest" name="ietf.draft">
@@ -1048,7 +1048,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Benjamin, et al.</td>
-<td class="center">Expires 9 June 2027</td>
+<td class="center">Expires 16 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1061,12 +1061,12 @@ svg {
 <dd class="internet-draft">draft-ietf-plants-merkle-tree-certs-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-06" class="published">6 December 2026</time>
+<time datetime="2026-12-13" class="published">13 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-09">9 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-16">16 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1095,7 +1095,7 @@ svg {
 <h1 id="title">Merkle Tree Certificates</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document describes Merkle Tree certificates, a new form of X.509 certificates which integrate public logging of the certificate, in the style of Certificate Transparency. The integrated design reduces logging overhead in the face of both shorter-lived certificates and large post-quantum signature algorithms, while still achieving comparable security properties to existing X.509 constructions and Certificate Transparency. Merkle Tree certificates additionally admit an optional size optimization that avoids signatures altogether, at the cost of only applying to up-to-date relying parties and older certificates.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This document describes Merkle Tree certificates, a new form of X.509 certificates which integrate public logging of the certificate, in the style of Certificate Transparency. The integrated design reduces logging overhead in the face of both shorter-lived certificates and large post-quantum signature algorithms, while still achieving comparable security properties to existing X.509 constructions and Certificate Transparency. Merkle Tree certificates additionally support an optional size optimization, called landmark-relative certificates. Landmark-relative certificates avoid signatures altogether, at the cost of a construction delay and only being verifiable by sufficiently up-to-date relying parties.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1132,7 +1132,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 9 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 16 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1380,224 +1380,230 @@ svg {
             <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
-            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
-                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-authenticity" class="internal xref">Authenticity</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
-                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-transparency" class="internal xref">Transparency</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2.2.1">
-                    <p id="section-toc.1-1.12.2.2.2.1.1"><a href="#section-12.2.1" class="auto internal xref">12.2.1</a>.  <a href="#name-log-failures" class="internal xref">Log Failures</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2.2.2">
-                    <p id="section-toc.1-1.12.2.2.2.2.1"><a href="#section-12.2.2" class="auto internal xref">12.2.2</a>.  <a href="#name-limiting-issuance-logs" class="internal xref">Limiting Issuance Logs</a></p>
-</li>
-                </ul>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3">
-                <p id="section-toc.1-1.12.2.3.1"><a href="#section-12.3" class="auto internal xref">12.3</a>.  <a href="#name-public-key-hashes" class="internal xref">Public Key Hashes</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.4">
-                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-non-repudiation" class="internal xref">Non-Repudiation</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.5">
-                <p id="section-toc.1-1.12.2.5.1"><a href="#section-12.5" class="auto internal xref">12.5</a>.  <a href="#name-extensibility" class="internal xref">Extensibility</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.6">
-                <p id="section-toc.1-1.12.2.6.1"><a href="#section-12.6" class="auto internal xref">12.6</a>.  <a href="#name-certificate-malleability" class="internal xref">Certificate Malleability</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.7">
-                <p id="section-toc.1-1.12.2.7.1"><a href="#section-12.7" class="auto internal xref">12.7</a>.  <a href="#name-revocation" class="internal xref">Revocation</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.8">
-                <p id="section-toc.1-1.12.2.8.1"><a href="#section-12.8" class="auto internal xref">12.8</a>.  <a href="#name-signature-domain-separation" class="internal xref">Signature Domain Separation</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.9">
-                <p id="section-toc.1-1.12.2.9.1"><a href="#section-12.9" class="auto internal xref">12.9</a>.  <a href="#name-subordinate-certification-a" class="internal xref">Subordinate Certification Authorities</a></p>
-</li>
-            </ul>
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
-                <p id="section-toc.1-1.13.2.1.1"><a href="#section-13.1" class="auto internal xref">13.1</a>.  <a href="#name-additions-to-existing-regis" class="internal xref">Additions to Existing Registries</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.1">
-                    <p id="section-toc.1-1.13.2.1.2.1.1"><a href="#section-13.1.1" class="auto internal xref">13.1.1</a>.  <a href="#name-module-identifier" class="internal xref">Module Identifier</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.2">
-                    <p id="section-toc.1-1.13.2.1.2.2.1"><a href="#section-13.1.2" class="auto internal xref">13.1.2</a>.  <a href="#name-algorithm" class="internal xref">Algorithm</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.3">
-                    <p id="section-toc.1-1.13.2.1.2.3.1"><a href="#section-13.1.3" class="auto internal xref">13.1.3</a>.  <a href="#name-certificate-extension" class="internal xref">Certificate Extension</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1.2.4">
-                    <p id="section-toc.1-1.13.2.1.2.4.1"><a href="#section-13.1.4" class="auto internal xref">13.1.4</a>.  <a href="#name-link-relation-type" class="internal xref">Link Relation Type</a></p>
-</li>
-                </ul>
+                <p id="section-toc.1-1.13.2.1.1"><a href="#section-13.1" class="auto internal xref">13.1</a>.  <a href="#name-authenticity" class="internal xref">Authenticity</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
-                <p id="section-toc.1-1.13.2.2.1"><a href="#section-13.2" class="auto internal xref">13.2</a>.  <a href="#name-new-registries" class="internal xref">New Registries</a></p>
+                <p id="section-toc.1-1.13.2.2.1"><a href="#section-13.2" class="auto internal xref">13.2</a>.  <a href="#name-transparency" class="internal xref">Transparency</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2.2.1">
-                    <p id="section-toc.1-1.13.2.2.2.1.1"><a href="#section-13.2.1" class="auto internal xref">13.2.1</a>.  <a href="#name-mtc-log-entry-types" class="internal xref">MTC Log Entry Types</a></p>
+                    <p id="section-toc.1-1.13.2.2.2.1.1"><a href="#section-13.2.1" class="auto internal xref">13.2.1</a>.  <a href="#name-log-failures" class="internal xref">Log Failures</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2.2.2">
-                    <p id="section-toc.1-1.13.2.2.2.2.1"><a href="#section-13.2.2" class="auto internal xref">13.2.2</a>.  <a href="#name-mtc-log-entry-extension-typ" class="internal xref">MTC Log Entry Extension Types</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2.2.3">
-                    <p id="section-toc.1-1.13.2.2.2.3.1"><a href="#section-13.2.3" class="auto internal xref">13.2.3</a>.  <a href="#name-mtc-ca-identifier-child-com" class="internal xref">MTC CA Identifier Child Components</a></p>
+                    <p id="section-toc.1-1.13.2.2.2.2.1"><a href="#section-13.2.2" class="auto internal xref">13.2.2</a>.  <a href="#name-limiting-issuance-logs" class="internal xref">Limiting Issuance Logs</a></p>
 </li>
                 </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.3">
+                <p id="section-toc.1-1.13.2.3.1"><a href="#section-13.3" class="auto internal xref">13.3</a>.  <a href="#name-public-key-hashes" class="internal xref">Public Key Hashes</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.4">
+                <p id="section-toc.1-1.13.2.4.1"><a href="#section-13.4" class="auto internal xref">13.4</a>.  <a href="#name-non-repudiation" class="internal xref">Non-Repudiation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.5">
+                <p id="section-toc.1-1.13.2.5.1"><a href="#section-13.5" class="auto internal xref">13.5</a>.  <a href="#name-extensibility" class="internal xref">Extensibility</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.6">
+                <p id="section-toc.1-1.13.2.6.1"><a href="#section-13.6" class="auto internal xref">13.6</a>.  <a href="#name-certificate-malleability" class="internal xref">Certificate Malleability</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.7">
+                <p id="section-toc.1-1.13.2.7.1"><a href="#section-13.7" class="auto internal xref">13.7</a>.  <a href="#name-revocation" class="internal xref">Revocation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.8">
+                <p id="section-toc.1-1.13.2.8.1"><a href="#section-13.8" class="auto internal xref">13.8</a>.  <a href="#name-signature-domain-separation" class="internal xref">Signature Domain Separation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.9">
+                <p id="section-toc.1-1.13.2.9.1"><a href="#section-13.9" class="auto internal xref">13.9</a>.  <a href="#name-subordinate-certification-a" class="internal xref">Subordinate Certification Authorities</a></p>
 </li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
-            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-references" class="internal xref">References</a></p>
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1">
-                <p id="section-toc.1-1.14.2.1.1"><a href="#section-14.1" class="auto internal xref">14.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+                <p id="section-toc.1-1.14.2.1.1"><a href="#section-14.1" class="auto internal xref">14.1</a>.  <a href="#name-additions-to-existing-regis" class="internal xref">Additions to Existing Registries</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.1">
+                    <p id="section-toc.1-1.14.2.1.2.1.1"><a href="#section-14.1.1" class="auto internal xref">14.1.1</a>.  <a href="#name-module-identifier" class="internal xref">Module Identifier</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.2">
+                    <p id="section-toc.1-1.14.2.1.2.2.1"><a href="#section-14.1.2" class="auto internal xref">14.1.2</a>.  <a href="#name-algorithm" class="internal xref">Algorithm</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.3">
+                    <p id="section-toc.1-1.14.2.1.2.3.1"><a href="#section-14.1.3" class="auto internal xref">14.1.3</a>.  <a href="#name-certificate-extension" class="internal xref">Certificate Extension</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.4">
+                    <p id="section-toc.1-1.14.2.1.2.4.1"><a href="#section-14.1.4" class="auto internal xref">14.1.4</a>.  <a href="#name-link-relation-type" class="internal xref">Link Relation Type</a></p>
+</li>
+                </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2">
-                <p id="section-toc.1-1.14.2.2.1"><a href="#section-14.2" class="auto internal xref">14.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+                <p id="section-toc.1-1.14.2.2.1"><a href="#section-14.2" class="auto internal xref">14.2</a>.  <a href="#name-new-registries" class="internal xref">New Registries</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2.2.1">
+                    <p id="section-toc.1-1.14.2.2.2.1.1"><a href="#section-14.2.1" class="auto internal xref">14.2.1</a>.  <a href="#name-mtc-log-entry-types" class="internal xref">MTC Log Entry Types</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2.2.2">
+                    <p id="section-toc.1-1.14.2.2.2.2.1"><a href="#section-14.2.2" class="auto internal xref">14.2.2</a>.  <a href="#name-mtc-log-entry-extension-typ" class="internal xref">MTC Log Entry Extension Types</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2.2.3">
+                    <p id="section-toc.1-1.14.2.2.2.3.1"><a href="#section-14.2.3" class="auto internal xref">14.2.3</a>.  <a href="#name-mtc-ca-identifier-child-com" class="internal xref">MTC CA Identifier Child Components</a></p>
+</li>
+                </ul>
 </li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
-            <p id="section-toc.1-1.15.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-asn1-module" class="internal xref">ASN.1 Module</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
-            <p id="section-toc.1-1.16.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-merkle-tree-structure" class="internal xref">Merkle Tree Structure</a></p>
+            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-references" class="internal xref">References</a></p>
 <ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.1">
-                <p id="section-toc.1-1.16.2.1.1"><a href="#appendix-B.1" class="auto internal xref">B.1</a>.  <a href="#name-binary-representations" class="internal xref">Binary Representations</a></p>
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.1">
+                <p id="section-toc.1-1.15.2.1.1"><a href="#section-15.1" class="auto internal xref">15.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.2">
-                <p id="section-toc.1-1.16.2.2.1"><a href="#appendix-B.2" class="auto internal xref">B.2</a>.  <a href="#name-subtrees-2" class="internal xref">Subtrees</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.3">
-                <p id="section-toc.1-1.16.2.3.1"><a href="#appendix-B.3" class="auto internal xref">B.3</a>.  <a href="#name-inclusion-proof-evaluation" class="internal xref">Inclusion Proof Evaluation</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.4">
-                <p id="section-toc.1-1.16.2.4.1"><a href="#appendix-B.4" class="auto internal xref">B.4</a>.  <a href="#name-consistency-proof-structure" class="internal xref">Consistency Proof Structure</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.5">
-                <p id="section-toc.1-1.16.2.5.1"><a href="#appendix-B.5" class="auto internal xref">B.5</a>.  <a href="#name-consistency-proof-verificat" class="internal xref">Consistency Proof Verification</a></p>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.2">
+                <p id="section-toc.1-1.15.2.2.1"><a href="#section-15.2" class="auto internal xref">15.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
 </li>
             </ul>
 </li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-asn1-module" class="internal xref">ASN.1 Module</a></p>
+</li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
-            <p id="section-toc.1-1.17.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-test-vectors" class="internal xref">Test Vectors</a></p>
+            <p id="section-toc.1-1.17.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-merkle-tree-structure" class="internal xref">Merkle Tree Structure</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.1">
-                <p id="section-toc.1-1.17.2.1.1"><a href="#appendix-C.1" class="auto internal xref">C.1</a>.  <a href="#name-accumulated-subtree-test-ve" class="internal xref">Accumulated Subtree Test Vectors</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.1.2.1">
-                    <p id="section-toc.1-1.17.2.1.2.1.1"><a href="#appendix-C.1.1" class="auto internal xref">C.1.1</a>.  <a href="#name-subtree-hashes" class="internal xref">Subtree Hashes</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.1.2.2">
-                    <p id="section-toc.1-1.17.2.1.2.2.1"><a href="#appendix-C.1.2" class="auto internal xref">C.1.2</a>.  <a href="#name-subtree-inclusion-proofs-2" class="internal xref">Subtree Inclusion Proofs</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.1.2.3">
-                    <p id="section-toc.1-1.17.2.1.2.3.1"><a href="#appendix-C.1.3" class="auto internal xref">C.1.3</a>.  <a href="#name-subtree-consistency-proofs-2" class="internal xref">Subtree Consistency Proofs</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.1.2.4">
-                    <p id="section-toc.1-1.17.2.1.2.4.1"><a href="#appendix-C.1.4" class="auto internal xref">C.1.4</a>.  <a href="#name-efficient-covering-subtrees" class="internal xref">Efficient Covering Subtrees</a></p>
-</li>
-                </ul>
+                <p id="section-toc.1-1.17.2.1.1"><a href="#appendix-B.1" class="auto internal xref">B.1</a>.  <a href="#name-binary-representations" class="internal xref">Binary Representations</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.2">
-                <p id="section-toc.1-1.17.2.2.1"><a href="#appendix-C.2" class="auto internal xref">C.2</a>.  <a href="#name-large-subtree-test-vectors" class="internal xref">Large Subtree Test Vectors</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.2.2.1">
-                    <p id="section-toc.1-1.17.2.2.2.1.1"><a href="#appendix-C.2.1" class="auto internal xref">C.2.1</a>.  <a href="#name-subtree-validity" class="internal xref">Subtree Validity</a></p>
+                <p id="section-toc.1-1.17.2.2.1"><a href="#appendix-B.2" class="auto internal xref">B.2</a>.  <a href="#name-subtrees-2" class="internal xref">Subtrees</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.2.2.2">
-                    <p id="section-toc.1-1.17.2.2.2.2.1"><a href="#appendix-C.2.2" class="auto internal xref">C.2.2</a>.  <a href="#name-subtree-inclusion-proofs-3" class="internal xref">Subtree Inclusion Proofs</a></p>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.3">
+                <p id="section-toc.1-1.17.2.3.1"><a href="#appendix-B.3" class="auto internal xref">B.3</a>.  <a href="#name-inclusion-proof-evaluation" class="internal xref">Inclusion Proof Evaluation</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.2.2.3">
-                    <p id="section-toc.1-1.17.2.2.2.3.1"><a href="#appendix-C.2.3" class="auto internal xref">C.2.3</a>.  <a href="#name-subtree-consistency-proofs-3" class="internal xref">Subtree Consistency Proofs</a></p>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.4">
+                <p id="section-toc.1-1.17.2.4.1"><a href="#appendix-B.4" class="auto internal xref">B.4</a>.  <a href="#name-consistency-proof-structure" class="internal xref">Consistency Proof Structure</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.2.2.4">
-                    <p id="section-toc.1-1.17.2.2.2.4.1"><a href="#appendix-C.2.4" class="auto internal xref">C.2.4</a>.  <a href="#name-efficient-covering-subtrees-2" class="internal xref">Efficient Covering Subtrees</a></p>
-</li>
-                </ul>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.5">
+                <p id="section-toc.1-1.17.2.5.1"><a href="#appendix-B.5" class="auto internal xref">B.5</a>.  <a href="#name-consistency-proof-verificat" class="internal xref">Consistency Proof Verification</a></p>
 </li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
-            <p id="section-toc.1-1.18.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-acknowledgements" class="internal xref">Acknowledgements</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
-            <p id="section-toc.1-1.19.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-change-log" class="internal xref">Change log</a></p>
+            <p id="section-toc.1-1.18.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-test-vectors" class="internal xref">Test Vectors</a></p>
 <ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.1">
-                <p id="section-toc.1-1.19.2.1.1"><a href="#appendix-E.1" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-me" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-00</a></p>
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.1">
+                <p id="section-toc.1-1.18.2.1.1"><a href="#appendix-C.1" class="auto internal xref">C.1</a>.  <a href="#name-accumulated-subtree-test-ve" class="internal xref">Accumulated Subtree Test Vectors</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.1.2.1">
+                    <p id="section-toc.1-1.18.2.1.2.1.1"><a href="#appendix-C.1.1" class="auto internal xref">C.1.1</a>.  <a href="#name-subtree-hashes" class="internal xref">Subtree Hashes</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.2">
-                <p id="section-toc.1-1.19.2.2.1"><a href="#appendix-E.2" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-mer" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-01</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.1.2.2">
+                    <p id="section-toc.1-1.18.2.1.2.2.1"><a href="#appendix-C.1.2" class="auto internal xref">C.1.2</a>.  <a href="#name-subtree-inclusion-proofs-2" class="internal xref">Subtree Inclusion Proofs</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.3">
-                <p id="section-toc.1-1.19.2.3.1"><a href="#appendix-E.3" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merk" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-02</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.1.2.3">
+                    <p id="section-toc.1-1.18.2.1.2.3.1"><a href="#appendix-C.1.3" class="auto internal xref">C.1.3</a>.  <a href="#name-subtree-consistency-proofs-2" class="internal xref">Subtree Consistency Proofs</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.4">
-                <p id="section-toc.1-1.19.2.4.1"><a href="#appendix-E.4" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkl" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-03</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.1.2.4">
+                    <p id="section-toc.1-1.18.2.1.2.4.1"><a href="#appendix-C.1.4" class="auto internal xref">C.1.4</a>.  <a href="#name-efficient-covering-subtrees" class="internal xref">Efficient Covering Subtrees</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.5">
-                <p id="section-toc.1-1.19.2.5.1"><a href="#appendix-E.5" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-04</a></p>
+                </ul>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.6">
-                <p id="section-toc.1-1.19.2.6.1"><a href="#appendix-E.6" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-05</a></p>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.2">
+                <p id="section-toc.1-1.18.2.2.1"><a href="#appendix-C.2" class="auto internal xref">C.2</a>.  <a href="#name-large-subtree-test-vectors" class="internal xref">Large Subtree Test Vectors</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.2.2.1">
+                    <p id="section-toc.1-1.18.2.2.2.1.1"><a href="#appendix-C.2.1" class="auto internal xref">C.2.1</a>.  <a href="#name-subtree-validity" class="internal xref">Subtree Validity</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.7">
-                <p id="section-toc.1-1.19.2.7.1"><a href="#appendix-E.7" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-t" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-06</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.2.2.2">
+                    <p id="section-toc.1-1.18.2.2.2.2.1"><a href="#appendix-C.2.2" class="auto internal xref">C.2.2</a>.  <a href="#name-subtree-inclusion-proofs-3" class="internal xref">Subtree Inclusion Proofs</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.8">
-                <p id="section-toc.1-1.19.2.8.1"><a href="#appendix-E.8" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-tr" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-07</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.2.2.3">
+                    <p id="section-toc.1-1.18.2.2.2.3.1"><a href="#appendix-C.2.3" class="auto internal xref">C.2.3</a>.  <a href="#name-subtree-consistency-proofs-3" class="internal xref">Subtree Consistency Proofs</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.9">
-                <p id="section-toc.1-1.19.2.9.1"><a href="#appendix-E.9" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-tre" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-08</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.2.2.4">
+                    <p id="section-toc.1-1.18.2.2.2.4.1"><a href="#appendix-C.2.4" class="auto internal xref">C.2.4</a>.  <a href="#name-efficient-covering-subtrees-2" class="internal xref">Efficient Covering Subtrees</a></p>
 </li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.10">
-                <p id="section-toc.1-1.19.2.10.1"><a href="#appendix-E.10" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-tre-2" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-09</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.11">
-                <p id="section-toc.1-1.19.2.11.1"><a href="#appendix-E.11" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-tre-3" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-10</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.12">
-                <p id="section-toc.1-1.19.2.12.1"><a href="#appendix-E.12" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-mer" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-00</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.13">
-                <p id="section-toc.1-1.19.2.13.1"><a href="#appendix-E.13" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merk" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-01</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.14">
-                <p id="section-toc.1-1.19.2.14.1"><a href="#appendix-E.14" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkl" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-02</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.15">
-                <p id="section-toc.1-1.19.2.15.1"><a href="#appendix-E.15" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-03</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.16">
-                <p id="section-toc.1-1.19.2.16.1"><a href="#appendix-E.16" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-04</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.17">
-                <p id="section-toc.1-1.19.2.17.1"><a href="#appendix-E.17" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-t" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-05</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.18">
-                <p id="section-toc.1-1.19.2.18.1"><a href="#appendix-E.18" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-tr" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-06</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.19">
-                <p id="section-toc.1-1.19.2.19.1"><a href="#appendix-E.19" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-tre" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-07</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19.2.20">
-                <p id="section-toc.1-1.19.2.20.1"><a href="#appendix-E.20" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-tree" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-08</a></p>
+                </ul>
 </li>
             </ul>
 </li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
+            <p id="section-toc.1-1.19.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-acknowledgements" class="internal xref">Acknowledgements</a></p>
+</li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
-            <p id="section-toc.1-1.20.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+            <p id="section-toc.1-1.20.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-change-log" class="internal xref">Change log</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.1">
+                <p id="section-toc.1-1.20.2.1.1"><a href="#appendix-E.1" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-me" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-00</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.2">
+                <p id="section-toc.1-1.20.2.2.1"><a href="#appendix-E.2" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-mer" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-01</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.3">
+                <p id="section-toc.1-1.20.2.3.1"><a href="#appendix-E.3" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merk" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-02</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.4">
+                <p id="section-toc.1-1.20.2.4.1"><a href="#appendix-E.4" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkl" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-03</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.5">
+                <p id="section-toc.1-1.20.2.5.1"><a href="#appendix-E.5" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-04</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.6">
+                <p id="section-toc.1-1.20.2.6.1"><a href="#appendix-E.6" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-05</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.7">
+                <p id="section-toc.1-1.20.2.7.1"><a href="#appendix-E.7" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-t" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-06</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.8">
+                <p id="section-toc.1-1.20.2.8.1"><a href="#appendix-E.8" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-tr" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-07</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.9">
+                <p id="section-toc.1-1.20.2.9.1"><a href="#appendix-E.9" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-tre" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-08</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.10">
+                <p id="section-toc.1-1.20.2.10.1"><a href="#appendix-E.10" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-tre-2" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-09</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.11">
+                <p id="section-toc.1-1.20.2.11.1"><a href="#appendix-E.11" class="auto internal xref"></a><a href="#name-since-draft-davidben-tls-merkle-tre-3" class="internal xref">Since draft-davidben-tls-merkle-tree-certs-10</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.12">
+                <p id="section-toc.1-1.20.2.12.1"><a href="#appendix-E.12" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-mer" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-00</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.13">
+                <p id="section-toc.1-1.20.2.13.1"><a href="#appendix-E.13" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merk" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-01</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.14">
+                <p id="section-toc.1-1.20.2.14.1"><a href="#appendix-E.14" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkl" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-02</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.15">
+                <p id="section-toc.1-1.20.2.15.1"><a href="#appendix-E.15" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-03</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.16">
+                <p id="section-toc.1-1.20.2.16.1"><a href="#appendix-E.16" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-04</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.17">
+                <p id="section-toc.1-1.20.2.17.1"><a href="#appendix-E.17" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-t" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-05</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.18">
+                <p id="section-toc.1-1.20.2.18.1"><a href="#appendix-E.18" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-tr" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-06</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.19">
+                <p id="section-toc.1-1.20.2.19.1"><a href="#appendix-E.19" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-tre" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-07</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.20">
+                <p id="section-toc.1-1.20.2.20.1"><a href="#appendix-E.20" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-tree" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-08</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20.2.21">
+                <p id="section-toc.1-1.20.2.21.1"><a href="#appendix-E.21" class="auto internal xref"></a><a href="#name-since-draft-ietf-plants-merkle-tree-2" class="internal xref">Since draft-ietf-plants-merkle-tree-certs-09</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.21">
+            <p id="section-toc.1-1.21.1"><a href="#appendix-F" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
 </li>
         </ul>
 </nav>
@@ -1610,22 +1616,21 @@ svg {
       </h2>
 <p id="section-1-1">In Public Key Infrastructures (PKIs) that use Certificate Transparency (CT) <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> for a public logging requirement, an authenticating party must present Signed Certificate Timestamps (SCTs) alongside certificates. CT policies often require two or more SCTs per certificate <span>[<a href="#APPLE-CT" class="cite xref">APPLE-CT</a>]</span> <span>[<a href="#CHROME-CT" class="cite xref">CHROME-CT</a>]</span>, each of which carries a signature. These signatures are in addition to those in the certificate chain itself.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">Current signature schemes can use as few as 32 bytes per key and 64 bytes per signature <span>[<a href="#RFC8032" class="cite xref">RFC8032</a>]</span>, but post-quantum replacements are much larger. For example, ML-DSA-44 <span>[<a href="#FIPS204" class="cite xref">FIPS204</a>]</span> uses 1,312 bytes per public key and 2,420 bytes per signature. ML-DSA-65 uses 1,952 bytes per public key and 3,309 bytes per signature. Even with a directly-trusted intermediate (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-9.5" class="relref">Section 9.5</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>), two SCTs and a leaf certificate signature add 7,260 bytes of authentication overhead with ML-DSA-44 and 9,927 bytes with ML-DSA-65.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">This increased overhead additionally impacts CT logs themselves. Most of a log's costs scale with the total storage size of the log. Each log entry contains both a public key, and a signature from the CA. With larger public keys and signatures, the size of each log entry will grow.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">Additionally, as PKIs transition to shorter-lived certificates <span>[<a href="#CABF-153" class="cite xref">CABF-153</a>]</span> <span>[<a href="#CABF-SC081" class="cite xref">CABF-SC081</a>]</span>, the rate at which entries are added to the log will increase.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">This document introduces Merkle Tree Certificates (MTCs), a new form of X.509 certificate that integrates logging with certificate issuance. Each CA maintains logs of everything it issues, signing views of its logs to assert it has issued the contents. The CA signature is combined with cosignatures from other parties who verify correct operation and optionally mirror the logs. These signatures, together with an inclusion proof for an individual entry, constitute a certificate.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">This achieves the following:<a href="#section-1-6" class="pilcrow">¶</a></p>
+<p id="section-1-3">This increased overhead additionally impacts CT logs themselves. Most of a log's costs scale with the total storage size of the log. Each log entry contains both a public key, and a signature from the CA. With larger public keys and signatures, the size of each log entry will grow. Additionally, as PKIs transition to shorter-lived certificates <span>[<a href="#CABF-153" class="cite xref">CABF-153</a>]</span> <span>[<a href="#CABF-SC081" class="cite xref">CABF-SC081</a>]</span>, the rate at which entries are added to the log will increase.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">This document introduces Merkle Tree Certificates (MTCs), a new form of X.509 certificate based on Merkle Trees <span>[<a href="#MERKLE87" class="cite xref">MERKLE87</a>]</span> that integrates logging with certificate issuance. Each CA maintains logs of everything it issues, signing views of its logs to assert it has issued the contents. The CA signature is combined with cosignatures from other parties who verify correct operation and optionally mirror the logs. These signatures, together with an inclusion proof for an individual entry, constitute a certificate.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">This achieves the following:<a href="#section-1-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-1-7.1">
-          <p id="section-1-7.1.1">Log entries do not scale with public key and signature sizes. Entries replace public keys with hashes and do not contain signatures, while preserving non-repudiability (<a href="#non-repudiation" class="auto internal xref">Section 12.4</a>).<a href="#section-1-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-1-6.1">
+          <p id="section-1-6.1.1">Log entries do not scale with public key and signature sizes. Entries replace public keys with hashes and do not contain signatures, while preserving non-repudiability (<a href="#non-repudiation" class="auto internal xref">Section 13.4</a>).<a href="#section-1-6.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-7.2">
-          <p id="section-1-7.2.1">Long-expired entries can be revoked from relying parties in bulk (see <a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>). This allows logging and monitoring infrastructure to scale by retention policies, not the lifetime of the log, even as certificate lifetimes decrease.<a href="#section-1-7.2.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-6.2">
+          <p id="section-1-6.2.1">Long-expired entries can be revoked from relying parties in bulk (see <a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>). This allows logging and monitoring infrastructure to scale by retention policies, not the lifetime of the log, even as certificate lifetimes decrease.<a href="#section-1-6.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="section-1-7.3">
-          <p id="section-1-7.3.1">After a processing delay, authenticating parties can obtain a second "landmark-relative" certificate for the same log entry. This second certificate is an optional size optimization that avoids the need for any signatures, assuming an up-to-date client that has some predistributed log information.<a href="#section-1-7.3.1" class="pilcrow">¶</a></p>
+        <li class="normal" id="section-1-6.3">
+          <p id="section-1-6.3.1">After a processing delay, authenticating parties can obtain a second "landmark-relative" certificate for the same log entry. This second certificate is an optional size optimization that avoids the need for any signatures, assuming an up-to-date client that has some predistributed log information.<a href="#section-1-6.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-1-8"><a href="#overview" class="auto internal xref">Section 3</a> gives an overview of the system. <a href="#subtrees" class="auto internal xref">Section 4</a> describes a Merkle Tree primitive used by this system. <a href="#issuance-logs" class="auto internal xref">Section 5.2</a> describes the log structure. Finally, <a href="#certificates" class="auto internal xref">Section 6</a> and <a href="#relying-parties" class="auto internal xref">Section 7</a> describe how to construct and consume a Merkle Tree certificate.<a href="#section-1-8" class="pilcrow">¶</a></p>
+<p id="section-1-7"><a href="#overview" class="auto internal xref">Section 3</a> gives an overview of the system. <a href="#subtrees" class="auto internal xref">Section 4</a> describes a Merkle Tree primitive used by this system. <a href="#issuance-logs" class="auto internal xref">Section 5.2</a> describes the log structure. Finally, <a href="#certificates" class="auto internal xref">Section 6</a> and <a href="#relying-parties" class="auto internal xref">Section 7</a> describe how to construct and consume a Merkle Tree certificate.<a href="#section-1-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="conventions-and-definitions">
@@ -2097,7 +2102,7 @@ uint8 uint48[6];
 </li>
         </ul>
 <p id="section-4.1-4">The second condition ensures that <code>MTH(D[start:end])</code>, built over <code>D[start:end]</code> as an independent list, is sufficiently aligned with the original Merkle Tree to support subtree consistency proofs. See <a href="#subtrees-explain" class="auto internal xref">Appendix B.2</a> for more details.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
-<p id="section-4.1-5">In implementations using fixed-width integers, <code>BIT_CEIL(end - start)</code> above may exceed <code>end</code> and potentially overflow. For example, if <code>start</code> is zero and <code>end</code> is 2<sup>63</sup>+1, <code>BIT_CEIL(end - start)</code> is 2<sup>64</sup>. The following is an example C++ implementation that handles this condition.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
+<p id="section-4.1-5">In implementations using fixed-width integers, <code>BIT_CEIL(end - start)</code> above may exceed <code>end</code> and potentially overflow. For example, if <code>start</code> is zero and <code>end</code> is 2<sup>63</sup>+1, <code>BIT_CEIL(end - start)</code> is 2<sup>64</sup>. The following is an example C++20 implementation that handles this condition.<a href="#section-4.1-5" class="pilcrow">¶</a></p>
 <div class="lang-c++ sourcecode" id="section-4.1-6">
 <pre>
 bool is_valid_subtree(uint64_t start, uint64_t end) {
@@ -3637,7 +3642,7 @@ If either condition does not hold, stop and fail the proof verification. If both
 </li>
           </ol>
 <p id="section-4.5.1-6">Intuitively, this procedure considers the tree <code>MTH(D[0:end])</code> and finds the lowest common ancestor of the elements in <code>[start, end)</code>. It splits the interval by that ancestor's left and right children and returns the lowest common ancestor of each half.<a href="#section-4.5.1-6" class="pilcrow">¶</a></p>
-<p id="section-4.5.1-7">The following Python code implements this procedure:<a href="#section-4.5.1-7" class="pilcrow">¶</a></p>
+<p id="section-4.5.1-7">The following Python 3 code implements this procedure:<a href="#section-4.5.1-7" class="pilcrow">¶</a></p>
 <div class="lang-python sourcecode" id="section-4.5.1-8">
 <pre>
 def find_subtrees(start, end):
@@ -3893,8 +3898,8 @@ def find_subtrees(start, end):
             <p id="section-5.1-3.3.1">For each positive integer <code>N</code> and <code>L</code>, the OID <code>{caID landmarkGroups(2) N L}</code> represents a trust anchor group (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-6" class="relref">Section 6</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>) containing landmark <code>L</code> of log <code>N</code> and earlier landmarks of that log, as defined in <a href="#single-log-landmark-groups" class="auto internal xref">Section 8.2.1</a>. These OIDs may be used to advertise a series of landmarks at once.<a href="#section-5.1-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.1-4">Future extensions to this protocol <span class="bcp14">MAY</span> define further allocations by adding to the registry defined in <a href="#mtc-ca-identifier-child-components" class="auto internal xref">Section 13.2.3</a>.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
-<p id="section-5.1-5">The CA's ID determine's the CA's PKIX distinguished name using the construction described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-4.1" class="relref">Section 4.1</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">Future extensions to this protocol <span class="bcp14">MAY</span> define further allocations by adding to the registry defined in <a href="#mtc-ca-identifier-child-components" class="auto internal xref">Section 14.2.3</a>.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">The CA's ID determines the CA's PKIX distinguished name using the construction described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-4.1" class="relref">Section 4.1</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="issuance-logs">
@@ -3919,7 +3924,7 @@ def find_subtrees(start, end):
 <p id="section-5.2-5">Each issuance log describes an append-only sequence of at most 2<sup>48</sup>-1 <em>entries</em> (<a href="#log-entries" class="auto internal xref">Section 5.2.1</a>). Each entry is identified by an integer <em>index</em>, assigned consecutively starting from zero. Each entry is an assertion that the CA has certified. The entries in the issuance log are represented as a Merkle Tree, described in <span><a href="https://rfc-editor.org/rfc/rfc9162#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
 <p id="section-5.2-6">Unlike <span>[<a href="#RFC6962" class="cite xref">RFC6962</a>]</span> and <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>, an issuance log does not have a public submission interface. The log only contains entries which the log operator, i.e. the CA, chose to add. As entries are added, the Merkle Tree is updated to be computed over the new sequence.<a href="#section-5.2-6" class="pilcrow">¶</a></p>
 <p id="section-5.2-7">A snapshot of the log is known as a <em>checkpoint</em>. A checkpoint is identified by its <em>tree size</em>, that is the number of elements committed to the log at the time. Its contents can be described by the Merkle Tree Hash (<span><a href="https://rfc-editor.org/rfc/rfc9162#section-2.1.1" class="relref">Section 2.1.1</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>) of entries zero through <code>tree_size - 1</code>.<a href="#section-5.2-7" class="pilcrow">¶</a></p>
-<p id="section-5.2-8">At any point in time, one of the CA's issuance logs is its <em>current</em> log. Initially, this is log 1. A CA <span class="bcp14">MUST NOT</span> append to any log that is not the current log. Logs before the current log may have historical entries. Logs after the current log <span class="bcp14">MUST</span> be empty. A CA <span class="bcp14">MAY</span> increment its current log number as part of recovering from certain operational failures. See <a href="#log-failures" class="auto internal xref">Section 12.2.1</a> for further discussion.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
+<p id="section-5.2-8">At any point in time, one of the CA's issuance logs is its <em>current</em> log. Initially, this is log 1. A CA <span class="bcp14">MUST NOT</span> append to any log that is not the current log. Logs before the current log may have historical entries. Logs after the current log <span class="bcp14">MUST</span> be empty. A CA <span class="bcp14">MAY</span> increment its current log number as part of recovering from certain operational failures. See <a href="#log-failures" class="auto internal xref">Section 13.2.1</a> for further discussion.<a href="#section-5.2-8" class="pilcrow">¶</a></p>
 <div id="log-entries">
 <section id="section-5.2.1">
           <h4 id="name-log-entries">
@@ -3994,7 +3999,7 @@ TBSCertificateLogEntry ::= SEQUENCE {
 </li>
           </ul>
 <p id="section-5.2.1-10">Note the subject's public key algorithm is incorporated into both <code>subjectPublicKeyAlgorithm</code> and <code>subjectPublicKeyInfoHash</code>.<a href="#section-5.2.1-10" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-11">MTCLogEntry is an extensible structure. Future documents <span class="bcp14">MAY</span> define new values for MTCLogEntryType or MTCLogEntryExtensionType by adding to the registries defined in <a href="#mtc-log-entry-types" class="auto internal xref">Section 13.2.1</a> and <a href="#mtc-log-entry-extension-types" class="auto internal xref">Section 13.2.2</a>, respectively. See <a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a> and <a href="#extensibility" class="auto internal xref">Section 12.5</a> for additional discussion.<a href="#section-5.2.1-11" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-11">MTCLogEntry is an extensible structure. Future documents <span class="bcp14">MAY</span> define new values for MTCLogEntryType or MTCLogEntryExtensionType by adding to the registries defined in <a href="#mtc-log-entry-types" class="auto internal xref">Section 14.2.1</a> and <a href="#mtc-log-entry-extension-types" class="auto internal xref">Section 14.2.2</a>, respectively. See <a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a> and <a href="#extensibility" class="auto internal xref">Section 13.5</a> for additional discussion.<a href="#section-5.2.1-11" class="pilcrow">¶</a></p>
 <p id="section-5.2.1-12">An MTCLogEntry's size <span class="bcp14">MUST NOT</span> exceed 65535 (2<sup>16</sup>-1) bytes. TBSCertificateLogEntry does not include signatures and hashes public keys, so post-quantum algorithms do not contribute to this size.<a href="#section-5.2.1-12" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -4011,7 +4016,7 @@ TBSCertificateLogEntry ::= SEQUENCE {
           <h4 id="name-publishing-logs">
 <a href="#section-5.2.3" class="section-number selfRef">5.2.3. </a><a href="#name-publishing-logs" class="section-name selfRef">Publishing Logs</a>
           </h4>
-<p id="section-5.2.3-1">This protocol aims to enable monitors to detect misissued certificates by observing the issuance log. See <a href="#transparency" class="auto internal xref">Section 12.2</a>.<a href="#section-5.2.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.3-1">This protocol aims to enable monitors to detect misissued certificates by observing the issuance log. See <a href="#transparency" class="auto internal xref">Section 13.2</a>.<a href="#section-5.2.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.2.3-2">This document does not prescribe a particular method of observing the issuance log. The access protocols do not affect certificate interoperability, and different applications could have different needs. For example, a PKI that authenticates public services might publicly serve issuance logs, while a PKI that authenticates a single organization's intranet services might keep the log private to the organization. Relying parties <span class="bcp14">SHOULD</span> define log serving requirements, including the allowed protocols and expected availability, as part of their policies on which CAs to support. See also <a href="#log-availability" class="auto internal xref">Section 10.3</a>.<a href="#section-5.2.3-2" class="pilcrow">¶</a></p>
 <p id="section-5.2.3-3">If a serving protocol supports serving only a portion of the log, relying party policies <span class="bcp14">SHOULD</span> include requirements on which portions to serve.<a href="#section-5.2.3-3" class="pilcrow">¶</a></p>
 <p id="section-5.2.3-4">For example, <span>[<a href="#MTC-TLOG" class="cite xref">MTC-TLOG</a>]</span> defines a profile for Merkle Tree Certificates that uses <span>[<a href="#TLOG-TILES" class="cite xref">TLOG-TILES</a>]</span>.<a href="#section-5.2.3-4" class="pilcrow">¶</a></p>
@@ -4032,7 +4037,7 @@ TBSCertificateLogEntry ::= SEQUENCE {
 <p id="section-5.3-1">This section defines a log <em>cosigner</em>. A cosigner follows some append-only view of the log and signs subtrees (<a href="#subtrees" class="auto internal xref">Section 4</a>) consistent with that view. The signatures generated by a cosigner are known as <em>cosignatures</em>. All subtrees signed by a cosigner <span class="bcp14">MUST</span> be consistent with each other. The cosigner may be external to the log, in which case it might ensure consistency by checking consistency proofs. The cosigner may be operated together with the log, in which case it can trust its log state.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.3-2">A cosignature <span class="bcp14">MAY</span> implicitly make additional statements about a subtree, determined by the cosigner's role. This document defines one concrete cosigner role, a CA cosigner (<a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a>), to authenticate the log and certify entries. Other documents and specific deployments <span class="bcp14">MAY</span> define other cosigner roles, to perform different functions in a PKI. For example, <span>[<a href="#TLOG-WITNESS" class="cite xref">TLOG-WITNESS</a>]</span> defines a cosigner that only checks the log is append-only, and <span>[<a href="#TLOG-MIRROR" class="cite xref">TLOG-MIRROR</a>]</span> defines a cosigner that mirrors a log.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
 <p id="section-5.3-3">Each cosigner has a public key and a <em>cosigner ID</em>, which uniquely identifies the cosigner. The cosigner ID is a trust anchor ID <span>[<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>. By identifying the cosigner, the cosigner ID specifies the public key, signature algorithm, and any additional statements made by the cosigner's signatures. If a single operator performs multiple cosigner roles in an ecosystem, each role <span class="bcp14">MUST</span> use a distinct cosigner ID and <span class="bcp14">SHOULD</span> use a distinct key.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
-<p id="section-5.3-4">Following the principle of key separation <span>[<a href="#KeyReuse" class="cite xref">KeyReuse</a>]</span>, cosigner keys <span class="bcp14">SHOULD NOT</span> be used for purposes outside this document. Additional uses <span class="bcp14">MAY</span> be defined but <span class="bcp14">MUST NOT</span> overlap with the signature format defined in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>. See <a href="#signature-domain-separation" class="auto internal xref">Section 12.8</a> for additional discussion.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
+<p id="section-5.3-4">Following the principle of key separation <span>[<a href="#KeyReuse" class="cite xref">KeyReuse</a>]</span>, cosigner keys <span class="bcp14">SHOULD NOT</span> be used for purposes outside this document. Additional uses <span class="bcp14">MAY</span> be defined but <span class="bcp14">MUST NOT</span> overlap with the signature format defined in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>. See <a href="#signature-domain-separation" class="auto internal xref">Section 13.8</a> for additional discussion.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
 <p id="section-5.3-5">A single cosigner, with a single cosigner ID and public key, <span class="bcp14">MAY</span> generate cosignatures for multiple logs. In this case, signed subtrees only need to be consistent with others for the same log.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <div id="signature-format">
 <section id="section-5.3.1">
@@ -4139,8 +4144,8 @@ struct {
             <p id="section-5.4-4.2.1">To certify an entry of type <code>tbs_cert_entry</code> is to certify the TBSCertificateLogEntry, as defined in <a href="#log-entries" class="auto internal xref">Section 5.2.1</a>.<a href="#section-5.4-4.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.4-5">Entries are extensible. Future documents <span class="bcp14">MAY</span> define <code>type</code> and <code>extension_type</code> values and the semantics of the data that they contain. A CA <span class="bcp14">MUST NOT</span> sign a subtree if it contains an entry with <code>type</code> or <code>extension_type</code> that it does not recognize. Doing so would certify that the CA has validated the information in some not-yet-defined format. <a href="#extensibility" class="auto internal xref">Section 12.5</a> further discusses security implications of such extensions.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
-<p id="section-5.4-6">If the CA issues certificate revocation lists (CRLs) <span>[<a href="#RFC5280" class="cite xref">RFC5280</a>]</span> or Online Certificate Status Protocol (OCSP) responses <span>[<a href="#RFC6960" class="cite xref">RFC6960</a>]</span>, the CA's cosigner key <span class="bcp14">MAY</span> be used to directly sign TBSCertList or OCSP ResponseData structures, respectively, but only for this CA instance. Such uses remain subject to other X.509 constraints, such as the key usage extension, which are out of scope for this document. See <a href="#signature-domain-separation" class="auto internal xref">Section 12.8</a> for a discussion of domain separation.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">Entries are extensible. Future documents <span class="bcp14">MAY</span> define <code>type</code> and <code>extension_type</code> values and the semantics of the data that they contain. A CA <span class="bcp14">MUST NOT</span> sign a subtree if it contains an entry with <code>type</code> or <code>extension_type</code> that it does not recognize. Doing so would certify that the CA has validated the information in some not-yet-defined format. <a href="#extensibility" class="auto internal xref">Section 13.5</a> further discusses security implications of such extensions.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+<p id="section-5.4-6">If the CA issues certificate revocation lists (CRLs) <span>[<a href="#RFC5280" class="cite xref">RFC5280</a>]</span> or Online Certificate Status Protocol (OCSP) responses <span>[<a href="#RFC6960" class="cite xref">RFC6960</a>]</span>, the CA's cosigner key <span class="bcp14">MAY</span> be used to directly sign TBSCertList or OCSP ResponseData structures, respectively, but only for this CA instance. Such uses remain subject to other X.509 constraints, such as the key usage extension, which are out of scope for this document. See <a href="#signature-domain-separation" class="auto internal xref">Section 13.8</a> for a discussion of domain separation.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
 <p id="section-5.4-7">If the CA operator additionally operates a directly-signing X.509 CA, that CA key <span class="bcp14">MUST</span> be distinct from any Merkle Tree CA cosigner keys. In particular, a CA cosigner key <span class="bcp14">MUST NOT</span> be used to directly sign TBSCertificate structures. A CA cosigner key issues certificates by signing subtrees.<a href="#section-5.4-7" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -4254,12 +4259,17 @@ MTCCertificationAuthority ::= SEQUENCE {
 <p id="section-6.2-2">The TBSCertificate's <code>version</code>, <code>issuer</code>, <code>validity</code>, <code>subject</code>, <code>issuerUniqueID</code>, <code>subjectUniqueID</code>, and <code>extensions</code> <span class="bcp14">MUST</span> be equal to the corresponding fields of the TBSCertificateLogEntry. If any of <code>issuerUniqueID</code>, <code>subjectUniqueID</code>, or <code>extensions</code> is absent in the TBSCertificateLogEntry, the corresponding field <span class="bcp14">MUST</span> be absent in the TBSCertificate. Per <a href="#log-entries" class="auto internal xref">Section 5.2.1</a>, this means <code>issuer</code> <span class="bcp14">MUST</span> be the issuance log's CA ID as a PKIX distinguished name, as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-4.1" class="relref">Section 4.1</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>.<a href="#section-6.2-2" class="pilcrow">¶</a></p>
 <p id="section-6.2-3">The TBSCertificate's <code>serialNumber</code> is constructed from the zero-based index of the TBSCertificateLogEntry in the log and the log's number (<a href="#issuance-logs" class="auto internal xref">Section 5.2</a>). The <code>serialNumber</code> <span class="bcp14">MUST</span> be equal to <code>(log_number &lt;&lt; 48) | index</code>. All serial numbers constructed in this way will be positive and at most 2<sup>64</sup>-1.<a href="#section-6.2-3" class="pilcrow">¶</a></p>
 <p id="section-6.2-4">The TBSCertificate's <code>subjectPublicKeyInfo</code> contains the specified public key. Its <code>algorithm</code> field <span class="bcp14">MUST</span> match the TBSCertificateLogEntry's <code>subjectPublicKeyAlgorithm</code>. Its hash <span class="bcp14">MUST</span> match the TBSCertificateLogEntry's <code>subjectPublicKeyInfoHash</code>.<a href="#section-6.2-4" class="pilcrow">¶</a></p>
-<p id="section-6.2-5">The TBSCertificate's <code>signature</code> and the Certificate's <code>signatureAlgorithm</code> <span class="bcp14">MUST</span> contain an AlgorithmIdentifier whose <code>algorithm</code> is id-alg-mtcProof, defined below, and whose <code>parameters</code> is omitted.<a href="#section-6.2-5" class="pilcrow">¶</a></p>
+<p id="section-6.2-5">The TBSCertificate's <code>signature</code> and the Certificate's <code>signatureAlgorithm</code> <span class="bcp14">MUST</span> contain an AlgorithmIdentifier whose <code>algorithm</code> is id-alg-mtcProof and whose <code>parameters</code> field is omitted. This AlgorithmIdentifier is defined below.<a href="#section-6.2-5" class="pilcrow">¶</a></p>
 <div class="lang-asn.1 sourcecode" id="section-6.2-6">
 <pre>
 id-alg-mtcProof OBJECT IDENTIFIER ::= {
     iso(1) identified-organization(3) dod(6) internet(1) security(5)
     mechanisms(5) pkix(7) algorithms(6) 67 }
+
+sa-mtcProof SIGNATURE-ALGORITHM ::= {
+    IDENTIFIER id-alg-mtcProof
+    PARAMS ARE absent
+}
 </pre><a href="#section-6.2-6" class="pilcrow">¶</a>
 </div>
 <p id="section-6.2-7">The <code>signatureValue</code> contains an MTCProof structure, defined below using the TLS presentation language (<span><a href="https://rfc-editor.org/rfc/rfc9846#section-3" class="relref">Section 3</a> of [<a href="#RFC9846" class="cite xref">RFC9846</a>]</span>):<a href="#section-6.2-7" class="pilcrow">¶</a></p>
@@ -4283,19 +4293,20 @@ struct {
 </pre><a href="#section-6.2-8" class="pilcrow">¶</a>
 </div>
 <p id="section-6.2-9"><code>extensions</code> <span class="bcp14">MUST</span> contain the log entry's <code>extensions</code> value (<a href="#log-entries" class="auto internal xref">Section 5.2.1</a>).<a href="#section-6.2-9" class="pilcrow">¶</a></p>
-<p id="section-6.2-10"><code>start</code> and <code>end</code> <span class="bcp14">MUST</span> contain the corresponding parameters of the chosen subtree. <code>inclusion_proof</code> <span class="bcp14">MUST</span> contain a subtree inclusion proof (<a href="#subtree-inclusion-proofs" class="auto internal xref">Section 4.3</a>) for the log entry and the subtree. Each hash in the proof is concatenated in order. <code>signatures</code> contains the chosen subtree signatures. In each signature, <code>cosigner_id</code> contains the cosigner ID (<a href="#cosigners" class="auto internal xref">Section 5.3</a>) in its binary representation (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-4" class="relref">Section 4</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>), and <code>signature</code> contains the signature value as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>. The <code>timestamp</code> field used when computing the signature <span class="bcp14">MUST</span> be zero.<a href="#section-6.2-10" class="pilcrow">¶</a></p>
-<p id="section-6.2-11">Each element of the <code>signatures</code> field <span class="bcp14">MUST</span> have a unique <code>cosigner_id</code>. Elements <span class="bcp14">MUST</span> be ordered by <code>cosigner_id</code> (excluding length prefix) as follows:<a href="#section-6.2-11" class="pilcrow">¶</a></p>
+<p id="section-6.2-10"><code>start</code> and <code>end</code> <span class="bcp14">MUST</span> contain the corresponding parameters of the chosen subtree. <code>inclusion_proof</code> <span class="bcp14">MUST</span> contain a subtree inclusion proof (<a href="#subtree-inclusion-proofs" class="auto internal xref">Section 4.3</a>) for the log entry and the subtree. Each hash in the proof is concatenated in order. The <code>signatures</code> field contains the chosen subtree signatures, encoded as Cosignature structures.<a href="#section-6.2-10" class="pilcrow">¶</a></p>
+<p id="section-6.2-11">In each Cosignature structure, <code>cosigner_id</code> contains the cosigner ID (<a href="#cosigners" class="auto internal xref">Section 5.3</a>) in its binary representation (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-4" class="relref">Section 4</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>), and the <code>signature</code> field contains the signature value as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>. The <code>timestamp</code> field used when computing the signature <span class="bcp14">MUST</span> be zero.<a href="#section-6.2-11" class="pilcrow">¶</a></p>
+<p id="section-6.2-12">Each element of the <code>signatures</code> field <span class="bcp14">MUST</span> have a unique <code>cosigner_id</code>. Elements <span class="bcp14">MUST</span> be ordered by <code>cosigner_id</code> (excluding length prefix) as follows:<a href="#section-6.2-12" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-6.2-12.1">
-            <p id="section-6.2-12.1.1">Shorter byte strings are ordered before longer byte strings<a href="#section-6.2-12.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-6.2-13.1">
+            <p id="section-6.2-13.1.1">Shorter byte strings are ordered before longer byte strings<a href="#section-6.2-13.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.2-12.2">
-            <p id="section-6.2-12.2.1">Byte strings of the same length are ordered lexicographically<a href="#section-6.2-12.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.2-13.2">
+            <p id="section-6.2-13.2.1">Byte strings of the same length are ordered lexicographically<a href="#section-6.2-13.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-6.2-13">An MTCProof parser <span class="bcp14">MUST</span> reject the input if there are duplicate <code>cosigner_id</code> values, or if they are not ordered correctly. This can be done by checking each <code>cosigner_id</code> value comes strictly after the previous one in the above order.<a href="#section-6.2-13" class="pilcrow">¶</a></p>
-<p id="section-6.2-14">CAs, or other parties, <span class="bcp14">MAY</span> include GREASE <span>[<a href="#RFC8701" class="cite xref">RFC8701</a>]</span> cosignatures in an MTCProof by allocating an unused cosigner ID and inserting it into the <code>signatures</code> field. The <code>cosigner_id</code> is the unused cosigner ID and the <code>signature</code> is an arbitrary byte string. A cosigner ID allocated for GREASE <span class="bcp14">MUST NOT</span> be later repurposed for a real cosigner.<a href="#section-6.2-14" class="pilcrow">¶</a></p>
-<p id="section-6.2-15">The MTCProof is encoded into the <code>signatureValue</code> with no additional ASN.1 wrapping. The most significant bit of the first octet of the signature value <span class="bcp14">SHALL</span> become the first bit of the bit string, and so on through the least significant bit of the last octet of the signature value, which <span class="bcp14">SHALL</span> become the last bit of the bit string<a href="#section-6.2-15" class="pilcrow">¶</a></p>
+<p id="section-6.2-14">An MTCProof parser <span class="bcp14">MUST</span> reject the input if there are duplicate <code>cosigner_id</code> values, or if they are not ordered correctly. This can be done by checking each <code>cosigner_id</code> value comes strictly after the previous one in the above order.<a href="#section-6.2-14" class="pilcrow">¶</a></p>
+<p id="section-6.2-15">CAs, or other parties, <span class="bcp14">MAY</span> include GREASE <span>[<a href="#RFC8701" class="cite xref">RFC8701</a>]</span> cosignatures in an MTCProof by allocating an unused cosigner ID and inserting it into the <code>signatures</code> field. The <code>cosigner_id</code> is the unused cosigner ID and the <code>signature</code> is an arbitrary byte string. A cosigner ID allocated for GREASE <span class="bcp14">MUST NOT</span> be later repurposed for a real cosigner.<a href="#section-6.2-15" class="pilcrow">¶</a></p>
+<p id="section-6.2-16">The MTCProof is encoded into the <code>signatureValue</code> with no additional ASN.1 wrapping. The most significant bit of the first octet of the signature value <span class="bcp14">SHALL</span> become the first bit of the bit string, and so on through the least significant bit of the last octet of the signature value, which <span class="bcp14">SHALL</span> become the last bit of the bit string<a href="#section-6.2-16" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="standalone-certificates">
@@ -4732,7 +4743,7 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
             <p id="section-7.5-4.2.1">Newly-established monitors can skip processing long-expired and revoked entries.<a href="#section-7.5-4.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.5-5">A relying party with transparency requirements additionally <span class="bcp14">SHOULD</span> revoke all log numbers above some threshold to bound monitoring overhead. If using the format defined in <a href="#representing-certification-authorities" class="auto internal xref">Section 5.5</a>, this can be configured with the <code>maxSerial</code> value. See <a href="#limiting-issuance-logs" class="auto internal xref">Section 12.2.2</a>.<a href="#section-7.5-5" class="pilcrow">¶</a></p>
+<p id="section-7.5-5">A relying party with transparency requirements additionally <span class="bcp14">SHOULD</span> revoke all log numbers above some threshold to bound monitoring overhead. If using the format defined in <a href="#representing-certification-authorities" class="auto internal xref">Section 5.5</a>, this can be configured with the <code>maxSerial</code> value. See <a href="#limiting-issuance-logs" class="auto internal xref">Section 13.2.2</a>.<a href="#section-7.5-5" class="pilcrow">¶</a></p>
 <p id="section-7.5-6">A misbehaving CA might correctly construct a globally consistent log, but refuse to make some entries or intermediate nodes available. Consistency proofs between checkpoints and subtrees would pass, but monitors cannot observe the entries themselves. Relying parties whose cosigner policies (<a href="#trusted-cosigners" class="auto internal xref">Section 7.3</a>) do not require durable logging (e.g. via <span>[<a href="#TLOG-MIRROR" class="cite xref">TLOG-MIRROR</a>]</span>) are particularly vulnerable to this. In this case, the indices of the missing entries will still be known, so relying parties can use this mechanism to revoke the unknown entries, possibly as an initial, targeted mitigation before complete CA removal.<a href="#section-7.5-6" class="pilcrow">¶</a></p>
 <p id="section-7.5-7">When a CA is found to be untrustworthy, relying parties <span class="bcp14">SHOULD</span> remove trust in that CA. To minimize the compatibility impact of this mitigation, index-based revocation can be used to only distrust entries after some index, while leaving existing entries accepted. This is analogous to the <span>[<a href="#SCTNotAfter" class="cite xref">SCTNotAfter</a>]</span> mechanism used in some PKIs.<a href="#section-7.5-7" class="pilcrow">¶</a></p>
 <p id="section-7.5-8">The revocation mechanism in this section is complementary to certificate-level revocation mechanisms. Because log entries are uniquely identified by their serial number and issuer, existing revocation mechanisms like CRLs <span>[<a href="#RFC5280" class="cite xref">RFC5280</a>]</span> and OCSP <span>[<a href="#RFC6960" class="cite xref">RFC6960</a>]</span> apply unchanged.<a href="#section-7.5-8" class="pilcrow">¶</a></p>
@@ -5021,237 +5032,314 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
 <p id="section-11-2">In particular, relying parties that share an update process for trusted subtrees (<a href="#trusted-subtrees" class="auto internal xref">Section 7.4</a>) will fetch the same stream of updates. However, updates may reach different users at different times, resulting in some variation across users. This variation may contribute to a fingerprinting attack <span>[<a href="#RFC6973" class="cite xref">RFC6973</a>]</span>. If the Merkle Tree CA trust anchors are sent unconditionally in <code>trust_anchors</code>, this variation will be passively observable. If they are sent conditionally, e.g. gated on the recovery flow, the trust anchor list will require active probing.<a href="#section-11-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="security-considerations">
+<div id="implementation-status">
 <section id="section-12">
+      <h2 id="name-implementation-status">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
+      </h2>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-12-1.1">
+          <p id="section-12-1.1.1"><strong>RFC Editor's Note:</strong> Please remove this section prior to publication of a
+final version of this document.<a href="#section-12-1.1.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-12-2">This section records the status of known implementations of the protocol defined by this specification at the time of posting of this Internet-Draft, and is based on a proposal described in RFC 7942.  The description of implementations in this section is intended to assist the IETF in its decision processes in progressing drafts to RFCs.  Please note that the listing of any individual implementation here does not imply endorsement by the IETF.  Furthermore, no effort has been spent to verify the information presented here that was supplied by IETF contributors. This is not intended as, and must not be construed to be, a catalog of available implementations or their features.  Readers are advised to note that other implementations may exist.<a href="#section-12-2" class="pilcrow">¶</a></p>
+<p id="section-12-3">According to RFC 7942, "this will allow reviewers and working groups to assign due consideration to documents that have the benefit of running code, which may serve as evidence of valuable experimentation and feedback that have made the implemented protocols more mature.  It is up to the individual working groups to use this information as they see fit".<a href="#section-12-3" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-12-4">
+        <dt id="section-12-4.1">Reference implementation (certification authority and relying party)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.2">
+          <p id="section-12-4.2.1"><a href="https://github.com/ietf-plants-wg/merkle-tree-certs/tree/main/demo">https://github.com/ietf-plants-wg/merkle-tree-certs/tree/main/demo</a><a href="#section-12-4.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.3">Akāmu (certification authority)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.4">
+          <p id="section-12-4.4.1"><a href="https://akamu.dev/">https://akamu.dev/</a><a href="#section-12-4.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.5">Azul (certification authority)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.6">
+          <p id="section-12-4.6.1"><a href="https://github.com/cloudflare/azul">https://github.com/cloudflare/azul</a><a href="#section-12-4.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.7">BoringSSL (relying party)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.8">
+          <p id="section-12-4.8.1"><a href="https://boringssl.googlesource.com/boringssl/">https://boringssl.googlesource.com/boringssl/</a><a href="#section-12-4.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.9">Boulder (certification authority)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.10">
+          <p id="section-12-4.10.1"><a href="https://github.com/letsencrypt/boulder">https://github.com/letsencrypt/boulder</a><a href="#section-12-4.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.11">cactus (certification authority)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.12">
+          <p id="section-12-4.12.1"><a href="https://github.com/mcpherrinm/cactus">https://github.com/mcpherrinm/cactus</a><a href="#section-12-4.12.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.13">Chrome Quantum-resistant Root Program Policy (root program policy)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.14">
+          <p id="section-12-4.14.1"><a href="https://googlechrome.github.io/chromerootprogram/cqrp/policy/">https://googlechrome.github.io/chromerootprogram/cqrp/policy/</a><a href="#section-12-4.14.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.15">infrared (linter)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.16">
+          <p id="section-12-4.16.1"><a href="https://infrared.turbolightsolutions.com/">https://infrared.turbolightsolutions.com/</a><a href="#section-12-4.16.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.17">Magnolia (certification authority)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.18">
+          <p id="section-12-4.18.1"><a href="https://github.com/geomys/magnolia">https://github.com/geomys/magnolia</a><a href="#section-12-4.18.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.19">mtclint (linter)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.20">
+          <p id="section-12-4.20.1"><a href="https://github.com/mtc-kit/mtclint">https://github.com/mtc-kit/mtclint</a><a href="#section-12-4.20.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.21">OpenSSL (relying party)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.22">
+          <p id="section-12-4.22.1"><a href="https://github.com/openssl/openssl/tree/feature/merkle-tree-certificates">https://github.com/openssl/openssl/tree/feature/merkle-tree-certificates</a><a href="#section-12-4.22.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-12-4.23">TrustAsia (certification authority)</dt>
+        <dd style="margin-left: 1.5em" id="section-12-4.24">
+          <p id="section-12-4.24.1"><a href="https://groups.google.com/a/chromium.org/g/mtcs/c/ZLQh58w3YyE">https://groups.google.com/a/chromium.org/g/mtcs/c/ZLQh58w3YyE</a><a href="#section-12-4.24.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-13">
       <h2 id="name-security-considerations">
-<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
 <div id="authenticity">
-<section id="section-12.1">
+<section id="section-13.1">
         <h3 id="name-authenticity">
-<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-authenticity" class="section-name selfRef">Authenticity</a>
+<a href="#section-13.1" class="section-number selfRef">13.1. </a><a href="#name-authenticity" class="section-name selfRef">Authenticity</a>
         </h3>
-<p id="section-12.1-1">A key security requirement of any PKI scheme is that relying parties only accept assertions that were certified by a trusted certification authority. Merkle Tree certificates achieve this by ensuring the relying party only accepts authentic subtree hashes:<a href="#section-12.1-1" class="pilcrow">¶</a></p>
+<p id="section-13.1-1">A key security requirement of any PKI scheme is that relying parties only accept assertions that were certified by a trusted certification authority. Merkle Tree certificates achieve this by ensuring the relying party only accepts authentic subtree hashes:<a href="#section-13.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-12.1-2.1">
-            <p id="section-12.1-2.1.1">In standalone certificates, the relying party's cosigner requirements (<a href="#trusted-cosigners" class="auto internal xref">Section 7.3</a>) are expected to include some signature by the CA's cosigner. The CA's cosigner (<a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a>) is defined to certify the contents of every checkpoint and subtree that it signs.<a href="#section-12.1-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-13.1-2.1">
+            <p id="section-13.1-2.1.1">In standalone certificates, the relying party's cosigner requirements (<a href="#trusted-cosigners" class="auto internal xref">Section 7.3</a>) are expected to include some signature by the CA's cosigner. The CA's cosigner (<a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a>) is defined to certify the contents of every checkpoint and subtree that it signs.<a href="#section-13.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.1-2.2">
-            <p id="section-12.1-2.2.1">In landmark-relative certificates, the cosigner requirements are checked ahead of time, when the trusted subtrees are predistributed (<a href="#trusted-subtrees" class="auto internal xref">Section 7.4</a>).<a href="#section-12.1-2.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.1-2.2">
+            <p id="section-13.1-2.2.1">In landmark-relative certificates, the cosigner requirements are checked ahead of time, when the trusted subtrees are predistributed (<a href="#trusted-subtrees" class="auto internal xref">Section 7.4</a>).<a href="#section-13.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-12.1-3">Given a subtree hash computed over entries that the CA certified, it must be computationally infeasible to construct an entry not on this list, and an inclusion proof, such that inclusion proof verification succeeds. This requires using a collision-resistant hash in the Merkle Tree construction.<a href="#section-12.1-3" class="pilcrow">¶</a></p>
-<p id="section-12.1-4">The subject public key is itself also hashed before incorporating into the log. This hash depends on second-preimage resistance. To authorize the wrong public key for some existing log entry (e.g. one that describes a target's identity), an attacker must find some other public key with the same hash. While an attacker able to compute collisions might find two public keys with the same hash, that hash will not be in any existing log entry. The attacker would need to be authorized to request certification of a new entry with this hash. Such an attacker could only certify colliding pairs of public keys for its own identities.<a href="#section-12.1-4" class="pilcrow">¶</a></p>
+<p id="section-13.1-3">Given a subtree hash computed over entries that the CA certified, it must be computationally infeasible to construct an entry not on this list, and an inclusion proof, such that inclusion proof verification succeeds. This requires using a collision-resistant hash in the Merkle Tree construction.<a href="#section-13.1-3" class="pilcrow">¶</a></p>
+<p id="section-13.1-4">The subject public key is itself also hashed before incorporating into the log. This hash depends on second-preimage resistance. To authorize the wrong public key for some existing log entry (e.g. one that describes a target's identity), an attacker must find some other public key with the same hash. While an attacker able to compute collisions might find two public keys with the same hash, that hash will not be in any existing log entry. The attacker would need to be authorized to request certification of a new entry with this hash. Such an attacker could only certify colliding pairs of public keys for its own identities.<a href="#section-13.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="transparency">
-<section id="section-12.2">
+<section id="section-13.2">
         <h3 id="name-transparency">
-<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-transparency" class="section-name selfRef">Transparency</a>
+<a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-transparency" class="section-name selfRef">Transparency</a>
         </h3>
-<p id="section-12.2-1">The transparency mechanisms in this document do not prevent a CA from issuing an unauthorized certificate. Rather, they provide comparable security properties as Certificate Transparency <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span> in ensuring that all certificates are either rejected by relying parties, or visible to monitors and, in particular, the subject of the certificate.<a href="#section-12.2-1" class="pilcrow">¶</a></p>
-<p id="section-12.2-2">Compared to Certificate Transparency, some of the responsibilities of a log have moved to the CA. All signatures generated by the CA in this system are assertions about some view of the CA's issuance log. However, a CA does not need to function correctly to ensure transparency properties. Relying parties are expected to require a quorum of additional cosigners, which together enforce properties of the log (<a href="#trusted-cosigners" class="auto internal xref">Section 7.3</a>) and prevent or detect CA misbehavior:<a href="#section-12.2-2" class="pilcrow">¶</a></p>
-<p id="section-12.2-3">A CA might violate the append-only property of its log and present different views to different parties. However, each individual cosigner will only follow a single append-only view of the log history. Provided the cosigners are correctly operated, relying parties and monitors will observe consistent views. Views that were not cosigned at all may not be detected, but they also will not be accepted by relying parties.<a href="#section-12.2-3" class="pilcrow">¶</a></p>
-<p id="section-12.2-4">If the CA sends one view to some cosigners and another view to other cosigners, it is possible that multiple views will be accepted by relying parties. However, in that case monitors will observe that cosigners do not match each other. Relying parties can then react by revoking the range of inconsistent serials (<a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>), and likely removing the CA. If the cosigners are mirrors, the underlying entries in both views will also be visible.<a href="#section-12.2-4" class="pilcrow">¶</a></p>
-<p id="section-12.2-5">A CA might correctly construct its log, but refuse to serve some unauthorized entry. The impact depends on the relying party's cosigner policy:<a href="#section-12.2-5" class="pilcrow">¶</a></p>
+<p id="section-13.2-1">The transparency mechanisms in this document do not prevent a CA from issuing an unauthorized certificate. Rather, they provide comparable security properties as Certificate Transparency <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span> in ensuring that all certificates are either rejected by relying parties, or visible to monitors and, in particular, the subject of the certificate.<a href="#section-13.2-1" class="pilcrow">¶</a></p>
+<p id="section-13.2-2">Compared to Certificate Transparency, some of the responsibilities of a log have moved to the CA. All signatures generated by the CA in this system are assertions about some view of the CA's issuance log. However, a CA does not need to function correctly to ensure transparency properties. Relying parties are expected to require a quorum of additional cosigners, which together enforce properties of the log (<a href="#trusted-cosigners" class="auto internal xref">Section 7.3</a>) and prevent or detect CA misbehavior:<a href="#section-13.2-2" class="pilcrow">¶</a></p>
+<p id="section-13.2-3">A CA might violate the append-only property of its log and present different views to different parties. However, each individual cosigner will only follow a single append-only view of the log history. Provided the cosigners are correctly operated, relying parties and monitors will observe consistent views. Views that were not cosigned at all may not be detected, but they also will not be accepted by relying parties.<a href="#section-13.2-3" class="pilcrow">¶</a></p>
+<p id="section-13.2-4">If the CA sends one view to some cosigners and another view to other cosigners, it is possible that multiple views will be accepted by relying parties. However, in that case monitors will observe that cosigners do not match each other. Relying parties can then react by revoking the range of inconsistent serials (<a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>), and likely removing the CA. If the cosigners are mirrors, the underlying entries in both views will also be visible.<a href="#section-13.2-4" class="pilcrow">¶</a></p>
+<p id="section-13.2-5">A CA might correctly construct its log, but refuse to serve some unauthorized entry. The impact depends on the relying party's cosigner policy:<a href="#section-13.2-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-12.2-6.1">
-            <p id="section-12.2-6.1.1">If the relying party requires cosignatures from trusted mirrors, the entry will either be visible to monitors in the mirrors, or have never reached a mirror. In the latter case, the entry will not have been cosigned, so the relying party would not accept it.<a href="#section-12.2-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-13.2-6.1">
+            <p id="section-13.2-6.1.1">If the relying party requires cosignatures from trusted mirrors, the entry will either be visible to monitors in the mirrors, or have never reached a mirror. In the latter case, the entry will not have been cosigned, so the relying party would not accept it.<a href="#section-13.2-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.2-6.2">
-            <p id="section-12.2-6.2.1">If the relying party accepts log views without a trusted mirror, the unauthorized entry may not be available. However, the existence of <em>some</em> entry at that index will be visible, so monitors will know the CA is failing to present an entry. This is sufficient to determine the serial number, so relying parties can then react by revoking the undisclosed entries (<a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>), and likely removing the CA.<a href="#section-12.2-6.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.2-6.2">
+            <p id="section-13.2-6.2.1">If the relying party accepts log views without a trusted mirror, the unauthorized entry may not be available. However, the existence of <em>some</em> entry at that index will be visible, so monitors will know the CA is failing to present an entry. This is sufficient to determine the serial number, so relying parties can then react by revoking the undisclosed entries (<a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>), and likely removing the CA.<a href="#section-13.2-6.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <div id="log-failures">
-<section id="section-12.2.1">
+<section id="section-13.2.1">
           <h4 id="name-log-failures">
-<a href="#section-12.2.1" class="section-number selfRef">12.2.1. </a><a href="#name-log-failures" class="section-name selfRef">Log Failures</a>
+<a href="#section-13.2.1" class="section-number selfRef">13.2.1. </a><a href="#name-log-failures" class="section-name selfRef">Log Failures</a>
           </h4>
-<p id="section-12.2.1-1">Merkle Tree Certificates introduce additional state to PKI deployments and thus new kinds of operational failures. CAs are required to only sign subtree hashes that are consistent with a single append-only view of each issuance log. A CA might violate this as a result of operational failures. For example:<a href="#section-12.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-13.2.1-1">Merkle Tree Certificates introduce additional state to PKI deployments and thus new kinds of operational failures. CAs are required to only sign subtree hashes that are consistent with a single append-only view of each issuance log. A CA might violate this as a result of operational failures. For example:<a href="#section-13.2.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-12.2.1-2.1">
-              <p id="section-12.2.1-2.1.1">A CA loses some state and signs subtree hashes from two inconsistent copies of the log<a href="#section-12.2.1-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-13.2.1-2.1">
+              <p id="section-13.2.1-2.1.1">A CA loses some state and signs subtree hashes from two inconsistent copies of the log<a href="#section-13.2.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-12.2.1-2.2">
-              <p id="section-12.2.1-2.2.1">A CA miscalculates some hash and signs a subtree hash that cannot be computed from some underlying sequence of entries<a href="#section-12.2.1-2.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-13.2.1-2.2">
+              <p id="section-13.2.1-2.2.1">A CA miscalculates some hash and signs a subtree hash that cannot be computed from some underlying sequence of entries<a href="#section-13.2.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-12.2.1-3">As described in <a href="#transparency" class="auto internal xref">Section 12.2</a>, PKIs can use additional cosigners to provide transparency guarantees even in the face of such CA violations. In doing so, individual cosigners may be locked to only one of two views of the log or unable to sign further checkpoints because some hash's preimage is unknown. It may then no longer be possible to add entries to the log that are trusted by existing relying parties.<a href="#section-12.2.1-3" class="pilcrow">¶</a></p>
-<p id="section-12.2.1-4">Whether by accident or compromise, these violations are ultimately CA failures. However, it is useful for the CA instance to remain functional during and after incident management:<a href="#section-12.2.1-4" class="pilcrow">¶</a></p>
+<p id="section-13.2.1-3">As described in <a href="#transparency" class="auto internal xref">Section 13.2</a>, PKIs can use additional cosigners to provide transparency guarantees even in the face of such CA violations. In doing so, individual cosigners may be locked to only one of two views of the log or unable to sign further checkpoints because some hash's preimage is unknown. It may then no longer be possible to add entries to the log that are trusted by existing relying parties.<a href="#section-13.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-13.2.1-4">Whether by accident or compromise, these violations are ultimately CA failures. However, it is useful for the CA instance to remain functional during and after incident management:<a href="#section-13.2.1-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-12.2.1-5.1">
-              <p id="section-12.2.1-5.1.1">While the incident is diagnosed, authenticating parties may still need new certificates.<a href="#section-12.2.1-5.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-13.2.1-5.1">
+              <p id="section-13.2.1-5.1.1">While the incident is diagnosed, authenticating parties may still need new certificates.<a href="#section-13.2.1-5.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-12.2.1-5.2">
-              <p id="section-12.2.1-5.2.1">If relying parties consider the CA operator and the CA instance still trustworthy, repairing the incident without changing the CA requires less overhead.<a href="#section-12.2.1-5.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-13.2.1-5.2">
+              <p id="section-13.2.1-5.2.1">If relying parties consider the CA operator and the CA instance still trustworthy, repairing the incident without changing the CA requires less overhead.<a href="#section-13.2.1-5.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-12.2.1-5.3">
-              <p id="section-12.2.1-5.3.1">If relying parties consider either the CA operator or the CA instance no longer trustworthy and in need of replacement, the CA may still be needed to serve older, unupdated relying parties.<a href="#section-12.2.1-5.3.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-13.2.1-5.3">
+              <p id="section-13.2.1-5.3.1">If relying parties consider either the CA operator or the CA instance no longer trustworthy and in need of replacement, the CA may still be needed to serve older, unupdated relying parties.<a href="#section-13.2.1-5.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-12.2.1-6">This is mitigated by a CA instance consisting of a series of issuance logs (<a href="#issuance-logs" class="auto internal xref">Section 5.2</a>). After a log failure, the CA <span class="bcp14">SHOULD</span> increment its current issuance log to restore availability. Both the underlying log failure and the use of a new issuance log will be visible to monitors and <span class="bcp14">SHOULD</span> be treated as a PKI incident. Such PKI incidents can be handled by some combination of:<a href="#section-12.2.1-6" class="pilcrow">¶</a></p>
+<p id="section-13.2.1-6">This is mitigated by a CA instance consisting of a series of issuance logs (<a href="#issuance-logs" class="auto internal xref">Section 5.2</a>). After a log failure, the CA <span class="bcp14">SHOULD</span> increment its current issuance log to restore availability. Both the underlying log failure and the use of a new issuance log will be visible to monitors and <span class="bcp14">SHOULD</span> be treated as a PKI incident. Such PKI incidents can be handled by some combination of:<a href="#section-13.2.1-6" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-12.2.1-7.1">
-              <p id="section-12.2.1-7.1.1">Revoking the diverging log indices (<a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>)<a href="#section-12.2.1-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-13.2.1-7.1">
+              <p id="section-13.2.1-7.1.1">Revoking the diverging log indices (<a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>)<a href="#section-13.2.1-7.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-12.2.1-7.2">
-              <p id="section-12.2.1-7.2.1">Reevaluating trusted CAs and, if necessary, removing the old CA instance and switching to a new CA instance<a href="#section-12.2.1-7.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-13.2.1-7.2">
+              <p id="section-13.2.1-7.2.1">Reevaluating trusted CAs and, if necessary, removing the old CA instance and switching to a new CA instance<a href="#section-13.2.1-7.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-12.2.1-8">In the latter case, the CA operator <span class="bcp14">MAY</span> continue to operate the removed CA instance if, for example, there remain unupdated relying parties that require it.<a href="#section-12.2.1-8" class="pilcrow">¶</a></p>
+<p id="section-13.2.1-8">In the latter case, the CA operator <span class="bcp14">MAY</span> continue to operate the removed CA instance if, for example, there remain unupdated relying parties that require it.<a href="#section-13.2.1-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="limiting-issuance-logs">
-<section id="section-12.2.2">
+<section id="section-13.2.2">
           <h4 id="name-limiting-issuance-logs">
-<a href="#section-12.2.2" class="section-number selfRef">12.2.2. </a><a href="#name-limiting-issuance-logs" class="section-name selfRef">Limiting Issuance Logs</a>
+<a href="#section-13.2.2" class="section-number selfRef">13.2.2. </a><a href="#name-limiting-issuance-logs" class="section-name selfRef">Limiting Issuance Logs</a>
           </h4>
-<p id="section-12.2.2-1">While multiple issuance logs help mitigate log failures, as described in <a href="#log-failures" class="auto internal xref">Section 12.2.1</a>, they introduce transparency risks. If a CA violates the requirement to only use one issuance log at a time, it might add an entry in some far future log number. To be accepted in transparency-enforcing relying parties, the log state must still be cosigned. However, monitors may not know which log numbers to monitor.<a href="#section-12.2.2-1" class="pilcrow">¶</a></p>
-<p id="section-12.2.2-2">PKIs with transparency requirements <span class="bcp14">SHOULD</span> mitigate this by only accepting a limited range of log numbers in relying parties, transparency cosigners, or both. This limit <span class="bcp14">MAY</span> be set to a fixed value or a rolling value that is updated whenever the CA switches its current log. Fixed values require committing to a limit of recoverable log failures over the lifetime of a CA.<a href="#section-12.2.2-2" class="pilcrow">¶</a></p>
-<p id="section-12.2.2-3">Log number limits in relying parties can be implemented by revoking all serial numbers above some threshold. (See <a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>.) If using the format described in <a href="#representing-certification-authorities" class="auto internal xref">Section 5.5</a>, this can be implemented with the <code>maxSerial</code> field.<a href="#section-12.2.2-3" class="pilcrow">¶</a></p>
+<p id="section-13.2.2-1">While multiple issuance logs help mitigate log failures, as described in <a href="#log-failures" class="auto internal xref">Section 13.2.1</a>, they introduce transparency risks. If a CA violates the requirement to only use one issuance log at a time, it might add an entry in some far future log number. To be accepted in transparency-enforcing relying parties, the log state must still be cosigned. However, monitors may not know which log numbers to monitor.<a href="#section-13.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-13.2.2-2">PKIs with transparency requirements <span class="bcp14">SHOULD</span> mitigate this by only accepting a limited range of log numbers in relying parties, transparency cosigners, or both. This limit <span class="bcp14">MAY</span> be set to a fixed value or a rolling value that is updated whenever the CA switches its current log. Fixed values require committing to a limit of recoverable log failures over the lifetime of a CA.<a href="#section-13.2.2-2" class="pilcrow">¶</a></p>
+<p id="section-13.2.2-3">Log number limits in relying parties can be implemented by revoking all serial numbers above some threshold. (See <a href="#revoked-ranges" class="auto internal xref">Section 7.5</a>.) If using the format described in <a href="#representing-certification-authorities" class="auto internal xref">Section 5.5</a>, this can be implemented with the <code>maxSerial</code> field.<a href="#section-13.2.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
 </div>
 <div id="public-key-hashes">
-<section id="section-12.3">
+<section id="section-13.3">
         <h3 id="name-public-key-hashes">
-<a href="#section-12.3" class="section-number selfRef">12.3. </a><a href="#name-public-key-hashes" class="section-name selfRef">Public Key Hashes</a>
+<a href="#section-13.3" class="section-number selfRef">13.3. </a><a href="#name-public-key-hashes" class="section-name selfRef">Public Key Hashes</a>
         </h3>
-<p id="section-12.3-1">Unlike Certificate Transparency, the mechanisms in this document do not provide the subject public keys, only the hashed values. This is intended to reduce log serving costs, particularly with large post-quantum keys. As a result, monitors look for unrecognized hashes instead of unrecognized keys. Any unrecognized hash, even if the preimage is unknown, indicates an unauthorized certificate.<a href="#section-12.3-1" class="pilcrow">¶</a></p>
-<p id="section-12.3-2">This optimization complicates studies of weak public keys, e.g. <span>[<a href="#SharedFactors" class="cite xref">SharedFactors</a>]</span>. Such studies will have to retrieve the public keys separately, such as by connecting to the TLS servers, or fetching from the CA if it retains the unhashed key. This document does not define a mechanism for doing this, or require that CAs or mirrors retain unhashed keys. The transparency mechanisms in this protocol are primarily intended to allow monitors to observe certificate issuance.<a href="#section-12.3-2" class="pilcrow">¶</a></p>
+<p id="section-13.3-1">Unlike Certificate Transparency, the mechanisms in this document do not provide the subject public keys, only the hashed values. This is intended to reduce log serving costs, particularly with large post-quantum keys. As a result, monitors look for unrecognized hashes instead of unrecognized keys. Any unrecognized hash, even if the preimage is unknown, indicates an unauthorized certificate.<a href="#section-13.3-1" class="pilcrow">¶</a></p>
+<p id="section-13.3-2">This optimization complicates studies of weak public keys, e.g. <span>[<a href="#SharedFactors" class="cite xref">SharedFactors</a>]</span>. Such studies will have to retrieve the public keys separately, such as by connecting to the TLS servers, or fetching from the CA if it retains the unhashed key. This document does not define a mechanism for doing this, or require that CAs or mirrors retain unhashed keys. The transparency mechanisms in this protocol are primarily intended to allow monitors to observe certificate issuance.<a href="#section-13.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="non-repudiation">
-<section id="section-12.4">
+<section id="section-13.4">
         <h3 id="name-non-repudiation">
-<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-non-repudiation" class="section-name selfRef">Non-Repudiation</a>
+<a href="#section-13.4" class="section-number selfRef">13.4. </a><a href="#name-non-repudiation" class="section-name selfRef">Non-Repudiation</a>
         </h3>
-<p id="section-12.4-1">When a monitor finds an unauthorized certificate issuance in a log or mirror, it must be possible to prove the CA indeed certified the information in the entry. However, only the latest signed checkpoint may be retained by the transparency ecosystem, so it may not be possible to reconstruct the exact certificate seen by relying parties.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
-<p id="section-12.4-2">However, per <a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a>, any subtree signature is a binding assertion by the CA that it has certified every entry in the subtree. Thus, given <em>any</em> signed checkpoint that contains the unauthorized entry, a Merkle inclusion proof (<span><a href="https://rfc-editor.org/rfc/rfc9162#section-2.1.3" class="relref">Section 2.1.3</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>) is sufficient to prove the CA issued the entry. This is analogous to how, in <span><a href="https://rfc-editor.org/rfc/rfc9162#section-3.2.1" class="relref">Section 3.2.1</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>, CAs are held accountable for signed CT precertificates.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
-<p id="section-12.4-3">The transparency ecosystem does not retain unhashed public keys, so it also may not be possible to construct a complete certificate from the signed checkpoint and inclusion proof. However, if the log entry's <code>subjectPublicKeyInfoHash</code> does not correspond to an authorized key for the subject of the certificate, the entry is still unauthorized. A Merkle Tree CA is held responsible for all log entries it certifies, whether or not the preimage of the hash is known.<a href="#section-12.4-3" class="pilcrow">¶</a></p>
+<p id="section-13.4-1">When a monitor finds an unauthorized certificate issuance in a log or mirror, it must be possible to prove the CA indeed certified the information in the entry. However, only the latest signed checkpoint may be retained by the transparency ecosystem, so it may not be possible to reconstruct the exact certificate seen by relying parties.<a href="#section-13.4-1" class="pilcrow">¶</a></p>
+<p id="section-13.4-2">However, per <a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a>, any subtree signature is a binding assertion by the CA that it has certified every entry in the subtree. Thus, given <em>any</em> signed checkpoint that contains the unauthorized entry, a Merkle inclusion proof (<span><a href="https://rfc-editor.org/rfc/rfc9162#section-2.1.3" class="relref">Section 2.1.3</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>) is sufficient to prove the CA issued the entry. This is analogous to how, in <span><a href="https://rfc-editor.org/rfc/rfc9162#section-3.2.1" class="relref">Section 3.2.1</a> of [<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>, CAs are held accountable for signed CT precertificates.<a href="#section-13.4-2" class="pilcrow">¶</a></p>
+<p id="section-13.4-3">The transparency ecosystem does not retain unhashed public keys, so it also may not be possible to construct a complete certificate from the signed checkpoint and inclusion proof. However, if the log entry's <code>subjectPublicKeyInfoHash</code> does not correspond to an authorized key for the subject of the certificate, the entry is still unauthorized. A Merkle Tree CA is held responsible for all log entries it certifies, whether or not the preimage of the hash is known.<a href="#section-13.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="extensibility">
-<section id="section-12.5">
+<section id="section-13.5">
         <h3 id="name-extensibility">
-<a href="#section-12.5" class="section-number selfRef">12.5. </a><a href="#name-extensibility" class="section-name selfRef">Extensibility</a>
+<a href="#section-13.5" class="section-number selfRef">13.5. </a><a href="#name-extensibility" class="section-name selfRef">Extensibility</a>
         </h3>
-<p id="section-12.5-1">MTCLogEntry (<a href="#log-entries" class="auto internal xref">Section 5.2.1</a>) contains several extension points:<a href="#section-12.5-1" class="pilcrow">¶</a></p>
+<p id="section-13.5-1">MTCLogEntry (<a href="#log-entries" class="auto internal xref">Section 5.2.1</a>) contains several extension points:<a href="#section-13.5-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-12.5-2.1">
-            <p id="section-12.5-2.1.1">New X.509 extensions can be added to TBSCertificateLogEntry.<a href="#section-12.5-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-13.5-2.1">
+            <p id="section-13.5-2.1.1">New X.509 extensions can be added to TBSCertificateLogEntry.<a href="#section-13.5-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.5-2.2">
-            <p id="section-12.5-2.2.1">New MTCLogEntryType values define new formats for the entry contents.<a href="#section-12.5-2.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.5-2.2">
+            <p id="section-13.5-2.2.1">New MTCLogEntryType values define new formats for the entry contents.<a href="#section-13.5-2.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.5-2.3">
-            <p id="section-12.5-2.3.1">New MTCLogEntryExtensionType values define new entry extension fields.<a href="#section-12.5-2.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.5-2.3">
+            <p id="section-13.5-2.3.1">New MTCLogEntryExtensionType values define new entry extension fields.<a href="#section-13.5-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-12.5-3">X.509 extensions apply to Merkle Tree Certificates without any modifications. The two entry-level extension points are new to this protocol. Older CAs, cosigners, relying parties, and monitors may encounter unrecognized entries:<a href="#section-12.5-3" class="pilcrow">¶</a></p>
-<p id="section-12.5-4">Different cosigner roles interact with extensions differently. Some roles, e.g. <span>[<a href="#TLOG-MIRROR" class="cite xref">TLOG-MIRROR</a>]</span> and <span>[<a href="#TLOG-WITNESS" class="cite xref">TLOG-WITNESS</a>]</span>, do not interpret entry contents. Unrecognized extensions do not impact these roles. Other roles, such as CA cosigners, have semantics that depend on the entry contents. If a cosigner role interprets log entry contents, it <span class="bcp14">MUST</span> define how it interacts with unrecognized types and extensions.<a href="#section-12.5-4" class="pilcrow">¶</a></p>
-<p id="section-12.5-5"><a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a> forbids a CA from logging or signing entries that it does not recognize. A CA cannot faithfully claim to certify information if it does not understand it. This is analogous to how a correctly-operated X.509 CA can never sign an unrecognized X.509 extension.<a href="#section-12.5-5" class="pilcrow">¶</a></p>
-<p id="section-12.5-6">Unrecognized entry types do not impact older relying parties. In <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a>, the relying party constructs the MTCLogEntry that it expects. The unrecognized entry will have a different <code>type</code> value, so the proof will never succeed, assuming the underlying hash function remains collision-resistant.<a href="#section-12.5-6" class="pilcrow">¶</a></p>
-<p id="section-12.5-7">However, unrecognized entry extensions will be ignored by relying parties, analogously to a non-critical X.509 extension. Entry extensions thus <span class="bcp14">SHOULD</span> be defined so that this is safe.<a href="#section-12.5-7" class="pilcrow">¶</a></p>
-<p id="section-12.5-8">If a monitor observes an entry with unknown type or entry extension, it may not be able to determine if it is of interest. For example, it may be unable to tell whether it covers some relevant DNS name. Until the monitor is updated to reflect the current state of the PKI, the monitor may be unable to detect all misissued certificates.<a href="#section-12.5-8" class="pilcrow">¶</a></p>
-<p id="section-12.5-9">This situation is analogous to the addition of a new X.509 extension. When relying parties add support for log entry types or new X.509 extensions, they <span class="bcp14">SHOULD</span> coordinate with monitors to ensure the transparency ecosystem is able to monitor the new formats.<a href="#section-12.5-9" class="pilcrow">¶</a></p>
+<p id="section-13.5-3">X.509 extensions apply to Merkle Tree Certificates without any modifications. The two entry-level extension points are new to this protocol. Older CAs, cosigners, relying parties, and monitors may encounter unrecognized entries:<a href="#section-13.5-3" class="pilcrow">¶</a></p>
+<p id="section-13.5-4">Different cosigner roles interact with extensions differently. Some roles, e.g. <span>[<a href="#TLOG-MIRROR" class="cite xref">TLOG-MIRROR</a>]</span> and <span>[<a href="#TLOG-WITNESS" class="cite xref">TLOG-WITNESS</a>]</span>, do not interpret entry contents. Unrecognized extensions do not impact these roles. Other roles, such as CA cosigners, have semantics that depend on the entry contents. If a cosigner role interprets log entry contents, it <span class="bcp14">MUST</span> define how it interacts with unrecognized types and extensions.<a href="#section-13.5-4" class="pilcrow">¶</a></p>
+<p id="section-13.5-5"><a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a> forbids a CA from logging or signing entries that it does not recognize. A CA cannot faithfully claim to certify information if it does not understand it. This is analogous to how a correctly-operated X.509 CA can never sign an unrecognized X.509 extension.<a href="#section-13.5-5" class="pilcrow">¶</a></p>
+<p id="section-13.5-6">Unrecognized entry types do not impact older relying parties. In <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a>, the relying party constructs the MTCLogEntry that it expects. The unrecognized entry will have a different <code>type</code> value, so the proof will never succeed, assuming the underlying hash function remains collision-resistant.<a href="#section-13.5-6" class="pilcrow">¶</a></p>
+<p id="section-13.5-7">However, unrecognized entry extensions will be ignored by relying parties, analogously to a non-critical X.509 extension. Entry extensions thus <span class="bcp14">SHOULD</span> be defined so that this is safe.<a href="#section-13.5-7" class="pilcrow">¶</a></p>
+<p id="section-13.5-8">If a monitor observes an entry with unknown type or entry extension, it may not be able to determine if it is of interest. For example, it may be unable to tell whether it covers some relevant DNS name. Until the monitor is updated to reflect the current state of the PKI, the monitor may be unable to detect all misissued certificates.<a href="#section-13.5-8" class="pilcrow">¶</a></p>
+<p id="section-13.5-9">This situation is analogous to the addition of a new X.509 extension. When relying parties add support for log entry types or new X.509 extensions, they <span class="bcp14">SHOULD</span> coordinate with monitors to ensure the transparency ecosystem is able to monitor the new formats.<a href="#section-13.5-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="certificate-malleability">
-<section id="section-12.6">
+<section id="section-13.6">
         <h3 id="name-certificate-malleability">
-<a href="#section-12.6" class="section-number selfRef">12.6. </a><a href="#name-certificate-malleability" class="section-name selfRef">Certificate Malleability</a>
+<a href="#section-13.6" class="section-number selfRef">13.6. </a><a href="#name-certificate-malleability" class="section-name selfRef">Certificate Malleability</a>
         </h3>
-<p id="section-12.6-1">An ASN.1 structure like X.509's Certificate is an abstract data type that is independent of its serialization. There are multiple encoding rules for ASN.1. Commonly, protocols use DER <span>[<a href="#X.690" class="cite xref">X.690</a>]</span>, such as <span><a href="https://rfc-editor.org/rfc/rfc9846#section-4.5.1" class="relref">Section 4.5.1</a> of [<a href="#RFC9846" class="cite xref">RFC9846</a>]</span>. This aligns with <span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.1.1.3" class="relref">Section 4.1.1.3</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>, which says X.509 signatures are computed over the DER-encoded TBSCertificate. After signature verification, applications can assume the DER-encoded TBSCertificate is not malleable.<a href="#section-12.6-1" class="pilcrow">¶</a></p>
-<p id="section-12.6-2">When the signature verification process in <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a> first transforms the TBSCertificate into a TBSCertificateLogEntry, it preserves this non-malleability. There is a unique valid DER encoding for every abstract TBSCertificate structure, so malleability of the DER-encoded TBSCertificate reduces to malleability of the TBSCertificate value:<a href="#section-12.6-2" class="pilcrow">¶</a></p>
+<p id="section-13.6-1">An ASN.1 structure like X.509's Certificate is an abstract data type that is independent of its serialization. There are multiple encoding rules for ASN.1. Commonly, protocols use DER <span>[<a href="#X.690" class="cite xref">X.690</a>]</span>, such as <span><a href="https://rfc-editor.org/rfc/rfc9846#section-4.5.1" class="relref">Section 4.5.1</a> of [<a href="#RFC9846" class="cite xref">RFC9846</a>]</span>. This aligns with <span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.1.1.3" class="relref">Section 4.1.1.3</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>, which says X.509 signatures are computed over the DER-encoded TBSCertificate. After signature verification, applications can assume the DER-encoded TBSCertificate is not malleable.<a href="#section-13.6-1" class="pilcrow">¶</a></p>
+<p id="section-13.6-2">When the signature verification process in <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a> first transforms the TBSCertificate into a TBSCertificateLogEntry, it preserves this non-malleability. There is a unique valid DER encoding for every abstract TBSCertificate structure, so malleability of the DER-encoded TBSCertificate reduces to malleability of the TBSCertificate value:<a href="#section-13.6-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-12.6-3.1">
-            <p id="section-12.6-3.1.1">The <code>version</code>, <code>issuer</code>, <code>validity</code>, <code>subject</code>, <code>issuerUniqueID</code>, <code>subjectUniqueID</code>, and <code>extensions</code> fields are copied from the TBSCertificate to the TBSCertificateLogEntry unmodified, so they are directly authenticated by the inclusion proof.<a href="#section-12.6-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-13.6-3.1">
+            <p id="section-13.6-3.1.1">The <code>version</code>, <code>issuer</code>, <code>validity</code>, <code>subject</code>, <code>issuerUniqueID</code>, <code>subjectUniqueID</code>, and <code>extensions</code> fields are copied from the TBSCertificate to the TBSCertificateLogEntry unmodified, so they are directly authenticated by the inclusion proof.<a href="#section-13.6-3.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.6-3.2">
-            <p id="section-12.6-3.2.1"><code>serialNumber</code> is omitted from TBSCertificateLogEntry, but its value determines the inclusion proof index, which authenticates it.<a href="#section-12.6-3.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.6-3.2">
+            <p id="section-13.6-3.2.1"><code>serialNumber</code> is omitted from TBSCertificateLogEntry, but its value determines the inclusion proof index, which authenticates it.<a href="#section-13.6-3.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.6-3.3">
-            <p id="section-12.6-3.3.1">The redundant <code>signature</code> field in TBSCertificate is omitted from TBSCertificateLogEntry, but <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a> checks for an exact value, so no other values are possible.<a href="#section-12.6-3.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.6-3.3">
+            <p id="section-13.6-3.3.1">The redundant <code>signature</code> field in TBSCertificate is omitted from TBSCertificateLogEntry, but <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a> checks for an exact value, so no other values are possible.<a href="#section-13.6-3.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.6-3.4">
-            <p id="section-12.6-3.4.1"><code>subjectPublicKeyInfo</code> is hashed as <code>subjectPublicKeyInfoHash</code> in TBSCertificateLogEntry. Provided the underlying hash function is collision-resistant, no other values are possible for a given log entry.<a href="#section-12.6-3.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.6-3.4">
+            <p id="section-13.6-3.4.1"><code>subjectPublicKeyInfo</code> is hashed as <code>subjectPublicKeyInfoHash</code> in TBSCertificateLogEntry. Provided the underlying hash function is collision-resistant, no other values are possible for a given log entry.<a href="#section-13.6-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-12.6-4">X.509 implementations often implement <span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.1.1.3" class="relref">Section 4.1.1.3</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span> by equivalently retaining the original received DER encoding, rather than recomputing the canonical DER encoding TBSCertificate. This optimization is compatible with the assumptions above.<a href="#section-12.6-4" class="pilcrow">¶</a></p>
-<p id="section-12.6-5">Some non-conforming X.509 implementations use a BER <span>[<a href="#X.690" class="cite xref">X.690</a>]</span> parser instead of DER, and then apply this optimization to the received BER encoding. BER encoding is not unique, so this does not produce the same result. In such implementations, the BER-encoded TBSCertificate becomes also non-malleable, and applications may rely on this. To preserve this property in Merkle Tree Certificates, such non-conforming implementations <span class="bcp14">MUST</span> do the following when implementing <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a>:<a href="#section-12.6-5" class="pilcrow">¶</a></p>
+<p id="section-13.6-4">X.509 implementations often implement <span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.1.1.3" class="relref">Section 4.1.1.3</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span> by equivalently retaining the original received DER encoding, rather than recomputing the canonical DER encoding TBSCertificate. This optimization is compatible with the assumptions above.<a href="#section-13.6-4" class="pilcrow">¶</a></p>
+<p id="section-13.6-5">Some non-conforming X.509 implementations use a BER <span>[<a href="#X.690" class="cite xref">X.690</a>]</span> parser instead of DER, and then apply this optimization to the received BER encoding. BER encoding is not unique, so this does not produce the same result. In such implementations, the BER-encoded TBSCertificate becomes also non-malleable, and applications may rely on this. To preserve this property in Merkle Tree Certificates, such non-conforming implementations <span class="bcp14">MUST</span> do the following when implementing <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a>:<a href="#section-13.6-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-12.6-6.1">
-            <p id="section-12.6-6.1.1">Reparse the initial identifier (the SEQUENCE tag) and length octets of the TBSCertificate structure with a conforming DER parser and fail verification if invalid.<a href="#section-12.6-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-13.6-6.1">
+            <p id="section-13.6-6.1.1">Reparse the initial identifier (the SEQUENCE tag) and length octets of the TBSCertificate structure with a conforming DER parser and fail verification if invalid.<a href="#section-13.6-6.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.6-6.2">
-            <p id="section-12.6-6.2.1">When copying the <code>version</code>, <code>issuer</code>, <code>validity</code>, <code>subject</code>, <code>issuerUniqueID</code>, <code>subjectUniqueID</code>, and <code>extensions</code> fields, either copy over the observed BER encodings, or reparse each field with a conforming DER parser and fail verification if invalid.<a href="#section-12.6-6.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.6-6.2">
+            <p id="section-13.6-6.2.1">When copying the <code>version</code>, <code>issuer</code>, <code>validity</code>, <code>subject</code>, <code>issuerUniqueID</code>, <code>subjectUniqueID</code>, and <code>extensions</code> fields, either copy over the observed BER encodings, or reparse each field with a conforming DER parser and fail verification if invalid.<a href="#section-13.6-6.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.6-6.3">
-            <p id="section-12.6-6.3.1">Reparse the <code>serialNumber</code> field with a conforming DER parser and fail verification if invalid.<a href="#section-12.6-6.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.6-6.3">
+            <p id="section-13.6-6.3.1">Reparse the <code>serialNumber</code> field with a conforming DER parser and fail verification if invalid.<a href="#section-13.6-6.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.6-6.4">
-            <p id="section-12.6-6.4.1">Reparse the <code>signature</code> field with a conforming DER parser and fail verification if invalid. Equivalently, check for an exact equality with the expected, DER-encoded value.<a href="#section-12.6-6.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.6-6.4">
+            <p id="section-13.6-6.4.1">Reparse the <code>signature</code> field with a conforming DER parser and fail verification if invalid. Equivalently, check for an exact equality with the expected, DER-encoded value.<a href="#section-13.6-6.4.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-12.6-6.5">
-            <p id="section-12.6-6.5.1">When hashing <code>subjectPublicKeyInfo</code>, either hash the observed BER encoding, or reparse the structure with a conforming DER parser and fail verification if invalid.<a href="#section-12.6-6.5.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-13.6-6.5">
+            <p id="section-13.6-6.5.1">When hashing <code>subjectPublicKeyInfo</code>, either hash the observed BER encoding, or reparse the structure with a conforming DER parser and fail verification if invalid.<a href="#section-13.6-6.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-12.6-7">These additional checks are redundant in X.509 implementations that use a conforming DER parser.<a href="#section-12.6-7" class="pilcrow">¶</a></p>
-<p id="section-12.6-8"><a href="#log-entries" class="auto internal xref">Section 5.2.1</a> requires that the TBSCertificateLogEntry in an MTCLogEntry be DER-encoded, so applying a stricter parser will be compatible with conforming CAs. While these existing non-conforming implementations may be unable to switch to a DER parser due to compatibility concerns, Merkle Tree Certificates are new, so there is no existing deployment of malformed BER-encoded TBSCertificateLogEntry structures.<a href="#section-12.6-8" class="pilcrow">¶</a></p>
-<p id="section-12.6-9">The above only ensures the TBSCertificate portion is non-malleable. In Merkle Tree Certificates, similar to an ECDSA X.509 signature, the signature value is malleable. Multiple MTCProof structures may prove a single TBSCertificate structure. Additionally, in all X.509-based protocols, a BER-based parser for the outer, unsigned Certificate structure will admit malleability in those portions of the encoding. Applications that derive a unique identifier from the Certificate <span class="bcp14">MUST</span> instead use the TBSCertificate, or some portion of it, for Merkle Tree Certificates.<a href="#section-12.6-9" class="pilcrow">¶</a></p>
+<p id="section-13.6-7">These additional checks are redundant in X.509 implementations that use a conforming DER parser.<a href="#section-13.6-7" class="pilcrow">¶</a></p>
+<p id="section-13.6-8"><a href="#log-entries" class="auto internal xref">Section 5.2.1</a> requires that the TBSCertificateLogEntry in an MTCLogEntry be DER-encoded, so applying a stricter parser will be compatible with conforming CAs. While these existing non-conforming implementations may be unable to switch to a DER parser due to compatibility concerns, Merkle Tree Certificates are new, so there is no existing deployment of malformed BER-encoded TBSCertificateLogEntry structures.<a href="#section-13.6-8" class="pilcrow">¶</a></p>
+<p id="section-13.6-9">The above only ensures the TBSCertificate portion is non-malleable. In Merkle Tree Certificates, similar to an ECDSA X.509 signature, the signature value is malleable. Multiple MTCProof structures may prove a single TBSCertificate structure. Additionally, in all X.509-based protocols, a BER-based parser for the outer, unsigned Certificate structure will admit malleability in those portions of the encoding. Applications that derive a unique identifier from the Certificate <span class="bcp14">MUST</span> instead use the TBSCertificate, or some portion of it, for Merkle Tree Certificates.<a href="#section-13.6-9" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="revocation">
-<section id="section-12.7">
+<section id="section-13.7">
         <h3 id="name-revocation">
-<a href="#section-12.7" class="section-number selfRef">12.7. </a><a href="#name-revocation" class="section-name selfRef">Revocation</a>
+<a href="#section-13.7" class="section-number selfRef">13.7. </a><a href="#name-revocation" class="section-name selfRef">Revocation</a>
         </h3>
-<p id="section-12.7-1">This document does not define a new certificate-level revocation mechanism. Existing mechanisms like CRLs and OCSP apply unchanged to Merkle Tree certificates. The sequential serial numbers assigned by issuance logs may enable future improvements to revocation, but such work is out of scope for this document.<a href="#section-12.7-1" class="pilcrow">¶</a></p>
+<p id="section-13.7-1">This document does not define a new certificate-level revocation mechanism. Existing mechanisms like CRLs and OCSP apply unchanged to Merkle Tree certificates. The sequential serial numbers assigned by issuance logs may enable future improvements to revocation, but such work is out of scope for this document.<a href="#section-13.7-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="signature-domain-separation">
-<section id="section-12.8">
+<section id="section-13.8">
         <h3 id="name-signature-domain-separation">
-<a href="#section-12.8" class="section-number selfRef">12.8. </a><a href="#name-signature-domain-separation" class="section-name selfRef">Signature Domain Separation</a>
+<a href="#section-13.8" class="section-number selfRef">13.8. </a><a href="#name-signature-domain-separation" class="section-name selfRef">Signature Domain Separation</a>
         </h3>
-<p id="section-12.8-1">The signature format defined in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a> includes a fixed label prefix to ensure domain separation. Provided other uses of the same key use a non-overlapping prefix, signatures in one context cannot be substituted for those in another.<a href="#section-12.8-1" class="pilcrow">¶</a></p>
-<p id="section-12.8-2"><a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a> permits a CA cosigner key to be used to sign CRLs and OCSP responses. These signatures do not include a domain separation prefix. Instead, X.509 relies on an undocumented assumption that the TBSCertificate, TBSCertList, and OCSP ResponseData structures do not overlap at the level of individual ASN.1 fields.<a href="#section-12.8-2" class="pilcrow">¶</a></p>
-<p id="section-12.8-3">These ASN.1 structures all begin with a SEQUENCE tag, which is encoded in DER as 0x30 or the ASCII digit "0". The domain separation label used in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>, <code>subtree/v1\n\0</code>, does not begin with "0", so their inputs do not overlap. More generally, this label is not a prefix of any DER or BER encoding.<a href="#section-12.8-3" class="pilcrow">¶</a></p>
-<p id="section-12.8-4">Domain separation analysis based on the structures themselves is fragile, particularly when individual ASN.1 fields must be analyzed. This document depends on a structure-level analysis for CRLs and OCSP responses due to how these legacy protocols were defined. Future uses of the key <span class="bcp14">SHOULD</span> use a more robust mechanism, namely a fixed label prefix or a context string parameter if the signature scheme supports it.<a href="#section-12.8-4" class="pilcrow">¶</a></p>
+<p id="section-13.8-1">The signature format defined in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a> includes a fixed label prefix to ensure domain separation. Provided other uses of the same key use a non-overlapping prefix, signatures in one context cannot be substituted for those in another.<a href="#section-13.8-1" class="pilcrow">¶</a></p>
+<p id="section-13.8-2"><a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a> permits a CA cosigner key to be used to sign CRLs and OCSP responses. These signatures do not include a domain separation prefix. Instead, X.509 relies on an undocumented assumption that the TBSCertificate, TBSCertList, and OCSP ResponseData structures do not overlap at the level of individual ASN.1 fields.<a href="#section-13.8-2" class="pilcrow">¶</a></p>
+<p id="section-13.8-3">These ASN.1 structures all begin with a SEQUENCE tag, which is encoded in DER as 0x30 or the ASCII digit "0". The domain separation label used in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>, <code>subtree/v1\n\0</code>, does not begin with "0", so their inputs do not overlap. More generally, this label is not a prefix of any DER or BER encoding.<a href="#section-13.8-3" class="pilcrow">¶</a></p>
+<p id="section-13.8-4">Domain separation analysis based on the structures themselves is fragile, particularly when individual ASN.1 fields must be analyzed. This document depends on a structure-level analysis for CRLs and OCSP responses due to how these legacy protocols were defined. Future uses of the key <span class="bcp14">SHOULD</span> use a more robust mechanism, namely a fixed label prefix or a context string parameter if the signature scheme supports it.<a href="#section-13.8-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="subordinate-certification-authorities">
-<section id="section-12.9">
+<section id="section-13.9">
         <h3 id="name-subordinate-certification-a">
-<a href="#section-12.9" class="section-number selfRef">12.9. </a><a href="#name-subordinate-certification-a" class="section-name selfRef">Subordinate Certification Authorities</a>
+<a href="#section-13.9" class="section-number selfRef">13.9. </a><a href="#name-subordinate-certification-a" class="section-name selfRef">Subordinate Certification Authorities</a>
         </h3>
-<p id="section-12.9-1">Merkle Tree Certificates' transparency properties only apply to certificates directly issued by the CA, not certification paths. The CA might issue a certificate that describes an unconstrained, subordinate, non-MTC CA. Certificates issued by the subordinate CA would not be visible in the MTC CA's issuance log and thus may not be visible to monitors. However, the subordinate CA certificate that enables this bypass will still be visible in the issuance logs.<a href="#section-12.9-1" class="pilcrow">¶</a></p>
-<p id="section-12.9-2">Although the scope is larger, this scenario is similar to an unauthorized end-entity certificate and can be handled analogously:<a href="#section-12.9-2" class="pilcrow">¶</a></p>
-<p id="section-12.9-3">Relying parties with transparency requirements <span class="bcp14">SHOULD</span> define policy requirements on trusted CAs that prevent these bypasses, with any violation treated as an unauthorized certificate. For example, a relying party might require that all subordinate CAs have name constraints (<span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.2.1.10" class="relref">Section 4.2.1.10</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>) or forbid subordinate CAs entirely. In addition to holding CAs responsible for meeting these policies, relying parties <span class="bcp14">SHOULD</span> programmatically enforce these policies as part of certification path validation.<a href="#section-12.9-3" class="pilcrow">¶</a></p>
-<p id="section-12.9-4">Monitors <span class="bcp14">SHOULD</span> monitor for adherence to applicable policies as part of monitoring for unauthorized certificates. For example, a monitor that looks for entries covering <code>example.com</code> <span class="bcp14">SHOULD</span> look for either a subject alternative name (<span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.2.1.6" class="relref">Section 4.2.1.6</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>) of <code>example.com</code> or a basic constraints (<span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.2.1.9" class="relref">Section 4.2.1.9</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>) extension with the cA boolean set to true.<a href="#section-12.9-4" class="pilcrow">¶</a></p>
-<p id="section-12.9-5">It is not sufficient to constrain the MTC CA with a path length constraint (<span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.2.1.9" class="relref">Section 4.2.1.9</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>) of zero. Self-issued certificates do not contribute to path length constraints, so such an MTC CA might still issue CA certificates with the same name as itself.<a href="#section-12.9-5" class="pilcrow">¶</a></p>
+<p id="section-13.9-1">Merkle Tree Certificates' transparency properties only apply to certificates directly issued by the CA, not certification paths. The CA might issue a certificate that describes an unconstrained, subordinate, non-MTC CA. Certificates issued by the subordinate CA would not be visible in the MTC CA's issuance log and thus may not be visible to monitors. However, the subordinate CA certificate that enables this bypass will still be visible in the issuance logs.<a href="#section-13.9-1" class="pilcrow">¶</a></p>
+<p id="section-13.9-2">Although the scope is larger, this scenario is similar to an unauthorized end-entity certificate and can be handled analogously:<a href="#section-13.9-2" class="pilcrow">¶</a></p>
+<p id="section-13.9-3">Relying parties with transparency requirements <span class="bcp14">SHOULD</span> define policy requirements on trusted CAs that prevent these bypasses, with any violation treated as an unauthorized certificate. For example, a relying party might require that all subordinate CAs have name constraints (<span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.2.1.10" class="relref">Section 4.2.1.10</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>) or forbid subordinate CAs entirely. In addition to holding CAs responsible for meeting these policies, relying parties <span class="bcp14">SHOULD</span> programmatically enforce these policies as part of certification path validation.<a href="#section-13.9-3" class="pilcrow">¶</a></p>
+<p id="section-13.9-4">Monitors <span class="bcp14">SHOULD</span> monitor for adherence to applicable policies as part of monitoring for unauthorized certificates. For example, a monitor that looks for entries covering <code>example.com</code> <span class="bcp14">SHOULD</span> look for either a subject alternative name (<span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.2.1.6" class="relref">Section 4.2.1.6</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>) of <code>example.com</code> or a basic constraints (<span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.2.1.9" class="relref">Section 4.2.1.9</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>) extension with the cA boolean set to true.<a href="#section-13.9-4" class="pilcrow">¶</a></p>
+<p id="section-13.9-5">It is not sufficient to constrain the MTC CA with a path length constraint (<span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.2.1.9" class="relref">Section 4.2.1.9</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>) of zero. Self-issued certificates do not contribute to path length constraints, so such an MTC CA might still issue CA certificates with the same name as itself.<a href="#section-13.9-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
 </div>
 <div id="iana-considerations">
-<section id="section-13">
+<section id="section-14">
       <h2 id="name-iana-considerations">
-<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
 <div id="additions-to-existing-registries">
-<section id="section-13.1">
+<section id="section-14.1">
         <h3 id="name-additions-to-existing-regis">
-<a href="#section-13.1" class="section-number selfRef">13.1. </a><a href="#name-additions-to-existing-regis" class="section-name selfRef">Additions to Existing Registries</a>
+<a href="#section-14.1" class="section-number selfRef">14.1. </a><a href="#name-additions-to-existing-regis" class="section-name selfRef">Additions to Existing Registries</a>
         </h3>
 <div id="module-identifier">
-<section id="section-13.1.1">
+<section id="section-14.1.1">
           <h4 id="name-module-identifier">
-<a href="#section-13.1.1" class="section-number selfRef">13.1.1. </a><a href="#name-module-identifier" class="section-name selfRef">Module Identifier</a>
+<a href="#section-14.1.1" class="section-number selfRef">14.1.1. </a><a href="#name-module-identifier" class="section-name selfRef">Module Identifier</a>
           </h4>
-<p id="section-13.1.1-1">IANA is requested to add the following entry in the "SMI Security for PKIX Module Identifier" registry <span>[<a href="#RFC7299" class="cite xref">RFC7299</a>]</span>:<a href="#section-13.1.1-1" class="pilcrow">¶</a></p>
+<p id="section-14.1.1-1">IANA is requested to add the following entry in the "SMI Security for PKIX Module Identifier" registry <span>[<a href="#RFC7299" class="cite xref">RFC7299</a>]</span>:<a href="#section-14.1.1-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
             <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
@@ -5272,11 +5360,11 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
 </section>
 </div>
 <div id="algorithm">
-<section id="section-13.1.2">
+<section id="section-14.1.2">
           <h4 id="name-algorithm">
-<a href="#section-13.1.2" class="section-number selfRef">13.1.2. </a><a href="#name-algorithm" class="section-name selfRef">Algorithm</a>
+<a href="#section-14.1.2" class="section-number selfRef">14.1.2. </a><a href="#name-algorithm" class="section-name selfRef">Algorithm</a>
           </h4>
-<p id="section-13.1.2-1">IANA is requested to add the following entry to the "SMI Security for PKIX Algorithms" registry <span>[<a href="#RFC7299" class="cite xref">RFC7299</a>]</span>:<a href="#section-13.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-14.1.2-1">IANA is requested to add the following entry to the "SMI Security for PKIX Algorithms" registry <span>[<a href="#RFC7299" class="cite xref">RFC7299</a>]</span>:<a href="#section-14.1.2-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
             <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
@@ -5297,11 +5385,11 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
 </section>
 </div>
 <div id="certificate-extension">
-<section id="section-13.1.3">
+<section id="section-14.1.3">
           <h4 id="name-certificate-extension">
-<a href="#section-13.1.3" class="section-number selfRef">13.1.3. </a><a href="#name-certificate-extension" class="section-name selfRef">Certificate Extension</a>
+<a href="#section-14.1.3" class="section-number selfRef">14.1.3. </a><a href="#name-certificate-extension" class="section-name selfRef">Certificate Extension</a>
           </h4>
-<p id="section-13.1.3-1">IANA is requested to add the following entry to the "SMI Security for PKIX Certificate Extension" registry <span>[<a href="#RFC7299" class="cite xref">RFC7299</a>]</span>:<a href="#section-13.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-14.1.3-1">IANA is requested to add the following entry to the "SMI Security for PKIX Certificate Extension" registry <span>[<a href="#RFC7299" class="cite xref">RFC7299</a>]</span>:<a href="#section-14.1.3-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-3">
             <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
@@ -5322,25 +5410,25 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
 </section>
 </div>
 <div id="link-relation-type">
-<section id="section-13.1.4">
+<section id="section-14.1.4">
           <h4 id="name-link-relation-type">
-<a href="#section-13.1.4" class="section-number selfRef">13.1.4. </a><a href="#name-link-relation-type" class="section-name selfRef">Link Relation Type</a>
+<a href="#section-14.1.4" class="section-number selfRef">14.1.4. </a><a href="#name-link-relation-type" class="section-name selfRef">Link Relation Type</a>
           </h4>
-<p id="section-13.1.4-1">IANA is requested to add the following entry to the "Link Relation Types" registry <span>[<a href="#RFC8288" class="cite xref">RFC8288</a>]</span>:<a href="#section-13.1.4-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-13.1.4-2">
-            <dt id="section-13.1.4-2.1">Relation Name:</dt>
-            <dd style="margin-left: 1.5em" id="section-13.1.4-2.2">
-              <p id="section-13.1.4-2.2.1">acme-optional-alternate<a href="#section-13.1.4-2.2.1" class="pilcrow">¶</a></p>
+<p id="section-14.1.4-1">IANA is requested to add the following entry to the "Link Relation Types" registry <span>[<a href="#RFC8288" class="cite xref">RFC8288</a>]</span>:<a href="#section-14.1.4-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-14.1.4-2">
+            <dt id="section-14.1.4-2.1">Relation Name:</dt>
+            <dd style="margin-left: 1.5em" id="section-14.1.4-2.2">
+              <p id="section-14.1.4-2.2.1">acme-optional-alternate<a href="#section-14.1.4-2.2.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-13.1.4-2.3">Description:</dt>
-            <dd style="margin-left: 1.5em" id="section-13.1.4-2.4">
-              <p id="section-13.1.4-2.4.1">Refers to an optional alternate certificate chain, which may not be available immediately. Relying parties that accept the alternate are expected to also accept the original certificate, so it is not an error if the alternate is unavailable.<a href="#section-13.1.4-2.4.1" class="pilcrow">¶</a></p>
+<dt id="section-14.1.4-2.3">Description:</dt>
+            <dd style="margin-left: 1.5em" id="section-14.1.4-2.4">
+              <p id="section-14.1.4-2.4.1">Refers to an optional alternate certificate chain, which may not be available immediately. Relying parties that accept the alternate are expected to also accept the original certificate, so it is not an error if the alternate is unavailable.<a href="#section-14.1.4-2.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-13.1.4-2.5">Reference:</dt>
-            <dd style="margin-left: 1.5em" id="section-13.1.4-2.6">
-              <p id="section-13.1.4-2.6.1">[this-RFC], <a href="#optional-certificates" class="auto internal xref">Section 9.1</a><a href="#section-13.1.4-2.6.1" class="pilcrow">¶</a></p>
+<dt id="section-14.1.4-2.5">Reference:</dt>
+            <dd style="margin-left: 1.5em" id="section-14.1.4-2.6">
+              <p id="section-14.1.4-2.6.1">[this-RFC], <a href="#optional-certificates" class="auto internal xref">Section 9.1</a><a href="#section-14.1.4-2.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
@@ -5349,19 +5437,19 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
 </section>
 </div>
 <div id="new-registries">
-<section id="section-13.2">
+<section id="section-14.2">
         <h3 id="name-new-registries">
-<a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-new-registries" class="section-name selfRef">New Registries</a>
+<a href="#section-14.2" class="section-number selfRef">14.2. </a><a href="#name-new-registries" class="section-name selfRef">New Registries</a>
         </h3>
-<p id="section-13.2-1">IANA is requested to add a new registry group, "Merkle Tree Certificates", to the "Protocol Registries" page at <a href="https://www.iana.org/protocols">https://www.iana.org/protocols</a><a href="#section-13.2-1" class="pilcrow">¶</a></p>
-<p id="section-13.2-2">The rest of this section defines the registries requested within the new "Merkle Tree Certificates" registry group. For each of these registries, the designated expert or experts verify that a specification exists and is readily accessible.<a href="#section-13.2-2" class="pilcrow">¶</a></p>
+<p id="section-14.2-1">IANA is requested to add a new registry group, "Merkle Tree Certificates", to the "Protocol Registries" page at <a href="https://www.iana.org/protocols">https://www.iana.org/protocols</a><a href="#section-14.2-1" class="pilcrow">¶</a></p>
+<p id="section-14.2-2">The rest of this section defines the registries requested within the new "Merkle Tree Certificates" registry group. For each of these registries, the designated expert or experts verify that a specification exists and is readily accessible.<a href="#section-14.2-2" class="pilcrow">¶</a></p>
 <div id="mtc-log-entry-types">
-<section id="section-13.2.1">
+<section id="section-14.2.1">
           <h4 id="name-mtc-log-entry-types">
-<a href="#section-13.2.1" class="section-number selfRef">13.2.1. </a><a href="#name-mtc-log-entry-types" class="section-name selfRef">MTC Log Entry Types</a>
+<a href="#section-14.2.1" class="section-number selfRef">14.2.1. </a><a href="#name-mtc-log-entry-types" class="section-name selfRef">MTC Log Entry Types</a>
           </h4>
-<p id="section-13.2.1-1">IANA is requested to add a new registry, "MTC Log Entry Types" with the
-following registration policies from <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>:<a href="#section-13.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-14.2.1-1">IANA is requested to add a new registry, "MTC Log Entry Types" with the
+following registration policies from <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>:<a href="#section-14.2.1-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-4">
             <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
@@ -5381,7 +5469,7 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
               </tr>
             </tbody>
           </table>
-<p id="section-13.2.1-3">The registry initially consists of:<a href="#section-13.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-14.2.1-3">The registry initially consists of:<a href="#section-14.2.1-3" class="pilcrow">¶</a></p>
 <table class="center" id="table-5">
             <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
@@ -5417,12 +5505,12 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
 </section>
 </div>
 <div id="mtc-log-entry-extension-types">
-<section id="section-13.2.2">
+<section id="section-14.2.2">
           <h4 id="name-mtc-log-entry-extension-typ">
-<a href="#section-13.2.2" class="section-number selfRef">13.2.2. </a><a href="#name-mtc-log-entry-extension-typ" class="section-name selfRef">MTC Log Entry Extension Types</a>
+<a href="#section-14.2.2" class="section-number selfRef">14.2.2. </a><a href="#name-mtc-log-entry-extension-typ" class="section-name selfRef">MTC Log Entry Extension Types</a>
           </h4>
-<p id="section-13.2.2-1">IANA is requested to add a new registry, "MTC Log Entry Extension Types" with the
-following registration policies from <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>:<a href="#section-13.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-14.2.2-1">IANA is requested to add a new registry, "MTC Log Entry Extension Types" with the
+following registration policies from <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>:<a href="#section-14.2.2-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-6">
             <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
 <thead>
@@ -5442,7 +5530,7 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
               </tr>
             </tbody>
           </table>
-<p id="section-13.2.2-3">The registry initially consists of:<a href="#section-13.2.2-3" class="pilcrow">¶</a></p>
+<p id="section-14.2.2-3">The registry initially consists of:<a href="#section-14.2.2-3" class="pilcrow">¶</a></p>
 <table class="center" id="table-7">
             <caption><a href="#table-7" class="selfRef">Table 7</a></caption>
 <thead>
@@ -5468,11 +5556,11 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
 </section>
 </div>
 <div id="mtc-ca-identifier-child-components">
-<section id="section-13.2.3">
+<section id="section-14.2.3">
           <h4 id="name-mtc-ca-identifier-child-com">
-<a href="#section-13.2.3" class="section-number selfRef">13.2.3. </a><a href="#name-mtc-ca-identifier-child-com" class="section-name selfRef">MTC CA Identifier Child Components</a>
+<a href="#section-14.2.3" class="section-number selfRef">14.2.3. </a><a href="#name-mtc-ca-identifier-child-com" class="section-name selfRef">MTC CA Identifier Child Components</a>
           </h4>
-<p id="section-13.2.3-1">IANA is requested to add a new registry, "MTC CA Identifier Child Components", whose registration policy is Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>. Values shall be any non-negative integer. The registry initially consists of:<a href="#section-13.2.3-1" class="pilcrow">¶</a></p>
+<p id="section-14.2.3-1">IANA is requested to add a new registry, "MTC CA Identifier Child Components", whose registration policy is Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>. Values shall be any non-negative integer. The registry initially consists of:<a href="#section-14.2.3-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-8">
             <caption><a href="#table-8" class="selfRef">Table 8</a></caption>
 <thead>
@@ -5507,14 +5595,14 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
 </section>
 </div>
 <div id="sec-combined-references">
-<section id="section-14">
+<section id="section-15">
       <h2 id="name-references">
-<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-references" class="section-name selfRef">References</a>
+<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-references" class="section-name selfRef">References</a>
       </h2>
 <div id="sec-normative-references">
-<section id="section-14.1">
+<section id="section-15.1">
         <h3 id="name-normative-references">
-<a href="#section-14.1" class="section-number selfRef">14.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+<a href="#section-15.1" class="section-number selfRef">15.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
 <dt id="I-D.ietf-tls-trust-anchor-ids">[I-D.ietf-tls-trust-anchor-ids]</dt>
@@ -5597,9 +5685,9 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
 </section>
 </div>
 <div id="sec-informative-references">
-<section id="section-14.2">
+<section id="section-15.2">
         <h3 id="name-informative-references">
-<a href="#section-14.2" class="section-number selfRef">14.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+<a href="#section-15.2" class="section-number selfRef">15.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
 <dt id="Accumulated">[Accumulated]</dt>
@@ -5657,6 +5745,10 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
 <dt id="LetsEncrypt">[LetsEncrypt]</dt>
         <dd>
 <span class="refAuthor">Let's Encrypt</span>, <span class="refTitle">"Let's Encrypt Stats"</span>, <time datetime="2026-09-18" class="refDate">18 September 2026</time>, <span>&lt;<a href="https://letsencrypt.org/stats/">https://letsencrypt.org/stats/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="MERKLE87">[MERKLE87]</dt>
+        <dd>
+<span class="refAuthor">Merkle, R.</span>, <span class="refTitle">"A Digital Signature Based on a Conventional Encryption Function"</span>, <span class="refContent">Springer Berlin Heidelberg</span>, <span class="seriesInfo">Lecture Notes in Computer Science pp. 369-378</span>, <span class="seriesInfo">DOI 10.1007/3-540-48184-2_32</span>, <span class="seriesInfo">ISBN ["9783540187967", "9783540481843"]</span>, <time datetime="1988" class="refDate">1988</time>, <span>&lt;<a href="https://doi.org/10.1007/3-540-48184-2_32">https://doi.org/10.1007/3-540-48184-2_32</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="MTC-TLOG">[MTC-TLOG]</dt>
         <dd>
@@ -6140,7 +6232,7 @@ END
         <h3 id="name-subtrees-2">
 <a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-subtrees-2" class="section-name selfRef">Subtrees</a>
         </h3>
-<p id="appendix-B.2-1">Given a list of elements and Merkle Tree over them, it is possible to construct a smaller Merkle Tree over any interval of elements. However, those smaller trees may not have the same structure as the original tree.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-1">Given a list of elements and a Merkle Tree over them, it is possible to construct a smaller Merkle Tree over any interval of elements. However, those smaller trees may not have the same structure as the original tree.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-B.2-2"><a href="#fig-misaligned-tree" class="auto internal xref">Figure 14</a> shows a Merkle Tree of size 8, and a tree built over elements <code>[1, 5)</code>. When <code>[1, 5)</code> is considered as an independent, 4-element sequence, it does not align with the portion of the overall tree that covers <code>[1, 5)</code>. The two trees do not share any intermediate nodes. This prevents constructing subtree consistency proofs (<a href="#subtree-consistency-proofs" class="auto internal xref">Section 4.4</a>).<a href="#appendix-B.2-2" class="pilcrow">¶</a></p>
 <span id="name-an-example-misaligned-tree"></span><div id="fig-misaligned-tree">
 <figure id="figure-14">
@@ -6820,7 +6912,7 @@ END
 b82806ad4265bb151c1119c0f4db437bb4d1a1f887b3a7fba1cd4ebf552e3e81
 </pre><a href="#appendix-C.1.1-3" class="pilcrow">¶</a>
 </div>
-<p id="appendix-C.1.1-4">In Python, this can be expressed as:<a href="#appendix-C.1.1-4" class="pilcrow">¶</a></p>
+<p id="appendix-C.1.1-4">In Python 3, this can be expressed as:<a href="#appendix-C.1.1-4" class="pilcrow">¶</a></p>
 <div class="lang-python sourcecode" id="appendix-C.1.1-5">
 <pre>
 import hashlib
@@ -6848,7 +6940,7 @@ assert h.hexdigest() == 'b82806ad4265bb151c1119c0f4db437bb4d1a1f887b3a7fba1cd4eb
 ac2a8f989e44d99e399db448050ff5f19757df53cfb716aa81015d3955d8163f
 </pre><a href="#appendix-C.1.2-3" class="pilcrow">¶</a>
 </div>
-<p id="appendix-C.1.2-4">In Python, this can be expressed as:<a href="#appendix-C.1.2-4" class="pilcrow">¶</a></p>
+<p id="appendix-C.1.2-4">In Python 3, this can be expressed as:<a href="#appendix-C.1.2-4" class="pilcrow">¶</a></p>
 <div class="lang-python sourcecode" id="appendix-C.1.2-5">
 <pre>
 import hashlib
@@ -7188,7 +7280,7 @@ assert h.hexdigest() == '7fd9c8b926e9d2b5cf831560e8ce295a5ef97ad5c5ede4ea0dea28a
 <a href="#name-acknowledgements" class="section-name selfRef">Acknowledgements</a>
       </h2>
 <p id="appendix-D-1">This document stands on the shoulders of giants and builds upon decades of work in TLS authentication, X.509, and Certificate Transparency. The authors would like to thank all those who have contributed over the history of these protocols.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
-<p id="appendix-D-2">The authors additionally thank Bob Beck, Corey Bonnell, Steven Collison, Ryan Dickson, Aaron Gable, Ameer Ghani, Nick Harper, Jacob Hoffman-Andrews, Russ Housley, Dennis Jackson, Ilari Liusvaara, Matthew McPherrin, Sanketh Menda, Matt Mueller, Mike Ounsworth, Chris Patton, Michael Richardson, Ryan Sleevi, Emily Stark, and Rob Stradling for many valuable discussions and insights which led to this document, as well as feedback and contributions to the document itself. We wish to thank Mia Celeste in particular, whose implementation of an earlier draft revealed several pitfalls.<a href="#appendix-D-2" class="pilcrow">¶</a></p>
+<p id="appendix-D-2">The authors additionally thank Bob Beck, Corey Bonnell, Steven Collison, Ryan Dickson, Aaron Gable, Ameer Ghani, Nick Harper, Jacob Hoffman-Andrews, Russ Housley, Dennis Jackson, Ilari Liusvaara, Matthew McPherrin, Sanketh Menda, Matt Mueller, Mike Ounsworth, Chris Patton, Michael Richardson, Ryan Sleevi, Job Snijders, Emily Stark, and Rob Stradling for many valuable discussions and insights which led to this document, as well as feedback and contributions to the document itself. We wish to thank Mia Celeste in particular, whose implementation of an earlier draft revealed several pitfalls.<a href="#appendix-D-2" class="pilcrow">¶</a></p>
 <p id="appendix-D-3">The idea to mint tree heads infrequently was originally described by Richard Barnes in <span>[<a href="#STH-Discipline" class="cite xref">STH-Discipline</a>]</span>. The size optimization in Merkle Tree Certificates is an application of this idea to the certificate itself.<a href="#appendix-D-3" class="pilcrow">¶</a></p>
 <p id="appendix-D-4">The transparency log architecture and APIs are based on designs developed by the Go and Sigsum projects.<a href="#appendix-D-4" class="pilcrow">¶</a></p>
 </section>
@@ -7658,6 +7750,21 @@ final version of this document.<a href="#appendix-E-1.1.1" class="pilcrow">¶</a
 </li>
           <li class="normal" id="appendix-E.20-1.5">
             <p id="appendix-E.20-1.5.1">Define the <code>TBS CERTIFICATE LOG ENTRY</code> PEM label.<a href="#appendix-E.20-1.5.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="since-draft-ietf-plants-merkle-tree-certs-09">
+<section id="appendix-E.21">
+        <h3 id="name-since-draft-ietf-plants-merkle-tree-2">
+<a href="#name-since-draft-ietf-plants-merkle-tree-2" class="section-name selfRef">Since draft-ietf-plants-merkle-tree-certs-09</a>
+        </h3>
+<ul class="normal">
+<li class="normal" id="appendix-E.21-1.1">
+            <p id="appendix-E.21-1.1.1">Address some editorial comments from WGLC.<a href="#appendix-E.21-1.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.21-1.2">
+            <p id="appendix-E.21-1.2.1">Add an implementation status section a la RFC 7942<a href="#appendix-E.21-1.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
