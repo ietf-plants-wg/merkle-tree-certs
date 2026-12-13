@@ -214,7 +214,7 @@ informative:
 
 --- abstract
 
-This document describes Merkle Tree certificates, a new form of X.509 certificates which integrate public logging of the certificate, in the style of Certificate Transparency. The integrated design reduces logging overhead in the face of both shorter-lived certificates and large post-quantum signature algorithms, while still achieving comparable security properties to existing X.509 constructions and Certificate Transparency. Merkle Tree certificates additionally admit an optional size optimization that avoids signatures altogether, at the cost of only applying to up-to-date relying parties and older certificates.
+This document describes Merkle Tree certificates, a new form of X.509 certificates which integrate public logging of the certificate, in the style of Certificate Transparency. The integrated design reduces logging overhead in the face of both shorter-lived certificates and large post-quantum signature algorithms, while still achieving comparable security properties to existing X.509 constructions and Certificate Transparency. Merkle Tree certificates additionally support an optional size optimization, called landmark-relative certificates. Landmark-relative certificates avoid signatures altogether, at the cost of a construction delay and only being verifiable by sufficiently up-to-date relying parties.
 
 --- middle
 
@@ -224,11 +224,9 @@ In Public Key Infrastructures (PKIs) that use Certificate Transparency (CT) {{?R
 
 Current signature schemes can use as few as 32 bytes per key and 64 bytes per signature {{?RFC8032}}, but post-quantum replacements are much larger. For example, ML-DSA-44 {{?FIPS204=DOI.10.6028/NIST.FIPS.204}} uses 1,312 bytes per public key and 2,420 bytes per signature. ML-DSA-65 uses 1,952 bytes per public key and 3,309 bytes per signature. Even with a directly-trusted intermediate ({{Section 9.5 of ?I-D.ietf-tls-trust-anchor-ids}}), two SCTs and a leaf certificate signature add 7,260 bytes of authentication overhead with ML-DSA-44 and 9,927 bytes with ML-DSA-65.
 
-This increased overhead additionally impacts CT logs themselves. Most of a log's costs scale with the total storage size of the log. Each log entry contains both a public key, and a signature from the CA. With larger public keys and signatures, the size of each log entry will grow.
+This increased overhead additionally impacts CT logs themselves. Most of a log's costs scale with the total storage size of the log. Each log entry contains both a public key, and a signature from the CA. With larger public keys and signatures, the size of each log entry will grow. Additionally, as PKIs transition to shorter-lived certificates {{CABF-153}} {{CABF-SC081}}, the rate at which entries are added to the log will increase.
 
-Additionally, as PKIs transition to shorter-lived certificates {{CABF-153}} {{CABF-SC081}}, the rate at which entries are added to the log will increase.
-
-This document introduces Merkle Tree Certificates (MTCs), a new form of X.509 certificate that integrates logging with certificate issuance. Each CA maintains logs of everything it issues, signing views of its logs to assert it has issued the contents. The CA signature is combined with cosignatures from other parties who verify correct operation and optionally mirror the logs. These signatures, together with an inclusion proof for an individual entry, constitute a certificate.
+This document introduces Merkle Tree Certificates (MTCs), a new form of X.509 certificate based on Merkle Trees {{?MERKLE87=DOI.10.1007/3-540-48184-2_32}} that integrates logging with certificate issuance. Each CA maintains logs of everything it issues, signing views of its logs to assert it has issued the contents. The CA signature is combined with cosignatures from other parties who verify correct operation and optionally mirror the logs. These signatures, together with an inclusion proof for an individual entry, constitute a certificate.
 
 This achieves the following:
 
@@ -459,7 +457,7 @@ A *subtree* of this Merkle Tree is itself a Merkle Tree, defined by `MTH(D[start
 
 The second condition ensures that `MTH(D[start:end])`, built over `D[start:end]` as an independent list, is sufficiently aligned with the original Merkle Tree to support subtree consistency proofs. See {{subtrees-explain}} for more details.
 
-In implementations using fixed-width integers, `BIT_CEIL(end - start)` above may exceed `end` and potentially overflow. For example, if `start` is zero and `end` is 2<sup>63</sup>+1, `BIT_CEIL(end - start)` is 2<sup>64</sup>. The following is an example C++ implementation that handles this condition.
+In implementations using fixed-width integers, `BIT_CEIL(end - start)` above may exceed `end` and potentially overflow. For example, if `start` is zero and `end` is 2<sup>63</sup>+1, `BIT_CEIL(end - start)` is 2<sup>64</sup>. The following is an example C++20 implementation that handles this condition.
 
 ~~~c++
 bool is_valid_subtree(uint64_t start, uint64_t end) {
@@ -896,7 +894,7 @@ The subtrees are selected as follows:
 
 Intuitively, this procedure considers the tree `MTH(D[0:end])` and finds the lowest common ancestor of the elements in `[start, end)`. It splits the interval by that ancestor's left and right children and returns the lowest common ancestor of each half.
 
-The following Python code implements this procedure:
+The following Python 3 code implements this procedure:
 
 ~~~python
 def find_subtrees(start, end):
@@ -975,7 +973,7 @@ Once allocated, the ID's entire object identifier (OID) arc is reserved by this 
 
 Future extensions to this protocol MAY define further allocations by adding to the registry defined in {{mtc-ca-identifier-child-components}}.
 
-The CA's ID determine's the CA's PKIX distinguished name using the construction described in {{Section 4.1 of !I-D.ietf-tls-trust-anchor-ids}}.
+The CA's ID determines the CA's PKIX distinguished name using the construction described in {{Section 4.1 of !I-D.ietf-tls-trust-anchor-ids}}.
 
 ## Issuance Logs
 
@@ -1263,12 +1261,17 @@ The TBSCertificate's `serialNumber` is constructed from the zero-based index of 
 
 The TBSCertificate's `subjectPublicKeyInfo` contains the specified public key. Its `algorithm` field MUST match the TBSCertificateLogEntry's `subjectPublicKeyAlgorithm`. Its hash MUST match the TBSCertificateLogEntry's `subjectPublicKeyInfoHash`.
 
-The TBSCertificate's `signature` and the Certificate's `signatureAlgorithm` MUST contain an AlgorithmIdentifier whose `algorithm` is id-alg-mtcProof, defined below, and whose `parameters` is omitted.
+The TBSCertificate's `signature` and the Certificate's `signatureAlgorithm` MUST contain an AlgorithmIdentifier whose `algorithm` is id-alg-mtcProof and whose `parameters` field is omitted. This AlgorithmIdentifier is defined below.
 
 ~~~asn.1
 id-alg-mtcProof OBJECT IDENTIFIER ::= {
     iso(1) identified-organization(3) dod(6) internet(1) security(5)
     mechanisms(5) pkix(7) algorithms(6) 67 }
+
+sa-mtcProof SIGNATURE-ALGORITHM ::= {
+    IDENTIFIER id-alg-mtcProof
+    PARAMS ARE absent
+}
 ~~~
 
 The `signatureValue` contains an MTCProof structure, defined below using the TLS presentation language ({{Section 3 of !RFC9846}}):
@@ -1293,7 +1296,9 @@ struct {
 
 `extensions` MUST contain the log entry's `extensions` value ({{log-entries}}).
 
-`start` and `end` MUST contain the corresponding parameters of the chosen subtree. `inclusion_proof` MUST contain a subtree inclusion proof ({{subtree-inclusion-proofs}}) for the log entry and the subtree. Each hash in the proof is concatenated in order. `signatures` contains the chosen subtree signatures. In each signature, `cosigner_id` contains the cosigner ID ({{cosigners}}) in its binary representation ({{Section 4 of !I-D.ietf-tls-trust-anchor-ids}}), and `signature` contains the signature value as described in {{signature-format}}. The `timestamp` field used when computing the signature MUST be zero.
+`start` and `end` MUST contain the corresponding parameters of the chosen subtree. `inclusion_proof` MUST contain a subtree inclusion proof ({{subtree-inclusion-proofs}}) for the log entry and the subtree. Each hash in the proof is concatenated in order. The `signatures` field contains the chosen subtree signatures, encoded as Cosignature structures.
+
+In each Cosignature structure, `cosigner_id` contains the cosigner ID ({{cosigners}}) in its binary representation ({{Section 4 of !I-D.ietf-tls-trust-anchor-ids}}), and the `signature` field contains the signature value as described in {{signature-format}}. The `timestamp` field used when computing the signature MUST be zero.
 
 Each element of the `signatures` field MUST have a unique `cosigner_id`. Elements MUST be ordered by `cosigner_id` (excluding length prefix) as follows:
 
@@ -1779,6 +1784,51 @@ The Privacy Considerations described in {{Section 10 of !I-D.ietf-tls-trust-anch
 
 In particular, relying parties that share an update process for trusted subtrees ({{trusted-subtrees}}) will fetch the same stream of updates. However, updates may reach different users at different times, resulting in some variation across users. This variation may contribute to a fingerprinting attack {{?RFC6973}}. If the Merkle Tree CA trust anchors are sent unconditionally in `trust_anchors`, this variation will be passively observable. If they are sent conditionally, e.g. gated on the recovery flow, the trust anchor list will require active probing.
 
+# Implementation Status
+
+> **RFC Editor's Note:** Please remove this section prior to publication of a
+> final version of this document.
+
+This section records the status of known implementations of the protocol defined by this specification at the time of posting of this Internet-Draft, and is based on a proposal described in RFC 7942.  The description of implementations in this section is intended to assist the IETF in its decision processes in progressing drafts to RFCs.  Please note that the listing of any individual implementation here does not imply endorsement by the IETF.  Furthermore, no effort has been spent to verify the information presented here that was supplied by IETF contributors. This is not intended as, and must not be construed to be, a catalog of available implementations or their features.  Readers are advised to note that other implementations may exist.
+
+According to RFC 7942, "this will allow reviewers and working groups to assign due consideration to documents that have the benefit of running code, which may serve as evidence of valuable experimentation and feedback that have made the implemented protocols more mature.  It is up to the individual working groups to use this information as they see fit".
+
+Reference implementation (certification authority and relying party)
+: <https://github.com/ietf-plants-wg/merkle-tree-certs/tree/main/demo>
+
+Akāmu (certification authority)
+: <https://akamu.dev/>
+
+Azul (certification authority)
+: <https://github.com/cloudflare/azul>
+
+BoringSSL (relying party)
+: <https://boringssl.googlesource.com/boringssl/>
+
+Boulder (certification authority)
+: <https://github.com/letsencrypt/boulder>
+
+cactus (certification authority)
+: <https://github.com/mcpherrinm/cactus>
+
+Chrome Quantum-resistant Root Program Policy (root program policy)
+: <https://googlechrome.github.io/chromerootprogram/cqrp/policy/>
+
+infrared (linter)
+: <https://infrared.turbolightsolutions.com/>
+
+Magnolia (certification authority)
+: <https://github.com/geomys/magnolia>
+
+mtclint (linter)
+: <https://github.com/mtc-kit/mtclint>
+
+OpenSSL (relying party)
+: <https://github.com/openssl/openssl/tree/feature/merkle-tree-certificates>
+
+TrustAsia (certification authority)
+: <https://groups.google.com/a/chromium.org/g/mtcs/c/ZLQh58w3YyE>
+
 # Security Considerations
 
 ## Authenticity
@@ -2194,7 +2244,7 @@ Zero bits also indicate skipped nodes in paths that have not yet diverged from t
 
 ## Subtrees {#subtrees-explain}
 
-Given a list of elements and Merkle Tree over them, it is possible to construct a smaller Merkle Tree over any interval of elements. However, those smaller trees may not have the same structure as the original tree.
+Given a list of elements and a Merkle Tree over them, it is possible to construct a smaller Merkle Tree over any interval of elements. However, those smaller trees may not have the same structure as the original tree.
 
 {{fig-misaligned-tree}} shows a Merkle Tree of size 8, and a tree built over elements `[1, 5)`. When `[1, 5)` is considered as an independent, 4-element sequence, it does not align with the portion of the overall tree that covers `[1, 5)`. The two trees do not share any intermediate nodes. This prevents constructing subtree consistency proofs ({{subtree-consistency-proofs}}).
 
@@ -2392,7 +2442,7 @@ The final hash value is
 b82806ad4265bb151c1119c0f4db437bb4d1a1f887b3a7fba1cd4ebf552e3e81
 ~~~
 
-In Python, this can be expressed as:
+In Python 3, this can be expressed as:
 
 ~~~python
 import hashlib
@@ -2417,7 +2467,7 @@ The final hash value is
 ac2a8f989e44d99e399db448050ff5f19757df53cfb716aa81015d3955d8163f
 ~~~
 
-In Python, this can be expressed as:
+In Python 3, this can be expressed as:
 
 ~~~python
 import hashlib
@@ -2620,7 +2670,7 @@ Given range `[0xffffffffffffffff, 0xffffffffffffffff)`, the subtrees are:
 
 This document stands on the shoulders of giants and builds upon decades of work in TLS authentication, X.509, and Certificate Transparency. The authors would like to thank all those who have contributed over the history of these protocols.
 
-The authors additionally thank Bob Beck, Corey Bonnell, Steven Collison, Ryan Dickson, Aaron Gable, Ameer Ghani, Nick Harper, Jacob Hoffman-Andrews, Russ Housley, Dennis Jackson, Ilari Liusvaara, Matthew McPherrin, Sanketh Menda, Matt Mueller, Mike Ounsworth, Chris Patton, Michael Richardson, Ryan Sleevi, Emily Stark, and Rob Stradling for many valuable discussions and insights which led to this document, as well as feedback and contributions to the document itself. We wish to thank Mia Celeste in particular, whose implementation of an earlier draft revealed several pitfalls.
+The authors additionally thank Bob Beck, Corey Bonnell, Steven Collison, Ryan Dickson, Aaron Gable, Ameer Ghani, Nick Harper, Jacob Hoffman-Andrews, Russ Housley, Dennis Jackson, Ilari Liusvaara, Matthew McPherrin, Sanketh Menda, Matt Mueller, Mike Ounsworth, Chris Patton, Michael Richardson, Ryan Sleevi, Job Snijders, Emily Stark, and Rob Stradling for many valuable discussions and insights which led to this document, as well as feedback and contributions to the document itself. We wish to thank Mia Celeste in particular, whose implementation of an earlier draft revealed several pitfalls.
 
 The idea to mint tree heads infrequently was originally described by Richard Barnes in {{STH-Discipline}}. The size optimization in Merkle Tree Certificates is an application of this idea to the certificate itself.
 
@@ -2887,3 +2937,10 @@ In draft-04, there is no fast issuance mode. In draft-05, frequent, non-landmark
 - Remove references to old `trust_anchor_negotiation` certificate property.
 
 - Define the `TBS CERTIFICATE LOG ENTRY` PEM label.
+
+## Since draft-ietf-plants-merkle-tree-certs-09
+{:numbered="false"}
+
+- Address some editorial comments from WGLC.
+
+- Add an implementation status section a la RFC 7942
