@@ -5098,6 +5098,8 @@ Since draft-ietf-plants-merkle-tree-certs-09
 
    *  Add an implementation status section a la RFC 7942
 
+   *  Reserve GREASE values for log entry extensions
+
 Authors' Addresses
 
    David Benjamin
