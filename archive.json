@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-08T10:44:39.871048+00:00",
+  "timestamp": "2026-12-13T13:04:50.148172+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -25378,6 +25378,53 @@
           "createdAt": "2026-12-08T00:02:30Z",
           "updatedAt": "2026-12-08T00:02:30Z",
           "comments": []
+        }
+      ]
+    },
+    {
+      "number": 377,
+      "id": "PR_kwDOJIBkVc8AAAABWdRFow",
+      "title": "Address WGLC comments from Job Snijders",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/377",
+      "state": "OPEN",
+      "author": "davidben",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Addressing @job's comments from\nhttps://mailarchive.ietf.org/arch/msg/plants/bclpEnkm-rVdkSJ9AHALYxpTK_A/\n\nFor RFC 7942, I listed the folks I was aware of but I probably missed some.",
+      "createdAt": "2026-12-13T07:15:32Z",
+      "updatedAt": "2026-12-13T12:40:00Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "e41014c939a513f7a961d5f2336dea259951cb5d",
+      "headRepository": "ietf-plants-wg/merkle-tree-certs",
+      "headRefName": "wglc-job",
+      "headRefOid": "a88199b9e1c9fffe1af6e828920f60025ce9dfb5",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeK_rng",
+          "commit": {
+            "abbreviatedOid": "a88199b"
+          },
+          "author": "lukevalenta",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-13T12:39:32Z",
+          "updatedAt": "2026-12-13T12:39:59Z",
+          "comments": [
+            {
+              "originalPosition": 106,
+              "body": "One more that comes to mind is Cactus: https://github.com/mcpherrinm/cactus. But probably fine to leave as-is and ask folks to submit PRs if they want their implementations listed. ",
+              "createdAt": "2026-12-13T12:39:32Z",
+              "updatedAt": "2026-12-13T12:39:59Z"
+            }
+          ]
         }
       ]
     }
