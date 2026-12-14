@@ -4000,7 +4000,8 @@ TBSCertificateLogEntry ::= SEQUENCE {
           </ul>
 <p id="section-5.2.1-10">Note the subject's public key algorithm is incorporated into both <code>subjectPublicKeyAlgorithm</code> and <code>subjectPublicKeyInfoHash</code>.<a href="#section-5.2.1-10" class="pilcrow">¶</a></p>
 <p id="section-5.2.1-11">MTCLogEntry is an extensible structure. Future documents <span class="bcp14">MAY</span> define new values for MTCLogEntryType or MTCLogEntryExtensionType by adding to the registries defined in <a href="#mtc-log-entry-types" class="auto internal xref">Section 14.2.1</a> and <a href="#mtc-log-entry-extension-types" class="auto internal xref">Section 14.2.2</a>, respectively. See <a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a> and <a href="#extensibility" class="auto internal xref">Section 13.5</a> for additional discussion.<a href="#section-5.2.1-11" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-12">An MTCLogEntry's size <span class="bcp14">MUST NOT</span> exceed 65535 (2<sup>16</sup>-1) bytes. TBSCertificateLogEntry does not include signatures and hashes public keys, so post-quantum algorithms do not contribute to this size.<a href="#section-5.2.1-12" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-12">The following MTCLogEntryExtensionType values are reserved for use with the "Generate Random Extensions And Sustain Extensibility" or GREASE approach described in <span>[<a href="#RFC8701" class="cite xref">RFC8701</a>]</span>: 0x0A0A, 0x1A1A, 0x2A2A, 0x3A3A, 0x4A4A, 0x5A5A, 0x6A6A, 0x7A7A, 0x8A8A, 0x9A9A, 0xAAAA, 0xBABA, 0xCACA, 0xDADA, and 0xEAEA. (The value 0xFAFA falls within the private use range.) CAs <span class="bcp14">MAY</span> freely include arbitrary entry extensions of one or more of these types, with arbitrary <code>extension_data</code>, to encourage relying parties to correctly ignore unrecognized extensions. These extensions do not represent any information.<a href="#section-5.2.1-12" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-13">An MTCLogEntry's size <span class="bcp14">MUST NOT</span> exceed 65535 (2<sup>16</sup>-1) bytes. TBSCertificateLogEntry does not include signatures and hashes public keys, so post-quantum algorithms do not contribute to this size.<a href="#section-5.2.1-13" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="tbscertificatelogentry-pem">
@@ -4292,7 +4293,7 @@ struct {
 } MTCProof;
 </pre><a href="#section-6.2-8" class="pilcrow">¶</a>
 </div>
-<p id="section-6.2-9"><code>extensions</code> <span class="bcp14">MUST</span> contain the log entry's <code>extensions</code> value (<a href="#log-entries" class="auto internal xref">Section 5.2.1</a>).<a href="#section-6.2-9" class="pilcrow">¶</a></p>
+<p id="section-6.2-9"><code>extensions</code> <span class="bcp14">MUST</span> contain the log entry's <code>extensions</code> value (<a href="#log-entries" class="auto internal xref">Section 5.2.1</a>). Extensions <span class="bcp14">MUST</span> appear in the list in ascending order by <code>extension_type</code>, and the list <span class="bcp14">MUST NOT</span> contain two extensions with the same <code>extension_type</code>. Relying parties <span class="bcp14">MUST</span> accept and ignore extensions with unrecognized <code>extension_type</code>.<a href="#section-6.2-9" class="pilcrow">¶</a></p>
 <p id="section-6.2-10"><code>start</code> and <code>end</code> <span class="bcp14">MUST</span> contain the corresponding parameters of the chosen subtree. <code>inclusion_proof</code> <span class="bcp14">MUST</span> contain a subtree inclusion proof (<a href="#subtree-inclusion-proofs" class="auto internal xref">Section 4.3</a>) for the log entry and the subtree. Each hash in the proof is concatenated in order. The <code>signatures</code> field contains the chosen subtree signatures, encoded as Cosignature structures.<a href="#section-6.2-10" class="pilcrow">¶</a></p>
 <p id="section-6.2-11">In each Cosignature structure, <code>cosigner_id</code> contains the cosigner ID (<a href="#cosigners" class="auto internal xref">Section 5.3</a>) in its binary representation (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-4" class="relref">Section 4</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>), and the <code>signature</code> field contains the signature value as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>. The <code>timestamp</code> field used when computing the signature <span class="bcp14">MUST</span> be zero.<a href="#section-6.2-11" class="pilcrow">¶</a></p>
 <p id="section-6.2-12">Each element of the <code>signatures</code> field <span class="bcp14">MUST</span> have a unique <code>cosigner_id</code>. Elements <span class="bcp14">MUST</span> be ordered by <code>cosigner_id</code> (excluding length prefix) as follows:<a href="#section-6.2-12" class="pilcrow">¶</a></p>
@@ -5542,7 +5543,157 @@ following registration policies from <span>[<a href="#RFC8126" class="cite xref"
             </thead>
             <tbody>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">0x0000 - 0xEFFF</td>
+                <td class="text-left" rowspan="1" colspan="1">0x0000 - 0x0A09</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x0A0A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x0A0B - 0x1A19</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x1A1A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x1A1B - 0x2A29</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x2A2A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x2A2B - 0x3A39</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x3A3A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x3A3B - 0x4A49</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x4A4A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x4A4B - 0x5A59</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x5A5A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x5A5B - 0x6A69</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x6A6A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x6A6B - 0x7A79</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x7A7A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x7A7B - 0x8A89</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x8A8A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x8A8B - 0x9A99</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x9A9A</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0x9A9B - 0xAAA9</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xAAAA</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xAAAB - 0xBAB9</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xBABA</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xBABB - 0xCAC9</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xCACA</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xCACB - 0xDAD9</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xDADA</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xDADB - 0xEAE9</td>
+                <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
+                <td class="text-left" rowspan="1" colspan="1"> </td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xEAEA</td>
+                <td class="text-left" rowspan="1" colspan="1">Reserved</td>
+                <td class="text-left" rowspan="1" colspan="1">[this-RFC]</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">0xEAEB - 0xEFFF</td>
                 <td class="text-left" rowspan="1" colspan="1">Unassigned</td>
                 <td class="text-left" rowspan="1" colspan="1"> </td>
               </tr>
@@ -7765,6 +7916,9 @@ final version of this document.<a href="#appendix-E-1.1.1" class="pilcrow">¶</a
 </li>
           <li class="normal" id="appendix-E.21-1.2">
             <p id="appendix-E.21-1.2.1">Add an implementation status section a la RFC 7942<a href="#appendix-E.21-1.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="appendix-E.21-1.3">
+            <p id="appendix-E.21-1.3.1">Reserve GREASE values for log entry extensions<a href="#appendix-E.21-1.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
