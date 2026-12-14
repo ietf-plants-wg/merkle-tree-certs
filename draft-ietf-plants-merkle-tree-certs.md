@@ -1161,9 +1161,13 @@ Subtree signatures can be used to sign timestamped log checkpoints by using a no
 
 ### Signature Algorithms
 
-The cosigner's public key specifies both the key material and the signature algorithm to use with the key material. In order to change key or signature parameters, a cosigner operator MUST deploy a new cosigner, with a new cosigner ID. Signature algorithms MUST fully specify the algorithm parameters, such as hash functions used. Signatures are computed over the CosignedSubtree described in {{signature-format}}.
+The cosigner's public key specifies both the key material and the signature algorithm to use with the key material. In order to change key or signature parameters, a cosigner operator MUST deploy a new cosigner, with a new cosigner ID. Signature algorithms MUST fully specify:
 
-Log clients that accept cosignatures from some cosigner are assumed to be configured with all parameters necessary to verify that cosigner's signatures, including the signature algorithm and version of the signature format.
+* All parameters to the algorithm, such as any internal hash functions, salt lengths, etc.
+* Given a CosignedSubtree described in {{signature-format}}, how to determine all inputs to the signing function, including context string strings if any
+* The signature output as a byte string
+
+Log clients that accept cosignatures from some cosigner are assumed to be configured with all parameters necessary to verify that cosigner's signatures, including the signature algorithm and version of the signature format. {{representing-certification-authorities}} represents a CA cosigner's signature algorithm using X.509 AlgorithmIdentifiers. How to represent other cosigner roles is out of scope for this document, provided they fully specify the above.
 
 ## Certification Authority Cosigners
 
@@ -1230,7 +1234,9 @@ MTCCertificationAuthority ::= SEQUENCE {
 
 The fields of an MTCCertificationAuthority structure are defined as follows:
 
-* `sigAlg` is the CA cosigner's signature algorithm ({{signature-algorithms}}).
+* `sigAlg` describes the CA cosigner's signature algorithm ({{signature-algorithms}}). Signature algorithms are described using the same AlgorithmIdentifiers as in directly-signed X.509 certificates. The input message is a CosignedSubtree instead of a TBSCertificate, and the output signature byte string is not wrapped in an ASN.1 BIT STRING.
+
+  Concretely, if `sigAlg` is one of the three ML-DSA algorithms defined in {{Section 3 of !RFC9881}}, the encoded CosignedSubtree is the input message, the context string is the default empty string, and the output byte string is the resulting ML-DSA signature.
 
 * `minSerial` and `maxSerial` describe the minimum and maximum allowed serial numbers from this CA, respectively. See {{revoked-ranges}} for discussion on setting these values.
 
