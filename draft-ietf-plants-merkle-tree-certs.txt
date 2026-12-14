@@ -3073,7 +3073,7 @@ Table of Contents
       certs/tree/main/demo (https://github.com/ietf-plants-wg/merkle-
       tree-certs/tree/main/demo)
 
-   Akāmu (certification authority)  https://akamu.dev/
+   Akāmu (certification authority and relying party)  https://akamu.dev/
       (https://akamu.dev/)
 
    Azul (certification authority)  https://github.com/cloudflare/azul
