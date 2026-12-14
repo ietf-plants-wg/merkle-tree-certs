@@ -1798,7 +1798,7 @@ According to RFC 7942, "this will allow reviewers and working groups to assign d
 Reference implementation (certification authority and relying party)
 : <https://github.com/ietf-plants-wg/merkle-tree-certs/tree/main/demo>
 
-Akāmu (certification authority)
+Akāmu (certification authority and relying party)
 : <https://akamu.dev/>
 
 Azul (certification authority)
