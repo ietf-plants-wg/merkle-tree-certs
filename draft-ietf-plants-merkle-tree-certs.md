@@ -1064,6 +1064,8 @@ Note the subject's public key algorithm is incorporated into both `subjectPublic
 
 MTCLogEntry is an extensible structure. Future documents MAY define new values for MTCLogEntryType or MTCLogEntryExtensionType by adding to the registries defined in {{mtc-log-entry-types}} and {{mtc-log-entry-extension-types}}, respectively. See {{certification-authority-cosigners}} and {{extensibility}} for additional discussion.
 
+The following MTCLogEntryExtensionType values are reserved for use with the "Generate Random Extensions And Sustain Extensibility" or GREASE approach described in {{?RFC8701}}: 0x0A0A, 0x1A1A, 0x2A2A, 0x3A3A, 0x4A4A, 0x5A5A, 0x6A6A, 0x7A7A, 0x8A8A, 0x9A9A, 0xAAAA, 0xBABA, 0xCACA, 0xDADA, and 0xEAEA. (The value 0xFAFA falls within the private use range.) CAs MAY freely include arbitrary entry extensions of one or more of these types, with arbitrary `extension_data`, to encourage relying parties to correctly ignore unrecognized extensions. These extensions do not represent any information.
+
 An MTCLogEntry's size MUST NOT exceed 65535 (2<sup>16</sup>-1) bytes. TBSCertificateLogEntry does not include signatures and hashes public keys, so post-quantum algorithms do not contribute to this size.
 
 ### Textual Encoding of TBSCertificateLogEntry {#tbscertificatelogentry-pem}
@@ -1294,7 +1296,7 @@ struct {
 } MTCProof;
 ~~~
 
-`extensions` MUST contain the log entry's `extensions` value ({{log-entries}}).
+`extensions` MUST contain the log entry's `extensions` value ({{log-entries}}). Extensions MUST appear in the list in ascending order by `extension_type`, and the list MUST NOT contain two extensions with the same `extension_type`. Relying parties MUST accept and ignore extensions with unrecognized `extension_type`.
 
 `start` and `end` MUST contain the corresponding parameters of the chosen subtree. `inclusion_proof` MUST contain a subtree inclusion proof ({{subtree-inclusion-proofs}}) for the log entry and the subtree. Each hash in the proof is concatenated in order. The `signatures` field contains the chosen subtree signatures, encoded as Cosignature structures.
 
@@ -2063,9 +2065,39 @@ Range           | Registration Policy
 
 The registry initially consists of:
 
-Value           | Name           | Reference
-----------------|----------------|-----------
-0x0000 - 0xEFFF | Unassigned     |
+Value           | Name                     | Reference
+----------------|--------------------------|-----------
+0x0000 - 0x0A09 | Unassigned               |
+0x0A0A          | Reserved                 | [this-RFC]
+0x0A0B - 0x1A19 | Unassigned               |
+0x1A1A          | Reserved                 | [this-RFC]
+0x1A1B - 0x2A29 | Unassigned               |
+0x2A2A          | Reserved                 | [this-RFC]
+0x2A2B - 0x3A39 | Unassigned               |
+0x3A3A          | Reserved                 | [this-RFC]
+0x3A3B - 0x4A49 | Unassigned               |
+0x4A4A          | Reserved                 | [this-RFC]
+0x4A4B - 0x5A59 | Unassigned               |
+0x5A5A          | Reserved                 | [this-RFC]
+0x5A5B - 0x6A69 | Unassigned               |
+0x6A6A          | Reserved                 | [this-RFC]
+0x6A6B - 0x7A79 | Unassigned               |
+0x7A7A          | Reserved                 | [this-RFC]
+0x7A7B - 0x8A89 | Unassigned               |
+0x8A8A          | Reserved                 | [this-RFC]
+0x8A8B - 0x9A99 | Unassigned               |
+0x9A9A          | Reserved                 | [this-RFC]
+0x9A9B - 0xAAA9 | Unassigned               |
+0xAAAA          | Reserved                 | [this-RFC]
+0xAAAB - 0xBAB9 | Unassigned               |
+0xBABA          | Reserved                 | [this-RFC]
+0xBABB - 0xCAC9 | Unassigned               |
+0xCACA          | Reserved                 | [this-RFC]
+0xCACB - 0xDAD9 | Unassigned               |
+0xDADA          | Reserved                 | [this-RFC]
+0xDADB - 0xEAE9 | Unassigned               |
+0xEAEA          | Reserved                 | [this-RFC]
+0xEAEB - 0xEFFF | Unassigned               |
 0xF000 - 0xFFFF | Reserved for Private Use | [this-RFC]
 
 ### MTC CA Identifier Child Components
@@ -2944,3 +2976,5 @@ In draft-04, there is no fast issuance mode. In draft-05, frequent, non-landmark
 - Address some editorial comments from WGLC.
 
 - Add an implementation status section a la RFC 7942
+
+- Reserve GREASE values for log entry extensions
