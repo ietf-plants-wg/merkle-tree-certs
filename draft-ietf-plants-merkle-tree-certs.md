@@ -957,6 +957,8 @@ A CA consists of the following components:
 
 * Optionally, a landmark sequence per log ({{landmark-tree-sizes}}), to support optimized landmark-relative certificates.
 
+CA IDs MUST NOT be reused across CAs. Changing any of the above components, including changing the hash function or changing the CA cosigner key, constitutes a distinct CA and MUST use a distinct CA ID.
+
 {{representing-certification-authorities}} defines an X.509 certificate representation of a CA.
 
 ## Certification Authority Identifiers {#ca-ids}
@@ -1114,8 +1116,6 @@ struct {
 } CosignedSubtree;
 ~~~
 
-This signature format is designed to be compatible with the ML-DSA-44 signature construction in {{TLOG-COSIGNATURE}}, but it supports signature algorithms other than ML-DSA-44 and tree hashes other than SHA-256.
-
 `label` is a fixed prefix for domain separation. Its value MUST be the string `subtree/v1`, followed by a newline (U+000A), followed by a zero byte (U+0000).
 
 `cosigner_name` and `log_origin` are computed from the cosigner ID and the issuance log's ID ({{ca-ids}}), respectively. They contain the concatenation of:
@@ -1131,6 +1131,8 @@ This is equivalent to the concatenation of:
 For example, the trust anchor ID 32473.1 would be encoded as the ASCII string `oid/1.3.6.1.4.1.32473.1`.
 
 OID components in a trust anchor ID can be arbitrarily large. Implementations MAY set an upper bound on supported OID components, based on the guidance in {{Section 8 of !I-D.ietf-tls-trust-anchor-ids}}. Such implementations MUST fail signature generation or verification if an OID component is out of range.
+
+`cosigner_name` determines the cosigner and thus the signature algorithm in use. `log_origin` determines the issuance log and thus the hash algorithm of the Merkle Tree. When used with an ML-DSA-44-based cosigner and a SHA-256-based issuance log, this format is designed to be compatible with the ML-DSA-44 signature construction in {{TLOG-COSIGNATURE}}.
 
 `start` and `end` MUST define a valid subtree of the log, and `subtree_hash` MUST be the subtree's hash value in the cosigner's view of the log. See {{definition-of-a-subtree}}.
 
