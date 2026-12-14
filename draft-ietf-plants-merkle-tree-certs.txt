@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 16 June 2027                                         Apple Inc.
+Expires: 17 June 2027                                         Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                        13 December 2026
+                                                        14 December 2026
 
 
                         Merkle Tree Certificates
@@ -64,7 +64,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 16 June 2027.
+   This Internet-Draft will expire on 17 June 2027.
 
 Copyright Notice
 
@@ -1819,7 +1819,7 @@ Table of Contents
    using the TLS presentation language (Section 3 of [RFC9846]):
 
    /* From Section 4 of draft-ietf-tls-trust-anchor-ids */
-   opaque TrustAnchorID<1..2^8-1>;
+   opaque TrustAnchorID<1..32>;
 
    struct {
        TrustAnchorID cosigner_id;
@@ -4708,10 +4708,11 @@ Acknowledgements
    Hoffman-Andrews, Russ Housley, Dennis Jackson, Ilari Liusvaara,
    Matthew McPherrin, Sanketh Menda, Matt Mueller, Mike Ounsworth, Chris
    Patton, Michael Richardson, Ryan Sleevi, Job Snijders, Emily Stark,
-   and Rob Stradling for many valuable discussions and insights which
-   led to this document, as well as feedback and contributions to the
-   document itself.  We wish to thank Mia Celeste in particular, whose
-   implementation of an earlier draft revealed several pitfalls.
+   Rob Stradling, and Nick Sullivan for many valuable discussions and
+   insights which led to this document, as well as feedback and
+   contributions to the document itself.  We wish to thank Mia Celeste
+   in particular, whose implementation of an earlier draft revealed
+   several pitfalls.
 
    The idea to mint tree heads infrequently was originally described by
    Richard Barnes in [STH-Discipline].  The size optimization in Merkle
