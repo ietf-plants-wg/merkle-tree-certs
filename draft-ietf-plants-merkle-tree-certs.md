@@ -973,6 +973,8 @@ Once allocated, the ID's entire object identifier (OID) arc is reserved by this 
 
 Future extensions to this protocol MAY define further allocations by adding to the registry defined in {{mtc-ca-identifier-child-components}}.
 
+Note that the `landmarks` and `landmarkGroup` OIDs above will be subject to the 32-byte trust anchor ID length limit. CA IDs MUST be allocated to leave room for this and SHOULD be relatively short.
+
 The CA's ID determines the CA's PKIX distinguished name using the construction described in {{Section 4.1 of !I-D.ietf-tls-trust-anchor-ids}}.
 
 ## Issuance Logs
@@ -1230,7 +1232,7 @@ The fields of an MTCCertificationAuthority structure are defined as follows:
 
 * `sigAlg` is the CA cosigner's signature algorithm ({{signature-algorithms}}).
 
-* `minSerial` and `maxSerial` describe the minimum and maximum allowed serial numbers from this CA, respectively. See {{revoked-ranges}} for discussion on setting these values.
+* `minSerial` and `maxSerial` describe the minimum and maximum allowed serial numbers from this CA, respectively. See {{revoked-ranges}} for discussion on setting these values. If `minSerial > maxSerial`, no serial numbers will be allowed.
 
 If this extension is present, the key described in `subjectPublicKeyInfo` is a CA cosigner key and subject to the usage restrictions described in {{certification-authority-cosigners}}. In particular, it MUST NOT be used to directly sign TBSCertificate structures.
 
@@ -1453,33 +1455,33 @@ When verifying the signature of an X.509 certificate (Step (a)(1) of {{Section 6
 
 1. Check that the TBSCertificate's `signature` field is `id-alg-mtcProof` with omitted parameters. If this check fails, abort this process and fail verification.
 
-1. Decode the `signatureValue` as an MTCProof, as described in {{certificate-format}}. If decoding fails, including if `signatureValue` is not a multiple of 8 bits or has extra data after the MTCProof, abort this process and fail verification.
+2. Decode the `signatureValue` as an MTCProof, as described in {{certificate-format}}. If decoding fails, including if `signatureValue` is not a multiple of 8 bits or has extra data after the MTCProof, abort this process and fail verification.
 
-1. Let `serial` be the certificate's serial number. If `serial` is negative or greater than 2<sup>64</sup>-1, abort this process and fail verification.
+3. Let `serial` be the certificate's serial number. If `serial` is negative or greater than 2<sup>64</sup>-1, abort this process and fail verification.
 
-1. If `serial` is contained in one of the relying party's revoked ranges ({{revoked-ranges}}), abort this process and fail verification.
+4. If `serial` is contained in one of the relying party's revoked ranges ({{revoked-ranges}}), abort this process and fail verification.
 
-1. Let `index` be the least significant 48 bits of `serial` and let `log_number` be `serial >> 48`. If `log_number` is zero, abort this process and fail verification.
+5. Let `index` be the least significant 48 bits of `serial` and let `log_number` be `serial >> 48`. If `log_number` is zero, abort this process and fail verification.
 
-1. Let `log_id` be the log ID constructed from the CA ID in `issuer` and the `log_number` ({{issuance-logs}}).
+6. Let `log_id` be the log ID constructed from the CA ID in `issuer` and the `log_number` ({{issuance-logs}}).
 
-1. Construct a TBSCertificateLogEntry as follows:
+7. Construct a TBSCertificateLogEntry as follows:
    1. Copy the `version`, `issuer`, `validity`, `subject`, `issuerUniqueID`, `subjectUniqueID`, and `extensions` fields from the TBSCertificate.
    1. Set `subjectPublicKeyAlgorithm` to the `algorithm` field of the `subjectPublicKeyInfo`.
    1. Set `subjectPublicKeyInfoHash` to the hash of the DER encoding of `subjectPublicKeyInfo`.
 
-1. Construct an MTCLogEntry as follows:
+8. Construct an MTCLogEntry as follows:
    1. Set `type` to `tbs_cert_entry`.
    1. Set `extensions` to the MTCProof's `extensions` value.
    1. Set `tbs_cert_entry_data` to the TBSCertificateLogEntry, encoded as described in {{log-entries}}.
 
-1. Let `entry_hash` be the hash of the entry, `MTH({entry}) = HASH(0x00 || entry)`, as defined in {{Section 2.1.1 of !RFC9162}}.
+9. Let `entry_hash` be the hash of the entry, `MTH({entry}) = HASH(0x00 || entry)`, as defined in {{Section 2.1.1 of !RFC9162}}.
 
-1. Let `expected_subtree_hash` be the result of evaluating the MTCProof's `inclusion_proof` for entry `index`, with hash `entry_hash`, of the subtree described by the MTCProof's `start` and `end`, following the procedure in {{evaluating-a-subtree-inclusion-proof}}. If evaluation fails, abort this process and fail verification.
+10. Let `expected_subtree_hash` be the result of evaluating the MTCProof's `inclusion_proof` for entry `index`, with hash `entry_hash`, of the subtree described by the MTCProof's `start` and `end`, following the procedure in {{evaluating-a-subtree-inclusion-proof}}. If evaluation fails, abort this process and fail verification.
 
-1. If `log_number`, `start`, and `end` match a trusted subtree ({{trusted-subtrees}}) for the CA, check that `expected_subtree_hash` is equal to the trusted subtree's hash. Return success if it matches and failure if it does not.
+11. If `log_number`, `start`, and `end` match a trusted subtree ({{trusted-subtrees}}) for the CA, check that `expected_subtree_hash` is equal to the trusted subtree's hash. Return success if it matches and failure if it does not.
 
-1. Otherwise, check that the MTCProof's `signatures` contain a sufficient set of valid signatures from cosigners to satisfy the relying party's cosigner requirements ({{trusted-cosigners}}). Unrecognized cosigners MUST be ignored.
+12. Otherwise, check that the MTCProof's `signatures` contain a sufficient set of valid signatures from cosigners to satisfy the relying party's cosigner requirements ({{trusted-cosigners}}). Unrecognized cosigners MUST be ignored.
 
    Signatures are verified as described in {{signature-format}}. For each signature verification, the CosignedSubtree structure is constructed as follows:
 
@@ -1491,11 +1493,11 @@ When verifying the signature of an X.509 certificate (Step (a)(1) of {{Section 6
 
 This procedure only replaces the signature verification portion of X.509 path validation. The relying party MUST continue to perform other checks, such as checking expiry.
 
-In this procedure, `entry_hash` can equivalently be computed in a single pass from the DER-encoded TBSCertificate, without storing the full TBSCertificateLogEntry or MTCLogEntry in memory:
+In this procedure, `entry_hash` (steps 7 to 9) can equivalently be computed in a single pass from the DER-encoded TBSCertificate, without storing the full TBSCertificateLogEntry or MTCLogEntry in memory:
 
 1. Initialize a hash instance.
 1. Write the octet 0x00 to the hash. This is the domain separator for leaf nodes.
-1. Write the `extensions` field from the MTCProof to the hash.
+1. Write the `extensions` field from the MTCProof to the hash, including its two-byte length prefix.
 1. Write the big-endian, two-byte `tbs_cert_entry` value to the hash.
 1. Write the TBSCertificate's `version`, `issuer`, `validity`, and `subject` fields to the hash.
 1. Write the `subjectPublicKeyInfo`'s `algorithm` field to the hash.
@@ -1505,7 +1507,7 @@ In this procedure, `entry_hash` can equivalently be computed in a single pass fr
 1. Write the remainder of the TBSCertificate contents octets to the hash, starting just after the `subjectPublicKeyInfo` field.
 1. Finalize the hash and set `entry_hash` to the result.
 
-This is possible because the structure in {{log-entries}} omits the TBSCertificateLogEntry's identifier and length octets.
+This is possible because the structure in {{log-entries}} omits the TBSCertificateLogEntry's identifier and length octets. This procedure only replaces steps 7 to 9 above. Relying parties MUST still perform the rest of the procedure, including the validity checks in steps 1 to 5.
 
 ## Trusted Cosigners
 
@@ -1624,7 +1626,7 @@ Relying parties support many landmarks per log at a time. To compactly represent
 For each Merkle Tree Certificates CA with ID `caID`, each log number `N`, and each landmark number `L`, the ID `{caID landmarkGroups(2) N L}` defines a landmark group. It contains the following trust anchor IDs:
 
 * `caID` itself (see {{standalone-certificates-tls}}). This selects all standalone certificates.
-* `{caID landmarks(1) N M}` for all `M` from 0 to `L`, inclusive. This selects landmark-relative certificates from active landmarks up to `L`.
+* `{caID landmarks(1) N M}` for all `M` from 1 to `L`, inclusive. This selects landmark-relative certificates from active landmarks up to `L`.
 
 To support these groups in the authenticating party, CAs SHOULD configure certificates to match the following trust anchor groups ({{Sections 5.3 and 7.2 of !I-D.ietf-tls-trust-anchor-ids}}):
 
