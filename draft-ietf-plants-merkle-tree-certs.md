@@ -1380,9 +1380,9 @@ Mistakes in landmark sequence allocation only impact availability, not security.
 It is RECOMMENDED that landmarks be allocated using the following procedure:
 
 1. Select an upper bound on the lifetime of certificates issued by the CA, `max_cert_lifetime`. Specifically:
-   1. At the time the CA begins running this procedure, all existing, unrevoked TBSCertificateLogEntry structures in the current log, if any, MUST have a `notAfter` of `max_cert_lifetime` after the current time, or earlier.
-   2. At the time the CA begins running this procedure, all existing landmarks of the current log, if any, must expire at `max_cert_lifetime` after the current time or earlier.
-   3. As long as the CA uses this procedure, whenever it adds a new TBSCertificateLogEntry to an issuance log, the entry MUST have a `notAfter` of `max_cert_lifetime` after the log insertion time, or earlier.
+   1. At the time the CA begins running this procedure, all existing, unrevoked TBSCertificateLogEntry structures in the current log, if any, MUST have a `notAfter` no more than `max_cert_lifetime` after the current time.
+   2. At the time the CA begins running this procedure, all existing landmarks of the current log, if any, must expire no more than `max_cert_lifetime` after the current time.
+   3. As long as the CA uses this procedure, whenever it adds a new TBSCertificateLogEntry to an issuance log, the entry MUST have a `notAfter` no more than `max_cert_lifetime` after the log insertion time.
 2. Select a time duration, `time_between_landmarks`.
 3. Define a series of consecutive, non-overlapping time intervals, each of duration `time_between_landmarks`.
 4. At most once per time interval, run the following:
