@@ -803,8 +803,9 @@ Given a Merkle Tree over `n` elements, a subtree defined by `[start, end)`, a co
 1. If `start` equals `end`, check the following conditions:
    * `proof` is an empty array.
    * `node_hash` is equal to `HASH()`, the hash of the empty string.
+   * If `n` is 0, `root_hash` is equal to `HASH()`.
 
-   If either condition does not hold, stop and fail the proof verification. If both hold, stop and accept the proof.
+   If any condition does not hold, stop and fail the proof verification. If all hold, stop and accept the proof.
 1. Set `fn` to `start`, `sn` to `end - 1`, and `tn` to `n - 1`.
 1. If `sn` is `tn`, then:
    1. Until `fn` is `sn`, right-shift `fn`, `sn`, and `tn` equally.
@@ -2430,7 +2431,7 @@ Note that the truncated inclusion proof may include nodes from lower levels, if 
 
 The procedure in {{verifying-a-subtree-consistency-proof}} is structured similarly to inclusion proof evaluation ({{inclusion-proof-evaluation-explain}}). It iteratively builds two hashes, `fr` (first root) and `sr` (second root), which are expected to equal `node_hash` and `root_hash`, respectively. Everything hashed into `fr` is also hashed into `sr`, so success demonstrates that `root_hash` contains `node_hash`.
 
-Step 2 handles the special case of an empty subtree (`start` equals `end`), which is trivially consistent with any tree of size `n >= end` as long as `proof` is empty and `node_hash` is `HASH()`.
+Step 2 handles the special case of an empty subtree (`start` equals `end`), which is trivially consistent with any tree of size `n >= end` as long as `proof` is empty, `node_hash` is `HASH()`, and (when `n` is 0) `root_hash` is also `HASH()`.
 
 For non-empty subtrees, step 3 initializes `fn` (first number), `sn` (second number), and `tn` (third number) to follow, respectively, the paths to `start`, `end - 1` (the last element of the subtree), and `n - 1` (the last element of the tree).
 
@@ -2559,7 +2560,7 @@ This test exercises constructing subtree consistency proofs. Other parties will 
 3. For each non-empty subtree consistency proof in the above test, truncate the proof by both one byte and a full hash. Assert that checking each proof fails.
 4. For each subtree consistency proof in the above test, extend the proof by both one byte and an arbitrary full hash. Assert that checking each proof fails.
 5. For each subtree consistency proof in the above test, flip a bit in the input subtree hash. Assert that checking each proof fails.
-6. For each subtree consistency proof in the above test with a non-empty subtree, flip a bit in the input tree hash. Assert that checking each proof fails.
+6. For each subtree consistency proof in the above test with a non-empty subtree or an empty tree (`n` equal to 0), flip a bit in the input tree hash. Assert that checking each proof fails.
 
 ### Efficient Covering Subtrees
 
