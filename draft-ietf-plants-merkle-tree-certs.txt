@@ -4785,14 +4785,14 @@ Acknowledgements
 
    The authors additionally thank Bob Beck, Corey Bonnell, Steven
    Collison, Ryan Dickson, Aaron Gable, Ameer Ghani, Nick Harper, Jacob
-   Hoffman-Andrews, Russ Housley, Dennis Jackson, Ilari Liusvaara,
-   Brendan McMillion, Matthew McPherrin, Sanketh Menda, Matt Mueller,
-   Mike Ounsworth, Chris Patton, Michael Richardson, Ryan Sleevi, Job
-   Snijders, Emily Stark, Rob Stradling, and Nick Sullivan for many
-   valuable discussions and insights which led to this document, as well
-   as feedback and contributions to the document itself.  We wish to
-   thank Mia Celeste in particular, whose implementation of an earlier
-   draft revealed several pitfalls.
+   Hoffman-Andrews, Russ Housley, Dennis Jackson, Man Liu, Ilari
+   Liusvaara, Brendan McMillion, Matthew McPherrin, Sanketh Menda, Matt
+   Mueller, Mike Ounsworth, Chris Patton, Michael Richardson, Ryan
+   Sleevi, Job Snijders, Emily Stark, Rob Stradling, and Nick Sullivan
+   for many valuable discussions and insights which led to this
+   document, as well as feedback and contributions to the document
+   itself.  We wish to thank Mia Celeste in particular, whose
+   implementation of an earlier draft revealed several pitfalls.
 
    The idea to mint tree heads infrequently was originally described by
    Richard Barnes in [STH-Discipline].  The size optimization in Merkle
