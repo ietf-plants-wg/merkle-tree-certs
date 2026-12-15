@@ -1227,10 +1227,8 @@ Table of Contents
    *  Optionally, a landmark sequence per log (Section 6.4.1), to
       support optimized landmark-relative certificates.
 
-   CA IDs MUST NOT be reused across CAs.  Changing any of the above
-   components, including changing the hash function or changing the CA
-   cosigner key, constitutes a distinct CA and MUST use a distinct CA
-   ID.
+   CA IDs MUST NOT be reused across CAs.  Changing the hash function or
+   CA cosigner constitutes a distinct CA and MUST use a distinct CA ID.
 
    Section 5.5 defines an X.509 certificate representation of a CA.
 
