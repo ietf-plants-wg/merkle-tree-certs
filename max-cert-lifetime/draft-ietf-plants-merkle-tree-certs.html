@@ -4410,13 +4410,13 @@ struct {
               <p id="section-6.4.2-2.1.1">Select an upper bound on the lifetime of certificates issued by the CA, <code>max_cert_lifetime</code>. Specifically:<a href="#section-6.4.2-2.1.1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.4.2-2.1.2">
 <li id="section-6.4.2-2.1.2.1">
-                  <p id="section-6.4.2-2.1.2.1.1">At the time the CA begins running this procedure, all existing, unrevoked TBSCertificateLogEntry structures in the current log, if any, <span class="bcp14">MUST</span> have a <code>notAfter</code> of <code>max_cert_lifetime</code> after the current time, or earlier.<a href="#section-6.4.2-2.1.2.1.1" class="pilcrow">¶</a></p>
+                  <p id="section-6.4.2-2.1.2.1.1">At the time the CA begins running this procedure, all existing, unrevoked TBSCertificateLogEntry structures in the current log, if any, <span class="bcp14">MUST</span> have a <code>notAfter</code> no more than <code>max_cert_lifetime</code> after the current time.<a href="#section-6.4.2-2.1.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li id="section-6.4.2-2.1.2.2">
-                  <p id="section-6.4.2-2.1.2.2.1">At the time the CA begins running this procedure, all existing landmarks of the current log, if any, must expire at <code>max_cert_lifetime</code> after the current time or earlier.<a href="#section-6.4.2-2.1.2.2.1" class="pilcrow">¶</a></p>
+                  <p id="section-6.4.2-2.1.2.2.1">At the time the CA begins running this procedure, all existing landmarks of the current log, if any, must expire no more than <code>max_cert_lifetime</code> after the current time.<a href="#section-6.4.2-2.1.2.2.1" class="pilcrow">¶</a></p>
 </li>
                 <li id="section-6.4.2-2.1.2.3">
-                  <p id="section-6.4.2-2.1.2.3.1">As long as the CA uses this procedure, whenever it adds a new TBSCertificateLogEntry to an issuance log, the entry <span class="bcp14">MUST</span> have a <code>notAfter</code> of <code>max_cert_lifetime</code> after the log insertion time, or earlier.<a href="#section-6.4.2-2.1.2.3.1" class="pilcrow">¶</a></p>
+                  <p id="section-6.4.2-2.1.2.3.1">As long as the CA uses this procedure, whenever it adds a new TBSCertificateLogEntry to an issuance log, the entry <span class="bcp14">MUST</span> have a <code>notAfter</code> no more than <code>max_cert_lifetime</code> after the log insertion time.<a href="#section-6.4.2-2.1.2.3.1" class="pilcrow">¶</a></p>
 </li>
               </ol>
 </li>

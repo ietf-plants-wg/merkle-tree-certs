@@ -2067,17 +2067,17 @@ Table of Contents
 
        1.  At the time the CA begins running this procedure, all
            existing, unrevoked TBSCertificateLogEntry structures in the
-           current log, if any, MUST have a notAfter of
-           max_cert_lifetime after the current time, or earlier.
+           current log, if any, MUST have a notAfter no more than
+           max_cert_lifetime after the current time.
 
        2.  At the time the CA begins running this procedure, all
-           existing landmarks of the current log, if any, must expire at
-           max_cert_lifetime after the current time or earlier.
+           existing landmarks of the current log, if any, must expire no
+           more than max_cert_lifetime after the current time.
 
        3.  As long as the CA uses this procedure, whenever it adds a new
            TBSCertificateLogEntry to an issuance log, the entry MUST
-           have a notAfter of max_cert_lifetime after the log insertion
-           time, or earlier.
+           have a notAfter no more than max_cert_lifetime after the log
+           insertion time.
 
    2.  Select a time duration, time_between_landmarks.
 
