@@ -1169,7 +1169,7 @@ The cosigner's public key specifies both the key material and the signature algo
 
 Log clients that accept cosignatures from some cosigner are assumed to be configured with all parameters necessary to verify that cosigner's signatures, including the signature algorithm and version of the signature format. {{representing-certification-authorities}} represents a CA cosigner's signature algorithm using X.509 AlgorithmIdentifiers. How to represent other cosigner roles is out of scope for this document, provided they fully specify the above.
 
-This document does not define any mandary-to-implement algorithms and leaves it to the containing PKI or application profile.
+This document does not define any mandatory-to-implement algorithms and leaves it to the containing PKI or application profile.
 
 ## Certification Authority Cosigners
 
