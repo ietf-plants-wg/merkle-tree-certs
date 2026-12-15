@@ -957,7 +957,7 @@ A CA consists of the following components:
 
 * Optionally, a landmark sequence per log ({{landmark-tree-sizes}}), to support optimized landmark-relative certificates.
 
-CA IDs MUST NOT be reused across CAs. Changing the hash function or CA cosigner constitutes a distinct CA and MUST use a distinct CA ID.
+CA IDs MUST NOT be reused across CAs. Changing the Merkle Tree construction (including the hash function) or CA cosigner constitutes a distinct CA and MUST use a distinct CA ID.
 
 {{representing-certification-authorities}} defines an X.509 certificate representation of a CA.
 
@@ -1132,7 +1132,7 @@ For example, the trust anchor ID 32473.1 would be encoded as the ASCII string `o
 
 OID components in a trust anchor ID can be arbitrarily large. Implementations MAY set an upper bound on supported OID components, based on the guidance in {{Section 8 of !I-D.ietf-tls-trust-anchor-ids}}. Such implementations MUST fail signature generation or verification if an OID component is out of range.
 
-`cosigner_name` determines the cosigner and thus the signature algorithm in use. `log_origin` determines the issuance log and thus the hash algorithm of the Merkle Tree. When used with an ML-DSA-44-based cosigner and a SHA-256-based issuance log, this format is designed to be compatible with the ML-DSA-44 signature construction in {{TLOG-COSIGNATURE}}.
+`cosigner_name` determines the cosigner and thus the signature algorithm in use. `log_origin` determines the issuance log and thus the Merkle Tree construction, including the hash algorithm. When used with an ML-DSA-44-based cosigner and a SHA-256-based issuance log, this format is designed to be compatible with the ML-DSA-44 signature construction in {{TLOG-COSIGNATURE}}.
 
 `start` and `end` MUST define a valid subtree of the log, and `subtree_hash` MUST be the subtree's hash value in the cosigner's view of the log. See {{definition-of-a-subtree}}.
 
@@ -1164,10 +1164,12 @@ Subtree signatures can be used to sign timestamped log checkpoints by using a no
 The cosigner's public key specifies both the key material and the signature algorithm to use with the key material. In order to change key or signature parameters, a cosigner operator MUST deploy a new cosigner, with a new cosigner ID. Signature algorithms MUST fully specify:
 
 * All parameters to the algorithm, such as any internal hash functions, salt lengths, etc.
-* Given a CosignedSubtree described in {{signature-format}}, how to determine all inputs to the signing function, including context string strings if any
+* Given a CosignedSubtree described in {{signature-format}}, how to determine all inputs to the signing function, including context string if any
 * The signature output as a byte string
 
 Log clients that accept cosignatures from some cosigner are assumed to be configured with all parameters necessary to verify that cosigner's signatures, including the signature algorithm and version of the signature format. {{representing-certification-authorities}} represents a CA cosigner's signature algorithm using X.509 AlgorithmIdentifiers. How to represent other cosigner roles is out of scope for this document, provided they fully specify the above.
+
+This document does not define any mandary-to-implement algorithms and leaves it to the containing PKI or application profile.
 
 ## Certification Authority Cosigners
 
@@ -1234,7 +1236,7 @@ MTCCertificationAuthority ::= SEQUENCE {
 
 The fields of an MTCCertificationAuthority structure are defined as follows:
 
-* `sigAlg` describes the CA cosigner's signature algorithm ({{signature-algorithms}}). Signature algorithms are described using the same AlgorithmIdentifiers as in directly-signed X.509 certificates. The input message is a CosignedSubtree instead of a TBSCertificate, and the output signature byte string is not wrapped in an ASN.1 BIT STRING.
+* `sigAlg` describes the CA cosigner's signature algorithm ({{signature-algorithms}}). Signature algorithms are described using the same AlgorithmIdentifiers as in directly-signed X.509 certificates. The input message is a CosignedSubtree instead of a TBSCertificate, and the output signature byte string is not wrapped in an ASN.1 BIT STRING. That is, it excludes the ASN.1 BIT STRING tag, length, and unused-bits-count octets.
 
   Concretely, if `sigAlg` is one of the three ML-DSA algorithms defined in {{Section 3 of !RFC9881}}, the encoded CosignedSubtree is the input message, the context string is the default empty string, and the output byte string is the resulting ML-DSA signature.
 
@@ -1855,9 +1857,9 @@ The subject public key is itself also hashed before incorporating into the log. 
 
 ## Transparency
 
-The transparency mechanisms in this document do not prevent a CA from issuing an unauthorized certificate. Rather, when used with suitable cosigner policies, they provide comparable security properties as Certificate Transparency {{?RFC9162}} in ensuring that all certificates are either rejected by relying parties, or visible to monitors and, in particular, the subject of the certificate.
+When relying parties are configured with a trusted quorum of cosigners, Merkle Tree Certificates can provide comparable security properties as Certificate Transparency {{?RFC9162}}. While transparency does not *prevent* a CA from issuing an unauthorized certificate, it enables detection. Specifically, it ensures that such certificates are either rejected by relying parties, or visible to monitors and, in particular, the subject of the certificate.
 
-Compared to Certificate Transparency, some of the responsibilities of a log have moved to the CA. All signatures generated by the CA are assertions about some view of the CA's issuance log. However, transparency properties need not depend on the CA to function correctly. A relying party can require a quorum of additional cosigners, which together enforce properties of the log ({{trusted-cosigners}}) and prevent or detect CA misbehavior:
+Compared to Certificate Transparency, some of the responsibilities of a log have moved to the CA. All subtree signatures generated by the CA are assertions about some view of the CA's issuance log. However, transparency properties need not depend on the CA to function correctly. A relying party can require a quorum of additional cosigners, which together enforce properties of the log ({{trusted-cosigners}}) and prevent or detect CA misbehavior:
 
 A CA might violate the append-only property of its log and present different views to different parties. However, each individual cosigner will only follow a single append-only view of the log history. Provided the cosigners are correctly operated, relying parties and monitors will observe consistent views. Views that were not cosigned at all may not be detected, but they also will not be accepted by relying parties.
 
