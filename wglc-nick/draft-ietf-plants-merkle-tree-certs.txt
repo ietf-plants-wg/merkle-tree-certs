@@ -1638,8 +1638,8 @@ Table of Contents
    represent other cosigner roles is out of scope for this document,
    provided they fully specify the above.
 
-   This document does not define any mandary-to-implement algorithms and
-   leaves it to the containing PKI or application profile.
+   This document does not define any mandatory-to-implement algorithms
+   and leaves it to the containing PKI or application profile.
 
 5.4.  Certification Authority Cosigners
 
