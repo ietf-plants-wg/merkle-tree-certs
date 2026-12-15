@@ -2400,7 +2400,8 @@ Table of Contents
    mitigations for this.  Alternatively, a relying party MAY require
    that cosigners serve a copy of the log, in addition to enforcing a
    consistent view.  For example, [TLOG-MIRROR] describes a "mirror"
-   cosigner role.
+   cosigner role.  Section 13.2 discusses the implications of using
+   witnesses vs mirrors.
 
    Relying parties MAY accept the same set of additional cosigners
    across CAs.
@@ -3220,10 +3221,11 @@ Table of Contents
       have never reached a mirror.  In the latter case, the entry will
       not have been cosigned, so the relying party would not accept it.
 
-   *  If the relying party accepts log views without a trusted mirror,
-      the unauthorized entry may not be available.  However, the
-      existence of _some_ entry at that index will be visible, so
-      monitors will know the CA is failing to present an entry.  This is
+   *  If the relying party accepts log views without a trusted mirror
+      (i.e. it only requires consistency-checking witnesses), the
+      unauthorized entry may not be available.  However, the monitors
+      will still know that _some_ entry should exist at that index, and
+      thus that the CA is failing to present an entry.  This is
       sufficient to determine the serial number, so relying parties can
       then react by revoking the undisclosed entries (Section 7.5), and
       likely removing the CA.
