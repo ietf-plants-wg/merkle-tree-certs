@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T13:04:50.148172+00:00",
+  "timestamp": "2026-12-15T19:21:53.897125+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -3077,9 +3077,17 @@
       "labels": [],
       "body": "[Requested by Michael Richardson](https://mailarchive.ietf.org/arch/msg/plants/rQPkX4tEQySSvMzsH1bciLkSL8o/)",
       "createdAt": "2026-02-08T15:40:48Z",
-      "updatedAt": "2026-02-08T15:40:48Z",
+      "updatedAt": "2026-12-15T12:55:18Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "grittygrease",
+          "authorAssociation": "NONE",
+          "body": "One note from WGLC review for when this section is expanded.\n\nSection 13.2 currently states unconditionally that monitors will spot split views and withheld entries. It also implies that individually honest cosigners give everyone a consistent view, even though disjoint cosigner quorums can follow separate histories.\n\nTwo clarifications would tighten that analysis:\n\n1. **Prevention vs. detection:** Preventing split views requires every pair of accepted quorums to share an honest consistency-enforcing cosigner. Detecting split views relies on monitors comparing checkpoints across cosigners (as Section 10.2 recommends).\n2. **Independent observation:** Monitors can only catch split views or withheld entries if they actually see the cosigners' commitments outside the CA, whether from direct cosigner endpoints, gossip, or another channel.",
+          "createdAt": "2026-12-15T12:55:17Z",
+          "updatedAt": "2026-12-15T12:55:17Z"
+        }
+      ]
     },
     {
       "number": 182,
@@ -3093,7 +3101,7 @@
       "labels": [],
       "body": "",
       "createdAt": "2026-02-09T11:13:18Z",
-      "updatedAt": "2026-10-01T02:33:17Z",
+      "updatedAt": "2026-12-15T14:11:05Z",
       "closedAt": null,
       "comments": [
         {
@@ -3102,6 +3110,27 @@
           "body": "Since log serving is on the tlog side, probably this needs to be a C2SP spec, but I do agree it makes sense to define something. Probably the upki people will end up defining some sort of format. I'm guessing that'll end up writing down the bulk consistency proof construction and probably, along the way, spell this out.",
           "createdAt": "2026-10-01T02:33:17Z",
           "updatedAt": "2026-10-01T02:33:17Z"
+        },
+        {
+          "author": "grittygrease",
+          "authorAssociation": "NONE",
+          "body": "Two non-blocking notes from WGLC review for landmark processing:\n\n1. **Feed integrity as an availability requirement (Sections 6.4.3 and 7.4):** Tampering with an unsigned landmark feed cannot forge certificates, since Section 7.4 checks consistency against cosigned checkpoints. It can still hurt availability. An attacker who injects extra valid landmarks can fill Section 7.4's active-landmark cap and push newer real landmarks out. Any landmark distribution design should protect feed integrity for availability.\n2. **Retaining accountability evidence (Section 13.4, Non-Repudiation):** Keeping only a signed checkpoint is not enough to prove misissuance later if the underlying log data is pruned below `minSerial` or a fork is abandoned. Monitors and delegated validators that need lasting proof should retain the log entry, its inclusion proof, a CA-signed commitment covering it, and the verification parameters.",
+          "createdAt": "2026-12-15T13:04:01Z",
+          "updatedAt": "2026-12-15T13:04:01Z"
+        },
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "1. This is already in the document.\n    https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-09.html#section-6.4.1-11\n\n2. This is also already in the document. All the pieces to demonstrate something are listed. The bit about what validators what to hold on is not right architecturally. Those pieces are what you assemble when you decide you need to flag a particular certificate was issued. Validators don't do this (they already know they saw the cert, they care that the site owner saw it too).\n    https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-09.html#section-12.4-2",
+          "createdAt": "2026-12-15T13:39:16Z",
+          "updatedAt": "2026-12-15T13:39:16Z"
+        },
+        {
+          "author": "grittygrease",
+          "authorAssociation": "NONE",
+          "body": "Fair point, especially on validators vs. monitors. Agreed, nothing needed here.",
+          "createdAt": "2026-12-15T14:11:05Z",
+          "updatedAt": "2026-12-15T14:11:05Z"
         }
       ]
     },
@@ -3141,7 +3170,7 @@
       "labels": [],
       "body": "Our charter says we're going to have two documents. At a glance, the existing text that probably can go in an architecture doc include:\n\n* Much of the introduction\n* Most of Overview section\n* Introduction bits of the Issuance Log\n* Discussion of what cosigners are and the CA's cosigner\n* The guidance on how to pick relying party cosigner policies\n* Text describing how this stuff fits into a broader transparency ecosystem, maybe with (non-normative) pointers to tlog and stuff. Then sections like \"Publishing Logs\" can probably be removed from the protocol draft, which is really focused on how certificates work and such\n* Probably all of Deployment Considerations\n* Other stuff?",
       "createdAt": "2026-03-01T23:29:28Z",
-      "updatedAt": "2026-04-15T19:25:32Z",
+      "updatedAt": "2026-12-15T14:20:12Z",
       "closedAt": null,
       "comments": [
         {
@@ -3157,6 +3186,13 @@
           "body": "The sections listed above look right, I can open a PR with a skeleton document. It'll let us start moving content over.",
           "createdAt": "2026-04-15T19:25:32Z",
           "updatedAt": "2026-04-15T19:25:32Z"
+        },
+        {
+          "author": "grittygrease",
+          "authorAssociation": "NONE",
+          "body": "Cross-linking two operational topics from WGLC review for the architecture document (alongside `draft-sanketh-plants-mtc-architecture`):\n\n1. **CA freezes and cosigner lifecycle (#381):** Operational guidance on shared-cosigner retirement (including Kevin Kai's RFC 5035 case), cosigner key compromise, and multi-log CA freezes.\n2. **Configuring witnesses from an authenticated CA certificate:** `CosignedSubtree` identifies the tree construction only indirectly through `log_origin`, and consistency-only witnesses never hash raw entries. If a witness and a relying party disagree on which tree hash a CA uses (for example, equal-length non-SHA-256 hashes on a single-leaf subtree `[k, k+1)`), signature verification is not guaranteed to fail closed. The architecture guidance should recommend an authenticated, immutable binding of `log_origin`, CA key, and supported tree construction, for example onboarding witnesses from an authenticated CA certificate (checking `subject`, `subjectPublicKeyInfo`, and the critical extension OID) rather than bare `(log_origin, key)` pairs.",
+          "createdAt": "2026-12-15T13:09:44Z",
+          "updatedAt": "2026-12-15T14:20:12Z"
         }
       ]
     },
@@ -4423,6 +4459,70 @@
       "updatedAt": "2026-11-25T22:18:46Z",
       "closedAt": "2026-11-25T22:18:46Z",
       "comments": []
+    },
+    {
+      "number": 381,
+      "id": "I_kwDOJIBkVc8AAAABotRYjg",
+      "title": "Sections 7.4, 7.5, and 13.6: Minimal protocol constraints for CA freezes and cosigner transitions (with operational guidance in architecture doc)",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/381",
+      "state": "OPEN",
+      "author": "grittygrease",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Follow-up from WGLC discussion ([David's reply](https://mailarchive.ietf.org/arch/msg/plants/7cTYI9xh3iP65EF_GOzAzy_sLLw/) and [Kevin Kai's RFC 5035 note](https://mailarchive.ietf.org/arch/msg/plants/XsE8V2A7_Z-Ki2E-OLkyRHym3tI/)).\n\n### Purpose and scope\nI agree with keeping operational lifecycles, retirement procedures, and incident playbooks out of this document. Still, three narrow protocol-level traps follow directly from the wire format (`timestamp = 0` on certificate cosignatures, cached trusted subtrees skipping Step 12, and malleable `MTCProof` encodings).\n\nBelow is a minimal split: a few short sentences here to state those protocol constraints, and the operational procedures moved to the architecture document (`#192` and `draft-sanketh-plants-mtc-architecture`).\n\n### 1. Small Additions to This Draft\n\n**Section 7.4 (1 sentence, after the existing assurance requirement):**\n> When a policy change affects the assurance used to establish a trusted subtree, the relying party MUST NOT use that subtree unless it has assurance that the subtree satisfies the revised policy (including via a trusted update service).\n\n**Section 7.5 (3 short sentences, appended to the prospective-distrust / `[SCTNotAfter]` paragraph):**\n> `TBSCertificate.validity.notBefore` alone does not establish issuance before a distrust cutoff, since base cosignature guarantees do not authenticate issuance time. Index-based freezes must bound every permitted log (rejecting unlisted logs) and rely on trusted commitments to those prefixes. Because certificate cosignatures require `timestamp` to be zero, shared-cosigner retirement cannot rely on cosignature timestamps, and index bounds alone do not protect against a compromised cosigner that can still satisfy an accepted quorum.\n\n**Section 13.6 (Certificate Malleability, clarifying the final sentence):**\n> Applications needing an identifier stable across alternative `MTCProof` encodings MUST derive it from `TBSCertificate`; protocols that deliberately hash the full `Certificate` (such as `SigningCertificateV2`, {{?RFC5035}}) will no longer match if `MTCProof` is replaced.\n\n### 2. Operational Guidance for the Architecture Document (`#192` / `draft-sanketh-plants-mtc-architecture`)\n\n1. **Planned shared-cosigner retirement (extending Section 5.2):** Keep the per-log index bound under `timestamp = 0`. Add remaining-validity ceilings that account for future-dated certificates, plus failing closed on unlisted or failover logs for a retiring cosigner. Also add Kevin Kai's case: re-establishing trust in an identical active landmark subtree lets Step 11 verify the original certificate unchanged, preserving full-certificate hashes like RFC 5035 `SigningCertificateV2`.\n2. **Cosigner key compromise recovery (Section 7.3):** Building on Section 5.1's trusted-subtree discarding and Section 5.2's post-retirement note, spell out why per-log bounds fail against a compromised cosigner key that can complete an accepted quorum (for example, signing a fresh `[k, k+1)` subtree below the bound). Contrast immediate key removal with planned index-bound retirement.\n3. **Multi-log CA freezes:** Appendix C.2 and Section 5.4 already cover per-log bounds across earlier logs and authenticated prefix commitments. Cross-link that guidance from the revocation and distrust section. Also cover rejecting skipped or unlisted earlier logs, not just later log numbers, and checking that accepted quorums cannot bypass the retained prefix commitments.\n\nLet me know if this split works; happy to send a small PR for the text above and help with the architecture document.",
+      "createdAt": "2026-12-15T12:49:19Z",
+      "updatedAt": "2026-12-15T14:20:13Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 382,
+      "id": "I_kwDOJIBkVc8AAAABot4htw",
+      "title": "Section 4.4.3 Step 2: Check root_hash == HASH() when n == 0 (plus Appendix C.1.3 #6)",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/382",
+      "state": "OPEN",
+      "author": "grittygrease",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Follow-up from [WGLC review](https://mailarchive.ietf.org/arch/msg/plants/VnRt3WMSZsfKMRwIfW5hzAJndd8/) (non-blocking verifier fix; no certificate can reference an empty tree).\n\n### Problem\nIn Section 4.4.3, a consistency verifier accepts an empty tree (`n == 0`) with any arbitrary `root_hash` instead of requiring `HASH()`.\n\nUnder RFC 9162 Section 2.1.1, an empty Merkle tree has one legal root hash: `MTH({}) = HASH()`. In Section 4.4.3, Step 1 requires `start == end == 0` when `n == 0`. Step 2 then accepts after checking only `proof` and `node_hash`:\n\n> 2. If `start` equals `end`, check the following conditions:\n>    - `proof` is an empty array.\n>    - `node_hash` is equal to `HASH()`, the hash of the empty string.\n>    If either condition does not hold, stop and fail the proof verification. If both hold, stop and accept the proof.\n\nSkipping `root_hash` makes sense for an empty subtree `[k, k)` inside a non-empty tree (`n > 0`), because any non-empty tree contains an empty range. When `n == 0`, however, the entire tree is empty, so accepting all-zero or random `root_hash` values accepts bogus empty-tree checkpoints.\n\n### Related appendix notes\n1. **Appendix C.1.3 item 6** flips a bit in `root_hash` only *\"with a non-empty subtree\"*, so the `n == 0` invalid-root case is not covered by the negative tests. (The accumulated proof-generation hash does not need to change.)\n2. **Appendix B.5 (overlap with #380):** #380 already fixes the step-number shift in Appendix B.5. Its new Step 2 explanation (*\"trivially consistent with any tree of size `n >= end` as long as `proof` is empty and `node_hash` is `HASH()`\"*) will also need the `n == 0` `root_hash == HASH()` condition once this is fixed.\n\n### Suggested fix\n- In Section 4.4.3 Step 2, add a third condition: *\"If `n` is 0, `root_hash` is equal to `HASH()`\"* (and change *\"If either condition... If both hold\"* to *\"If any condition... If all hold\"*).\n- Extend Appendix C.1.3 item 6 to also flip a bit in `root_hash` when `n == 0`.\n- Update the Step 2 sentence in Appendix B.5 to match if #380 merges first.\n\nHappy to send a PR for this if helpful.",
+      "createdAt": "2026-12-15T13:19:44Z",
+      "updatedAt": "2026-12-15T17:58:37Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "I mean, as you note, there are no real implications to doing this other than asking implementations to ship a little bit more unused code, but sure, we can be fussier about that. PR away! \ud83d\ude04 \n\n(Empty subtrees are only allowed to smooth over the landmark subtree calculation in making it always return two values. Perhaps in hindsight we should have just said that the consistency proof algorithm for empty subtree is an unconditional `return true` because it doesn't matter. Meh.)",
+          "createdAt": "2026-12-15T17:58:37Z",
+          "updatedAt": "2026-12-15T17:58:37Z"
+        }
+      ]
+    },
+    {
+      "number": 383,
+      "id": "I_kwDOJIBkVc8AAAABouLZ_Q",
+      "title": "Sections 5.1, 5.5, 7.1, 7.2, and 8.2.1: CA ID headroom, verifier parsing, and serial/landmark boundary clarifications",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/383",
+      "state": "OPEN",
+      "author": "grittygrease",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Follow-up from [WGLC review](https://mailarchive.ietf.org/arch/msg/plants/VnRt3WMSZsfKMRwIfW5hzAJndd8/) (non-blocking clarifications, updated after `4966b4f` and #378). These are small places where implementers could misread length limits, single-pass hashing, or boundary cases.\n\n### 1. CA ID length headroom (Section 5.1)\nA CA ID cannot use the full 32-byte Trust Anchor ID limit if the CA also needs derived log and landmark IDs.\n\nSection 7.1 notes that `draft-ietf-tls-trust-anchor-ids-08` caps Trust Anchor IDs at 32 bytes. Section 5.1 builds log and landmark IDs by appending child OID components to `caID`: `{caID logs(0) N}`, `{caID landmarks(1) N L}`, and `{caID landmarkGroups(2) N L}`.\n\nOver the full single-log ranges (`N <= 65535` takes up to 3 bytes; `L <= 2^48 - 1` takes up to 7 bytes; the child tag takes 1 byte), those suffixes use up to 11 bytes. That leaves 21 bytes for `caID` when using full-range landmarks, or 28 bytes for log IDs alone.\n\n**Ask:** Add a short note in Section 5.1 advising CA operators to leave headroom below 32 bytes when allocating `caID` (21 bytes covers full single-log landmark ranges; smaller ranges need less).\n\n### 2. Two small Section 7.2 verifier clarifications\n- **Single-pass Step 3 length prefix:** Clarify *\"Write the `extensions` field from the MTCProof to the hash\"* to state explicitly that the two-byte length prefix of `extensions` is hashed too (matching `MTCLogEntry` in Section 5.2.1).\n- **Cross-reference existing entry and outer constraints:** Section 5.2.1 caps reconstructed `MTCLogEntry` at 65,535 bytes, and Section 6.2 (alongside RFC 5280) requires the outer `Certificate.signatureAlgorithm` to be `id-alg-mtcProof` with omitted parameters. Brief pointers from Section 7.2 would help single-pass verifiers avoid overlooking them.\n\n### 3. Serial bounds and landmark zero (Sections 5.5, 7.1, and 8.2.1)\n- **`minSerial > maxSerial` (Sections 5.5 and 7.1):** Clarify that setting `minSerial > maxSerial` is valid and permits no serial numbers from the CA.\n- **`maxSerial` upper boundary (Section 7.1):** Note that `[maxSerial+1, 2^64)` is empty when `maxSerial` equals `mtcMaxSerial` (`2^64 - 1`), so fixed-width implementations do not overflow `maxSerial + 1`.\n- **Landmark zero in landmark groups (Section 8.2.1):** Section 8.2.1 defines single-log landmark groups *\"for all `M` from 0 to `L`, inclusive\"*, while Section 5.1 requires positive integers `N, L >= 1` and Section 6.4.1 states landmark 0 is never active. Align Section 8.2.1 to `1 <= M <= L`.\n\nHappy to send a PR covering these clarifications if helpful.",
+      "createdAt": "2026-12-15T13:34:37Z",
+      "updatedAt": "2026-12-15T19:04:07Z",
+      "closedAt": null,
+      "comments": [
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Fixes in https://github.com/ietf-plants-wg/merkle-tree-certs/pull/384",
+          "createdAt": "2026-12-15T19:04:07Z",
+          "updatedAt": "2026-12-15T19:04:07Z"
+        }
+      ]
     }
   ],
   "pulls": [
@@ -13412,21 +13512,21 @@
       "id": "PR_kwDOJIBkVc7KvbgD",
       "title": "IMPLEMENTATIONS.md",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/197",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "bwesterb",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Added documentation for implementations and deployments.",
       "createdAt": "2026-03-15T17:23:08Z",
-      "updatedAt": "2026-09-21T11:22:26Z",
+      "updatedAt": "2026-12-14T03:15:16Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "f87dddc5313452313dedcd6bb47cae0a79ac0495",
       "headRepository": "ietf-plants-wg/merkle-tree-certs",
       "headRefName": "implementations",
       "headRefOid": "0a5b1d20473029be42d5d5ff29ef298ae60f7e84",
-      "closedAt": null,
+      "closedAt": "2026-12-13T18:08:45Z",
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
@@ -13437,6 +13537,27 @@
           "body": "It would be nice to merge this PR so that I can add my implementation on top of it.",
           "createdAt": "2026-09-21T11:22:26Z",
           "updatedAt": "2026-09-21T11:22:26Z"
+        },
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Oops, never saw this since it was left as a draft. There's now an Implementation Status section a la RFC 7942 per WGLC feedback. I included a link to your's, @abbra  :-)\r\nhttps://ietf-plants-wg.github.io/merkle-tree-certs/draft-ietf-plants-merkle-tree-certs.html#name-implementation-status",
+          "createdAt": "2026-12-13T18:08:45Z",
+          "updatedAt": "2026-12-13T18:08:45Z"
+        },
+        {
+          "author": "abbra",
+          "authorAssociation": "NONE",
+          "body": "@davidben thank you ;) Akamu is both certification authority and a relying party as it provides CA, client side and a Rust framework to use by apps.",
+          "createdAt": "2026-12-13T18:14:37Z",
+          "updatedAt": "2026-12-13T18:14:37Z"
+        },
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "@abbra Oh nice! Fixed in 6dde11c5c684f19ea52a27c6f49df9e2a5171893",
+          "createdAt": "2026-12-14T03:15:16Z",
+          "updatedAt": "2026-12-14T03:15:16Z"
         }
       ],
       "reviews": []
@@ -25386,24 +25507,26 @@
       "id": "PR_kwDOJIBkVc8AAAABWdRFow",
       "title": "Address WGLC comments from Job Snijders",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/377",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "davidben",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Addressing @job's comments from\nhttps://mailarchive.ietf.org/arch/msg/plants/bclpEnkm-rVdkSJ9AHALYxpTK_A/\n\nFor RFC 7942, I listed the folks I was aware of but I probably missed some.",
       "createdAt": "2026-12-13T07:15:32Z",
-      "updatedAt": "2026-12-13T12:40:00Z",
+      "updatedAt": "2026-12-13T17:11:26Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "e41014c939a513f7a961d5f2336dea259951cb5d",
       "headRepository": "ietf-plants-wg/merkle-tree-certs",
       "headRefName": "wglc-job",
-      "headRefOid": "a88199b9e1c9fffe1af6e828920f60025ce9dfb5",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "db842d1b2aeabdef31e0a5b3b23eab4051e79152",
+      "closedAt": "2026-12-13T17:11:22Z",
+      "mergedAt": "2026-12-13T17:11:21Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "d05ea3e81ea61c387e1d352a44bbfe79bf60b919"
+      },
       "comments": [],
       "reviews": [
         {
@@ -25425,8 +25548,445 @@
               "updatedAt": "2026-12-13T12:39:59Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeMQIbQ",
+          "commit": {
+            "abbreviatedOid": "a88199b"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-13T17:11:01Z",
+          "updatedAt": "2026-12-13T17:11:02Z",
+          "comments": [
+            {
+              "originalPosition": 106,
+              "body": "Ah forgot about that one. Added!",
+              "createdAt": "2026-12-13T17:11:01Z",
+              "updatedAt": "2026-12-13T17:11:02Z"
+            }
+          ]
         }
       ]
+    },
+    {
+      "number": 378,
+      "id": "PR_kwDOJIBkVc8AAAABWizNqA",
+      "title": "Reserve GREASE values for entry extensions",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/378",
+      "state": "MERGED",
+      "author": "davidben",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "@Bren2010 suggested reserving GREASE values for log entry extensions: https://mailarchive.ietf.org/arch/msg/plants/NHRU5WCCsuhSoIs3IJ9VmMP2AJg/\r\n\r\nIn doing so, made two additional changes:\r\n\r\n- Explicitly spelled out the ordering requirement in the MTCProof section. It's a bit ambiguous whether the requirement on the entry side carries over to the MTCProof side because RPs don't see entries. They reconstruct them.\r\n\r\n- Explicitly spelled out in the MTCProof section that RPs are to ignore unknown extensions. I think this belongs in MTCProof rather than the entry section for the same reason.\r\n\r\nI didn't reserve values for MTC CA Identifier Child Components because there isn't really a context where this is meaningfully different than an unknown OID at all, so that's probably better done at a different layer (reserving an OID arc of trust anchor IDs, etc.)\r\n\r\nI also didn't reserve values for \"MTC Log Entry Types\", but this is a little fuzzier. We don't have to worry about RPs because RPs never see these anyway. It's just between CAs and monitors. But since monitors are in an alerting, not blocking role, they won't *prevent* extensibility. It's just a question of whether they want to alert on new entry types (and one hopes quickly fix if it's a recently-defined allowed type), or ignore and potentially miss stuff. So I think we can leave this alone.\r\n\r\nI picked the same pattern of GREASE values as TLS but, copying RFC 9420, I skipped the value that lands in the private use range.",
+      "createdAt": "2026-12-13T17:55:04Z",
+      "updatedAt": "2026-12-14T01:00:54Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "d05ea3e81ea61c387e1d352a44bbfe79bf60b919",
+      "headRepository": "ietf-plants-wg/merkle-tree-certs",
+      "headRefName": "wglc-brendan",
+      "headRefOid": "d77e725b2bb33c4e2e86b80d188374a578176938",
+      "closedAt": "2026-12-14T01:00:51Z",
+      "mergedAt": "2026-12-14T01:00:51Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "72c3af5ecbeea256176dbfd24def3ab0e1c449e3"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeNigDg",
+          "commit": {
+            "abbreviatedOid": "d77e725"
+          },
+          "author": "Bren2010",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-13T21:53:54Z",
+          "updatedAt": "2026-12-13T21:53:54Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 379,
+      "id": "PR_kwDOJIBkVc8AAAABW7FvVA",
+      "title": "Address various WGLC comments from Nick Sullivan",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/379",
+      "state": "OPEN",
+      "author": "davidben",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "WGLC comments from @grittygrease in https://mailarchive.ietf.org/arch/msg/plants/VnRt3WMSZsfKMRwIfW5hzAJndd8/",
+      "createdAt": "2026-12-15T00:17:51Z",
+      "updatedAt": "2026-12-15T19:05:30Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "6dde11c5c684f19ea52a27c6f49df9e2a5171893",
+      "headRepository": "ietf-plants-wg/merkle-tree-certs",
+      "headRefName": "wglc-nick",
+      "headRefOid": "36720f7fb95336e2e6b6abe5e9e3fe0d37ed9332",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "> One small pairing change for Section 7.3: it defines Transparency as accepting only entries that monitors and subjects can see. A later paragraph then says relying parties \"SHOULD ensure transparency by requiring a quorum of signatures from additional cosigners\", yet sets consistency checking as the minimum. Consistency alone does not make entries available to monitors.\r\n\r\nConsistency is sufficient to make monitors know there is _supposed_ to be an entry. As the Transparency section discusses, that is still enough to let the monitoring ecosystem do its job, though it is more complex. I think that text is correct. In non-Web applications where mirrors aren't viable but witnesses are, I think it would be harmful for the IETF to give the impression that transparency is out of reach, so I think that text is correct.\r\n\r\nInstead, I've added a pointer to the Transparency section, so folks know to read that for further guidance.",
+          "createdAt": "2026-12-15T17:52:37Z",
+          "updatedAt": "2026-12-15T17:52:37Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABegveLA",
+          "commit": {
+            "abbreviatedOid": "b9a4d2f"
+          },
+          "author": "VeriCommons",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T01:09:21Z",
+          "updatedAt": "2026-12-15T01:09:21Z",
+          "comments": [
+            {
+              "originalPosition": 13,
+              "body": "The list above includes both the series of issuance logs and the landmark sequences. Could we clarify that the following operations don't count as changing a component?\n\n> Advancing to the next issuance log in the same series (Section 5.2) or appending a landmark to an existing sequence (Section 6.4.2) does not by itself require a new CA ID.",
+              "createdAt": "2026-12-15T01:09:21Z",
+              "updatedAt": "2026-12-15T01:09:21Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeiR6rg",
+          "commit": {
+            "abbreviatedOid": "b9a4d2f"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T04:01:52Z",
+          "updatedAt": "2026-12-15T04:01:52Z",
+          "comments": [
+            {
+              "originalPosition": 13,
+              "body": "That wording seems awkward to me. We could just list out the two cases without trying to generalize it.",
+              "createdAt": "2026-12-15T04:01:52Z",
+              "updatedAt": "2026-12-15T04:01:52Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeo_cnw",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "grittygrease",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "The updates to the Abstract, Section 7.4 (update service), Section 10.3 (retention), and Section 13.2 (mirrors vs. witnesses) all look good to me.\n\nOne small pairing change for Section 7.3: it defines `Transparency` as accepting only entries that monitors and subjects can see. A later paragraph then says relying parties *\"SHOULD ensure transparency by requiring a quorum of signatures from additional cosigners\"*, yet sets consistency checking as the minimum. Consistency alone does not make entries available to monitors.\n\nChanging that phrase to *\"SHOULD require a quorum of signatures from additional cosigners\"* keeps the consistency recommendation while removing the overclaim. Adding one short paragraph right after the witness/mirror paragraph covers both standalone and trusted-subtree verification, including mixed witness/mirror policies:\n\n> Consistency checking alone does not ensure entry availability. A policy intended to ensure that every accepted entry is independently available to relevant monitors needs every sufficient cosigner set, under its assumed fault model, to provide that availability. This applies both to standalone verification ({{verifying-certificate-signatures}}) and to establishing trusted subtrees ({{trusted-subtrees}}).",
+          "createdAt": "2026-12-15T12:41:07Z",
+          "updatedAt": "2026-12-15T12:41:07Z",
+          "comments": [
+            {
+              "originalPosition": 13,
+              "body": "Thanks for tightening line 960 so it no longer catches log rollover or landmark appends.\n\nSection 5.5 expects future extensions to change not just the hash function, but also *\"new versions of the tree construction\"*. Covering the full Merkle Tree construction on both lines keeps them aligned with Section 5.5:\n\n- Line 960: *\"CA IDs MUST NOT be reused across CAs. Changing the Merkle Tree construction (including the hash function) or CA cosigner constitutes a distinct CA and MUST use a distinct CA ID.\"*\n- Line 1135 (second sentence): *\"`log_origin` determines the issuance log and thus the Merkle Tree construction (including the hash algorithm). Cosigners and relying parties must agree on the immutable construction for each `log_origin`.\"*",
+              "createdAt": "2026-12-15T12:41:07Z",
+              "updatedAt": "2026-12-15T12:41:07Z"
+            },
+            {
+              "originalPosition": 57,
+              "body": "A few small cleanups on this commit:\n\n1. **Line 1167 typo:** Fix `context string strings` to `context strings`. Adding prehashing mode (pure vs. prehashed) to bullet 1 would also clarify schemes like ML-DSA and Ed25519.\n2. **Line 1237 (`BIT STRING` encoding):** Saying *\"not wrapped in an ASN.1 BIT STRING\"* leaves open whether the `BIT STRING` unused-bits-count byte is stripped and whether ECDSA keeps its DER `Ecdsa-Sig-Value` encoding. Suggested replacement for the final sentence of that bullet:\n   > The input message is a CosignedSubtree instead of a TBSCertificate, and the cosignature uses the signature-octet encoding specified for that AlgorithmIdentifier in directly-signed X.509 certificates, excluding the enclosing ASN.1 BIT STRING tag, length, and unused-bits-count octet. For ECDSA, retain the DER encoding of `Ecdsa-Sig-Value`.\n3. **Line 1239 (`RFC 9881`):** Change `{{Section 3 of !RFC9881}}` to `{{Sections 2 and 3 of !RFC9881}}` and say `pure ML-DSA` (Section 2 defines the OIDs; Section 3 specifies pure ML-DSA signing).\n4. **Optional for Section 5.3.3 (external cosigners and MTI algorithms):** If helpful, mention explicitly that external cosigners may reuse Section 5.5's mapping and that mandatory-to-implement algorithms are left to the containing profile (`{{Section 2.2.1 of ?RFC7696}}`):\n   > External cosigner configurations MAY select the same bytes-to-bytes algorithm mapping specified for CA cosigners in {{representing-certification-authorities}}. Mandatory-to-implement cosigner signature algorithms are specified by the containing PKI or application profile ({{Section 2.2.1 of ?RFC7696}}).",
+              "createdAt": "2026-12-15T12:41:07Z",
+              "updatedAt": "2026-12-15T14:20:11Z"
+            },
+            {
+              "originalPosition": 89,
+              "body": "Small factual catch on line 1860:\n\n> All signatures generated by the CA are assertions about some view of the CA's issuance log.\n\nSection 5.4 lets a CA cosigner key directly sign CRLs and OCSP responses too, which are not subtree assertions. Suggest tightening to:\n\n> All subtree signatures generated by the CA cosigner are assertions about a view of that CA's issuance log.",
+              "createdAt": "2026-12-15T12:41:07Z",
+              "updatedAt": "2026-12-15T12:41:07Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABetsRSg",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "russhousley",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:04:43Z",
+          "updatedAt": "2026-12-15T17:04:43Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "Not clear to me what \"suitable\" means here.",
+              "createdAt": "2026-12-15T17:04:43Z",
+              "updatedAt": "2026-12-15T17:04:43Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeuXipQ",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:43:39Z",
+          "updatedAt": "2026-12-15T17:43:39Z",
+          "comments": [
+            {
+              "originalPosition": 13,
+              "body": "Done",
+              "createdAt": "2026-12-15T17:43:39Z",
+              "updatedAt": "2026-12-15T17:43:39Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeuZXkw",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:45:27Z",
+          "updatedAt": "2026-12-15T17:45:27Z",
+          "comments": [
+            {
+              "originalPosition": 57,
+              "body": "1. Done\r\n2. Done. I don't think there's any need to restate ECDSA when it's already defined by everything else here, and a legacy algorithm anyway.\r\n3. I think section 3 is the right one. We're specifically talking about the signature construction here. Section 3 in that doc indeed depends on section 2, but I think it's less clear and not necessary to compute the transitive closure. Re pure ML-DSA, RFC 9881 already implies it's pure ML-DSA, no?\r\n4. Added a sentence that we specify no MTI algorithms.",
+              "createdAt": "2026-12-15T17:45:27Z",
+              "updatedAt": "2026-12-15T17:45:28Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeuZiqA",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:45:37Z",
+          "updatedAt": "2026-12-15T17:45:37Z",
+          "comments": [
+            {
+              "originalPosition": 89,
+              "body": "Done.",
+              "createdAt": "2026-12-15T17:45:37Z",
+              "updatedAt": "2026-12-15T17:45:37Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeuaqpg",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T17:46:45Z",
+          "updatedAt": "2026-12-15T17:46:46Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "I mean, \"suitable\" means \"what the rest of the paragraph says\". :-) Reworded a bit to try to avoid that word. \"Trusted\" is perhaps the descriptor you want?",
+              "createdAt": "2026-12-15T17:46:46Z",
+              "updatedAt": "2026-12-15T17:46:46Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABevPMLg",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "rjb4standards",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T18:37:42Z",
+          "updatedAt": "2026-12-15T18:37:42Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "I'm also unclear on what an \"unauthorized certificate\" is.  \r\nIs this a certificate that was issued by a CA without proper authority, like issuing an SSL certificate without chekcing for a CAA record in the DNS zone file?",
+              "createdAt": "2026-12-15T18:37:42Z",
+              "updatedAt": "2026-12-15T18:37:42Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABevUq-Q",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T18:43:14Z",
+          "updatedAt": "2026-12-15T18:43:14Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "Issuing in violation of the CAA record would indeed be unauthorized, yes, though domain-validating CAs are required to check quite a lot more than that.",
+              "createdAt": "2026-12-15T18:43:14Z",
+              "updatedAt": "2026-12-15T18:43:14Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABevfG1g",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "rjb4standards",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T18:54:05Z",
+          "updatedAt": "2026-12-15T18:54:05Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "Would these unauthorized certificates be revoked in the log to prevent their use?",
+              "createdAt": "2026-12-15T18:54:05Z",
+              "updatedAt": "2026-12-15T18:54:06Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABevqeCA",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T19:05:30Z",
+          "updatedAt": "2026-12-15T19:05:30Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "That's usually one of the things that happens in response to misissuance, yes. Root programs might also reevaluate their trust in the CA. But that's all specific to how a given application chooses to handle incident response.",
+              "createdAt": "2026-12-15T19:05:30Z",
+              "updatedAt": "2026-12-15T19:05:30Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 380,
+      "id": "PR_kwDOJIBkVc8AAAABXCrfpw",
+      "title": "Editorial: sync appendix step numbers, landmark group example, and minor typos",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/380",
+      "state": "MERGED",
+      "author": "clearmann",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "A few editorial fixes noticed while reviewing the draft:\n\n- **Consistency Proof Verification appendix**: Update step references after commit 519e6ee inserted the empty-subtree check as step 2 in *Verifying a Subtree Consistency Proof* (steps 2\u20138 shifted to 3\u20139, and step 7.2.1 shifted to 8.2.1), and briefly explain step 2.\n- **Subtrees appendix**: Clarify that the alignment description (`end - 1`, `BIT_WIDTH(end - start - 1)`, full vs. partial subtrees) applies to non-empty subtrees, noting empty subtrees (`start = end`).\n- **Single-Log Landmark Groups**: Update the example from \"landmarks 23 through 42\" (left over from the removed `max_active_landmarks = 20` example in commit f0ecb42) to \"active landmarks up to 42, inclusive\", and insert the missing \"certificate for\" in the pattern bullet.\n- **Minor typos**:\n  - *Verifying a Subtree Inclusion Proof*: \"as described {{...}}\" -> \"as described in {{...}}\"\n  - *Landmark Tree Sizes*: \"as determined follows:\" -> \"are determined as follows:\"\n  - *Allocating Landmarks*: \"Let `max_cert_lifetime` by\" -> \"be\"; \"equal to the its landmark's\" -> \"equal to its latest landmark's\"\n  - *Constructing Landmark-Relative Certificates*: \"Determine the `L`'s subtrees\" -> \"Determine `L`'s subtrees\"\n  - *Certificate Malleability*: \"canonical DER encoding TBSCertificate\" -> \"canonical DER encoding of TBSCertificate\"",
+      "createdAt": "2026-12-15T10:31:07Z",
+      "updatedAt": "2026-12-15T18:48:48Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "6dde11c5c684f19ea52a27c6f49df9e2a5171893",
+      "headRepository": "clearmann/merkle-tree-certs",
+      "headRefName": "fix/editorial-and-appendix-sync",
+      "headRefOid": "37a723e7b3a232ea5419b45beab70ffafeb128cd",
+      "closedAt": "2026-12-15T18:48:47Z",
+      "mergedAt": "2026-12-15T18:48:47Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "d894853f248897d311bee66cc53196aee1982035"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABem9K7w",
+          "commit": {
+            "abbreviatedOid": "37a723e"
+          },
+          "author": "copilot-pull-request-reviewer",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota. Try requesting a review at a lower effort level.\n\nAn organization owner can choose the repository organization as the billing source for reviews requested by members with a paid Copilot license. [Learn about Copilot code review billing](https://docs.github.com/en/copilot/concepts/agents/code-review#code-review-usage).",
+          "createdAt": "2026-12-15T10:31:15Z",
+          "updatedAt": "2026-12-15T10:31:15Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABevXA6A",
+          "commit": {
+            "abbreviatedOid": "37a723e"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Thanks!",
+          "createdAt": "2026-12-15T18:45:41Z",
+          "updatedAt": "2026-12-15T18:47:59Z",
+          "comments": [
+            {
+              "originalPosition": 73,
+              "body": "You could argue that an empty subtree is always vacuously aligned, but meh.",
+              "createdAt": "2026-12-15T18:45:42Z",
+              "updatedAt": "2026-12-15T18:47:59Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 384,
+      "id": "PR_kwDOJIBkVc8AAAABXLWv3A",
+      "title": "Address various comments by Nick Sullivan",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/384",
+      "state": "OPEN",
+      "author": "davidben",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes #383\n\nCC @grittygrease",
+      "createdAt": "2026-12-15T19:03:48Z",
+      "updatedAt": "2026-12-15T19:03:48Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "a923bcc43e412e7042011097107b53777388bf98",
+      "headRepository": "ietf-plants-wg/merkle-tree-certs",
+      "headRefName": "fix-383",
+      "headRefOid": "67e1e22b2c0c9791308c98e4e6a349c109340d00",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
