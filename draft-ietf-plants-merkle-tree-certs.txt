@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 17 June 2027                                         Apple Inc.
+Expires: 18 June 2027                                         Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                        14 December 2026
+                                                        15 December 2026
 
 
                         Merkle Tree Certificates
@@ -64,7 +64,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 17 June 2027.
+   This Internet-Draft will expire on 18 June 2027.
 
 Copyright Notice
 
@@ -816,8 +816,8 @@ Table of Contents
    the described entry is contained in the subtree:
 
    1.  Let expected_subtree_hash be the result of evaluating the
-       inclusion proof as described Section 4.3.2.  If evaluation fails,
-       fail the proof verification.
+       inclusion proof as described in Section 4.3.2.  If evaluation
+       fails, fail the proof verification.
 
    2.  If subtree_hash is equal to expected_subtree_hash, the entry is
        contained in the subtree.  Otherwise, fail the proof
@@ -1986,7 +1986,7 @@ Table of Contents
    the previous landmark.
 
    Each landmark has two _landmark subtrees_. The landmark subtrees for
-   landmark number L as determined follows:
+   landmark number L are determined as follows:
 
    1.  If L is zero, the landmark subtrees are [0, 0) and [0, 0).
 
@@ -2032,7 +2032,7 @@ Table of Contents
    It is RECOMMENDED that landmarks be allocated using the following
    procedure:
 
-   1.  Let max_cert_lifetime by some upper bound on the CA's certificate
+   1.  Let max_cert_lifetime be some upper bound on the CA's certificate
        lifetime.
 
    2.  Select some time_between_landmarks duration.
@@ -2042,8 +2042,8 @@ Table of Contents
 
    4.  At most once per time interval, run the following:
 
-       1.  If the current log's tree size is equal to the its landmark's
-           tree size, do nothing.
+       1.  If the current log's tree size is equal to its latest
+           landmark's tree size, do nothing.
 
        2.  Otherwise, append a landmark to the current log whose tree
            size is the current tree size and whose expiry is the current
@@ -2092,8 +2092,8 @@ Table of Contents
        and historical landmark information is unavailable, abort the
        procedure.
 
-   3.  Determine the L's subtrees (Section 6.4.1) and select the unique
-       one whose [start, end) interval contains idx.
+   3.  Determine L's subtrees (Section 6.4.1) and select the unique one
+       whose [start, end) interval contains idx.
 
    4.  Construct a certificate (Section 6.2) using the selected subtree.
        No cosignatures are required to authenticate the subtree, though
@@ -2629,8 +2629,8 @@ Table of Contents
    *  A standalone certificate SHOULD include a trust anchor ID pattern
       of caID.2.{0-}.{0-}.
 
-   *  A landmark-relative log number N and landmark L SHOULD include a
-      trust anchor ID pattern of caID.2.N.{L-}.
+   *  A landmark-relative certificate for log number N and landmark L
+      SHOULD include a trust anchor ID pattern of caID.2.N.{L-}.
 
    For example, suppose a CA with ID 32473.100 issues a certificate in
    landmark 42 of log 8:
@@ -2652,8 +2652,8 @@ Table of Contents
    *  Any standalone certificate from 32473.100, no matter the log or
       landmark number.
 
-   *  Any landmark-relative certificate from 32473.100 from landmarks 23
-      through 42, inclusive, of log 8.
+   *  Any landmark-relative certificate from 32473.100 from active
+      landmarks up to 42, inclusive, of log 8.
 
    If this landmark information becomes too stale, such a relying party
    SHOULD switch to advertising just the CA ID.  In the above example,
@@ -3401,7 +3401,7 @@ Table of Contents
 
    X.509 implementations often implement Section 4.1.1.3 of [RFC5280] by
    equivalently retaining the original received DER encoding, rather
-   than recomputing the canonical DER encoding TBSCertificate.  This
+   than recomputing the canonical DER encoding of TBSCertificate.  This
    optimization is compatible with the assumptions above.
 
    Some non-conforming X.509 implementations use a BER [X.690] parser
@@ -4195,24 +4195,26 @@ B.2.  Subtrees
                    Figure 14: An example misaligned tree
 
    The numerical constraints on start and end in Section 4.1 restrict
-   subtrees to ensure that they are properly aligned with the original
-   tree as to permit subtree consistency proofs.  A Merkle Tree built
-   over [start, end) has size end - start, and is constructed as if
-   start were the first element of the sequence at index zero.  To be
-   aligned, start must be the leftmost leaf of the lowest common
-   ancestor of start and end - 1 in the original tree:
+   non-empty subtrees to ensure that they are properly aligned with the
+   original tree as to permit subtree consistency proofs.  (Empty
+   subtrees, where start = end, contain no elements and are always valid
+   for 0 <= start <= n.)  A Merkle Tree built over a non-empty [start,
+   end) has size end - start, and is constructed as if start were the
+   first element of the sequence at index zero.  To be aligned, start
+   must be the leftmost leaf of the lowest common ancestor of start and
+   end - 1 in the original tree:
 
    *  Numerically, this means the least significant BIT_WIDTH(end -
       start - 1) bits of start must be zero.  Equivalently, start must
       be divisible by BIT_CEIL(end - start).
 
-   *  In the tree, this means subtrees are constructed by taking any
-      node in the tree, setting start to the leftmost leaf under the
-      node, and end to one past any other leaf under the node.
+   *  In the tree, this means non-empty subtrees are constructed by
+      taking any node in the tree, setting start to the leftmost leaf
+      under the node, and end to one past any other leaf under the node.
 
    Though most nodes overlap, not every node of the subtree is
    necessarily in the larger Merkle Tree, as shown in Figure 5.  In
-   general:
+   general, for non-empty subtrees:
 
    *  Subtrees whose sizes are a power of two are called _full
       subtrees_. A full subtree's root node will always be in the
@@ -4384,32 +4386,36 @@ B.5.  Consistency Proof Verification
    also hashed into sr, so success demonstrates that root_hash contains
    node_hash.
 
-   Step 2 initializes fn (first number), sn (second number), and tn
-   (third number) to follow, respectively, the paths to start, end - 1
-   (the last element of the subtree), and n - 1 (the last element of the
-   tree).
+   Step 2 handles the special case of an empty subtree (start equals
+   end), which is trivially consistent with any tree of size n >= end as
+   long as proof is empty and node_hash is HASH().
 
-   Steps 3 and 4 then skip to the starting node, described in
+   For non-empty subtrees, step 3 initializes fn (first number), sn
+   (second number), and tn (third number) to follow, respectively, the
+   paths to start, end - 1 (the last element of the subtree), and n - 1
+   (the last element of the tree).
+
+   Steps 4 and 5 then skip to the starting node, described in
    Appendix B.4.  The starting node may be:
 
    *  The entire subtree [start, end) if the subtree root is in the
-      tree.  This will occur if end is n (step 3), or if [start, end) is
-      a full subtree (exiting step 4 because fn is sn).
+      tree.  This will occur if end is n (step 4), or if [start, end) is
+      a full subtree (exiting step 5 because fn is sn).
 
    *  Otherwise, the highest full subtree along the right edge of
-      [start, end).  This corresponds to the process exiting step 4
+      [start, end).  This corresponds to the process exiting step 5
       because LSB(sn) is not set.
 
-   Steps 5 and 6 initialize the hashes fr and sr:
+   Steps 6 and 7 initialize the hashes fr and sr:
 
    *  In the first case above, fn will equal sn after truncation.  Step
-      5 will then initialize the hashes to node_hash because the
+      6 will then initialize the hashes to node_hash because the
       consistency proof does not need to include the starting node.
 
-   *  In the second case above, fn is less than sn.  Step 6 will then
+   *  In the second case above, fn is less than sn.  Step 7 will then
       initialize the hashes to the first value in the consistency proof.
 
-   Step 7 incorporates the remainder of the consistency proof into fr
+   Step 8 incorporates the remainder of the consistency proof into fr
    and sr:
 
    *  All hashes are incorporated into sr, with hashing on the left or
@@ -4420,11 +4426,11 @@ B.5.  Consistency Proof Verification
       It also stops incorporating when fn and sn have converged.
 
    This reconstructs the hashes of the subtree and original tree, which
-   are then compared to expected values in step 8.
+   are then compared to expected values in step 9.
 
-   In the case when fn is sn in step 5, the condition in step 7.2.1 is
-   always false, and fr is always equal to node_hash in step 8.  In this
-   case, steps 6 through 8 are equivalent to verifying an inclusion
+   In the case when fn is sn in step 6, the condition in step 8.2.1 is
+   always false, and fr is always equal to node_hash in step 9.  In this
+   case, steps 6 through 9 are equivalent to verifying an inclusion
    proof for the truncated subtree [fn, sn + 1) and truncated tree tn +
    1.
 

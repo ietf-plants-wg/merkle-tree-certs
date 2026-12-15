@@ -1048,7 +1048,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Benjamin, et al.</td>
-<td class="center">Expires 17 June 2027</td>
+<td class="center">Expires 18 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1061,12 +1061,12 @@ svg {
 <dd class="internet-draft">draft-ietf-plants-merkle-tree-certs-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-14" class="published">14 December 2026</time>
+<time datetime="2026-12-15" class="published">15 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-17">17 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-18">18 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1132,7 +1132,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 17 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 18 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -2778,7 +2778,7 @@ Otherwise:<a href="#section-4.3.2-2.4.2.2.3" class="pilcrow">¶</a></p>
 <p id="section-4.3.3-1">Given a subtree inclusion proof, <code>inclusion_proof</code>, for entry <code>index</code>, with hash <code>entry_hash</code>, of a subtree <code>[start, end)</code> with hash <code>subtree_hash</code>, the subtree inclusion proof can be <em>verified</em> to verify the described entry is contained in the subtree:<a href="#section-4.3.3-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.3.3-2">
 <li id="section-4.3.3-2.1">
-              <p id="section-4.3.3-2.1.1">Let <code>expected_subtree_hash</code> be the result of evaluating the inclusion proof as described <a href="#evaluating-a-subtree-inclusion-proof" class="auto internal xref">Section 4.3.2</a>. If evaluation fails, fail the proof verification.<a href="#section-4.3.3-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.3.3-2.1.1">Let <code>expected_subtree_hash</code> be the result of evaluating the inclusion proof as described in <a href="#evaluating-a-subtree-inclusion-proof" class="auto internal xref">Section 4.3.2</a>. If evaluation fails, fail the proof verification.<a href="#section-4.3.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.3.3-2.2">
               <p id="section-4.3.3-2.2.1">If <code>subtree_hash</code> is equal to <code>expected_subtree_hash</code>, the entry is contained in the subtree. Otherwise, fail the proof verification.<a href="#section-4.3.3-2.2.1" class="pilcrow">¶</a></p>
@@ -4365,7 +4365,7 @@ struct {
 </li>
           </ul>
 <p id="section-6.4.1-4">The landmark sequence is append-only, with landmarks numbered consecutively from zero. Landmark zero <span class="bcp14">MUST</span> have a tree size of zero and an expiration of zero seconds since the Epoch. For each subsequent landmark, the tree size <span class="bcp14">MUST</span> be greater than that of the previous landmark, and the expiry <span class="bcp14">MUST</span> be greater or equal to that of the previous landmark.<a href="#section-6.4.1-4" class="pilcrow">¶</a></p>
-<p id="section-6.4.1-5">Each landmark has two <em>landmark subtrees</em>. The landmark subtrees for landmark number <code>L</code> as determined follows:<a href="#section-6.4.1-5" class="pilcrow">¶</a></p>
+<p id="section-6.4.1-5">Each landmark has two <em>landmark subtrees</em>. The landmark subtrees for landmark number <code>L</code> are determined as follows:<a href="#section-6.4.1-5" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.4.1-6">
 <li id="section-6.4.1-6.1">
               <p id="section-6.4.1-6.1.1">If <code>L</code> is zero, the landmark subtrees are <code>[0, 0)</code> and <code>[0, 0)</code>.<a href="#section-6.4.1-6.1.1" class="pilcrow">¶</a></p>
@@ -4392,7 +4392,7 @@ struct {
 <p id="section-6.4.2-1">It is <span class="bcp14">RECOMMENDED</span> that landmarks be allocated using the following procedure:<a href="#section-6.4.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.4.2-2">
 <li id="section-6.4.2-2.1">
-              <p id="section-6.4.2-2.1.1">Let <code>max_cert_lifetime</code> by some upper bound on the CA's certificate lifetime.<a href="#section-6.4.2-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-6.4.2-2.1.1">Let <code>max_cert_lifetime</code> be some upper bound on the CA's certificate lifetime.<a href="#section-6.4.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-6.4.2-2.2">
               <p id="section-6.4.2-2.2.1">Select some <code>time_between_landmarks</code> duration.<a href="#section-6.4.2-2.2.1" class="pilcrow">¶</a></p>
@@ -4404,7 +4404,7 @@ struct {
               <p id="section-6.4.2-2.4.1">At most once per time interval, run the following:<a href="#section-6.4.2-2.4.1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-6.4.2-2.4.2">
 <li id="section-6.4.2-2.4.2.1">
-                  <p id="section-6.4.2-2.4.2.1.1">If the current log's tree size is equal to the its landmark's tree size, do nothing.<a href="#section-6.4.2-2.4.2.1.1" class="pilcrow">¶</a></p>
+                  <p id="section-6.4.2-2.4.2.1.1">If the current log's tree size is equal to its latest landmark's tree size, do nothing.<a href="#section-6.4.2-2.4.2.1.1" class="pilcrow">¶</a></p>
 </li>
                 <li id="section-6.4.2-2.4.2.2">
                   <p id="section-6.4.2-2.4.2.2.1">Otherwise, append a landmark to the current log whose tree size is the current tree size and whose expiry is the current time plus <code>max_cert_lifetime</code>.<a href="#section-6.4.2-2.4.2.2.1" class="pilcrow">¶</a></p>
@@ -4440,7 +4440,7 @@ struct {
               <p id="section-6.4.4-2.2.1">Let <code>L</code> be the lowest numbered landmark whose tree size is strictly greater than <code>idx</code>. If no such landmark has been allocated yet, wait for one to be allocated. If the entry has already expired and historical landmark information is unavailable, abort the procedure.<a href="#section-6.4.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-6.4.4-2.3">
-              <p id="section-6.4.4-2.3.1">Determine the <code>L</code>'s subtrees (<a href="#landmark-tree-sizes" class="auto internal xref">Section 6.4.1</a>) and select the unique one whose <code>[start, end)</code> interval contains <code>idx</code>.<a href="#section-6.4.4-2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-6.4.4-2.3.1">Determine <code>L</code>'s subtrees (<a href="#landmark-tree-sizes" class="auto internal xref">Section 6.4.1</a>) and select the unique one whose <code>[start, end)</code> interval contains <code>idx</code>.<a href="#section-6.4.4-2.3.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-6.4.4-2.4">
               <p id="section-6.4.4-2.4.1">Construct a certificate (<a href="#certificate-format" class="auto internal xref">Section 6.2</a>) using the selected subtree. No cosignatures are required to authenticate the subtree, though the certificate <span class="bcp14">MAY</span> include cosignatures for other purposes, such as GREASE <span>[<a href="#RFC8701" class="cite xref">RFC8701</a>]</span> cosignatures as described in <a href="#certificate-format" class="auto internal xref">Section 6.2</a>.<a href="#section-6.4.4-2.4.1" class="pilcrow">¶</a></p>
@@ -4813,7 +4813,7 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
               <p id="section-8.2.1-5.1.1">A standalone certificate <span class="bcp14">SHOULD</span> include a trust anchor ID pattern of <code>caID.2.{0-}.{0-}</code>.<a href="#section-8.2.1-5.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-8.2.1-5.2">
-              <p id="section-8.2.1-5.2.1">A landmark-relative log number <code>N</code> and landmark <code>L</code> <span class="bcp14">SHOULD</span> include a trust anchor ID pattern of <code>caID.2.N.{L-}</code>.<a href="#section-8.2.1-5.2.1" class="pilcrow">¶</a></p>
+              <p id="section-8.2.1-5.2.1">A landmark-relative certificate for log number <code>N</code> and landmark <code>L</code> <span class="bcp14">SHOULD</span> include a trust anchor ID pattern of <code>caID.2.N.{L-}</code>.<a href="#section-8.2.1-5.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-8.2.1-6">For example, suppose a CA with ID <code>32473.100</code> issues a certificate in landmark 42 of log 8:<a href="#section-8.2.1-6" class="pilcrow">¶</a></p>
@@ -4831,7 +4831,7 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
               <p id="section-8.2.1-9.1.1">Any standalone certificate from <code>32473.100</code>, no matter the log or landmark number.<a href="#section-8.2.1-9.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-8.2.1-9.2">
-              <p id="section-8.2.1-9.2.1">Any landmark-relative certificate from <code>32473.100</code> from landmarks 23 through 42, inclusive, of log 8.<a href="#section-8.2.1-9.2.1" class="pilcrow">¶</a></p>
+              <p id="section-8.2.1-9.2.1">Any landmark-relative certificate from <code>32473.100</code> from active landmarks up to 42, inclusive, of log 8.<a href="#section-8.2.1-9.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-8.2.1-10">If this landmark information becomes too stale, such a relying party <span class="bcp14">SHOULD</span> switch to advertising just the CA ID. In the above example, this would be <code>32473.100</code>.<a href="#section-8.2.1-10" class="pilcrow">¶</a></p>
@@ -5268,7 +5268,7 @@ final version of this document.<a href="#section-12-1.1.1" class="pilcrow">¶</a
             <p id="section-13.6-3.4.1"><code>subjectPublicKeyInfo</code> is hashed as <code>subjectPublicKeyInfoHash</code> in TBSCertificateLogEntry. Provided the underlying hash function is collision-resistant, no other values are possible for a given log entry.<a href="#section-13.6-3.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-13.6-4">X.509 implementations often implement <span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.1.1.3" class="relref">Section 4.1.1.3</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span> by equivalently retaining the original received DER encoding, rather than recomputing the canonical DER encoding TBSCertificate. This optimization is compatible with the assumptions above.<a href="#section-13.6-4" class="pilcrow">¶</a></p>
+<p id="section-13.6-4">X.509 implementations often implement <span><a href="https://rfc-editor.org/rfc/rfc5280#section-4.1.1.3" class="relref">Section 4.1.1.3</a> of [<a href="#RFC5280" class="cite xref">RFC5280</a>]</span> by equivalently retaining the original received DER encoding, rather than recomputing the canonical DER encoding of TBSCertificate. This optimization is compatible with the assumptions above.<a href="#section-13.6-4" class="pilcrow">¶</a></p>
 <p id="section-13.6-5">Some non-conforming X.509 implementations use a BER <span>[<a href="#X.690" class="cite xref">X.690</a>]</span> parser instead of DER, and then apply this optimization to the received BER encoding. BER encoding is not unique, so this does not produce the same result. In such implementations, the BER-encoded TBSCertificate becomes also non-malleable, and applications may rely on this. To preserve this property in Merkle Tree Certificates, such non-conforming implementations <span class="bcp14">MUST</span> do the following when implementing <a href="#verifying-certificate-signatures" class="auto internal xref">Section 7.2</a>:<a href="#section-13.6-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-13.6-6.1">
@@ -6547,16 +6547,16 @@ END
 <a href="#name-an-example-misaligned-tree" class="selfRef">An example misaligned tree</a>
           </figcaption></figure>
 </div>
-<p id="appendix-B.2-4">The numerical constraints on <code>start</code> and <code>end</code> in <a href="#definition-of-a-subtree" class="auto internal xref">Section 4.1</a> restrict subtrees to ensure that they are properly aligned with the original tree as to permit subtree consistency proofs. A Merkle Tree built over <code>[start, end)</code> has size <code>end - start</code>, and is constructed as if <code>start</code> were the first element of the sequence at index zero. To be aligned, <code>start</code> must be the leftmost leaf of the lowest common ancestor of <code>start</code> and <code>end - 1</code> in the original tree:<a href="#appendix-B.2-4" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-4">The numerical constraints on <code>start</code> and <code>end</code> in <a href="#definition-of-a-subtree" class="auto internal xref">Section 4.1</a> restrict non-empty subtrees to ensure that they are properly aligned with the original tree as to permit subtree consistency proofs. (Empty subtrees, where <code>start = end</code>, contain no elements and are always valid for <code>0 &lt;= start &lt;= n</code>.) A Merkle Tree built over a non-empty <code>[start, end)</code> has size <code>end - start</code>, and is constructed as if <code>start</code> were the first element of the sequence at index zero. To be aligned, <code>start</code> must be the leftmost leaf of the lowest common ancestor of <code>start</code> and <code>end - 1</code> in the original tree:<a href="#appendix-B.2-4" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.2-5.1">
             <p id="appendix-B.2-5.1.1">Numerically, this means the least significant <code>BIT_WIDTH(end - start - 1)</code> bits of <code>start</code> must be zero. Equivalently, <code>start</code> must be divisible by <code>BIT_CEIL(end - start)</code>.<a href="#appendix-B.2-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-B.2-5.2">
-            <p id="appendix-B.2-5.2.1">In the tree, this means subtrees are constructed by taking any node in the tree, setting <code>start</code> to the leftmost leaf under the node, and <code>end</code> to one past any other leaf under the node.<a href="#appendix-B.2-5.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-B.2-5.2.1">In the tree, this means non-empty subtrees are constructed by taking any node in the tree, setting <code>start</code> to the leftmost leaf under the node, and <code>end</code> to one past any other leaf under the node.<a href="#appendix-B.2-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="appendix-B.2-6">Though most nodes overlap, not every node of the subtree is necessarily in the larger Merkle Tree, as shown in <a href="#fig-subtree-containment-example-2" class="auto internal xref">Figure 5</a>. In general:<a href="#appendix-B.2-6" class="pilcrow">¶</a></p>
+<p id="appendix-B.2-6">Though most nodes overlap, not every node of the subtree is necessarily in the larger Merkle Tree, as shown in <a href="#fig-subtree-containment-example-2" class="auto internal xref">Figure 5</a>. In general, for non-empty subtrees:<a href="#appendix-B.2-6" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.2-7.1">
             <p id="appendix-B.2-7.1.1">Subtrees whose sizes are a power of two are called <em>full subtrees</em>. A full subtree's root node will always be in the original tree.<a href="#appendix-B.2-7.1.1" class="pilcrow">¶</a></p>
@@ -7004,36 +7004,37 @@ END
 <a href="#appendix-B.5" class="section-number selfRef">B.5. </a><a href="#name-consistency-proof-verificat" class="section-name selfRef">Consistency Proof Verification</a>
         </h3>
 <p id="appendix-B.5-1">The procedure in <a href="#verifying-a-subtree-consistency-proof" class="auto internal xref">Section 4.4.3</a> is structured similarly to inclusion proof evaluation (<a href="#inclusion-proof-evaluation-explain" class="auto internal xref">Appendix B.3</a>). It iteratively builds two hashes, <code>fr</code> (first root) and <code>sr</code> (second root), which are expected to equal <code>node_hash</code> and <code>root_hash</code>, respectively. Everything hashed into <code>fr</code> is also hashed into <code>sr</code>, so success demonstrates that <code>root_hash</code> contains <code>node_hash</code>.<a href="#appendix-B.5-1" class="pilcrow">¶</a></p>
-<p id="appendix-B.5-2">Step 2 initializes <code>fn</code> (first number), <code>sn</code> (second number), and <code>tn</code> (third number) to follow, respectively, the paths to <code>start</code>, <code>end - 1</code> (the last element of the subtree), and <code>n - 1</code> (the last element of the tree).<a href="#appendix-B.5-2" class="pilcrow">¶</a></p>
-<p id="appendix-B.5-3">Steps 3 and 4 then skip to the starting node, described in <a href="#consistency-proof-structure" class="auto internal xref">Appendix B.4</a>. The starting node may be:<a href="#appendix-B.5-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.5-2">Step 2 handles the special case of an empty subtree (<code>start</code> equals <code>end</code>), which is trivially consistent with any tree of size <code>n &gt;= end</code> as long as <code>proof</code> is empty and <code>node_hash</code> is <code>HASH()</code>.<a href="#appendix-B.5-2" class="pilcrow">¶</a></p>
+<p id="appendix-B.5-3">For non-empty subtrees, step 3 initializes <code>fn</code> (first number), <code>sn</code> (second number), and <code>tn</code> (third number) to follow, respectively, the paths to <code>start</code>, <code>end - 1</code> (the last element of the subtree), and <code>n - 1</code> (the last element of the tree).<a href="#appendix-B.5-3" class="pilcrow">¶</a></p>
+<p id="appendix-B.5-4">Steps 4 and 5 then skip to the starting node, described in <a href="#consistency-proof-structure" class="auto internal xref">Appendix B.4</a>. The starting node may be:<a href="#appendix-B.5-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-B.5-4.1">
-            <p id="appendix-B.5-4.1.1">The entire subtree <code>[start, end)</code> if the subtree root is in the tree. This will occur if <code>end</code> is <code>n</code> (step 3), or if <code>[start, end)</code> is a full subtree (exiting step 4 because <code>fn</code> is <code>sn</code>).<a href="#appendix-B.5-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-B.5-5.1">
+            <p id="appendix-B.5-5.1.1">The entire subtree <code>[start, end)</code> if the subtree root is in the tree. This will occur if <code>end</code> is <code>n</code> (step 4), or if <code>[start, end)</code> is a full subtree (exiting step 5 because <code>fn</code> is <code>sn</code>).<a href="#appendix-B.5-5.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-B.5-4.2">
-            <p id="appendix-B.5-4.2.1">Otherwise, the highest full subtree along the right edge of <code>[start, end)</code>. This corresponds to the process exiting step 4 because <code>LSB(sn)</code> is not set.<a href="#appendix-B.5-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-B.5-5.2">
+            <p id="appendix-B.5-5.2.1">Otherwise, the highest full subtree along the right edge of <code>[start, end)</code>. This corresponds to the process exiting step 5 because <code>LSB(sn)</code> is not set.<a href="#appendix-B.5-5.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="appendix-B.5-5">Steps 5 and 6 initialize the hashes <code>fr</code> and <code>sr</code>:<a href="#appendix-B.5-5" class="pilcrow">¶</a></p>
+<p id="appendix-B.5-6">Steps 6 and 7 initialize the hashes <code>fr</code> and <code>sr</code>:<a href="#appendix-B.5-6" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-B.5-6.1">
-            <p id="appendix-B.5-6.1.1">In the first case above, <code>fn</code> will equal <code>sn</code> after truncation. Step 5 will then initialize the hashes to <code>node_hash</code> because the consistency proof does not need to include the starting node.<a href="#appendix-B.5-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-B.5-7.1">
+            <p id="appendix-B.5-7.1.1">In the first case above, <code>fn</code> will equal <code>sn</code> after truncation. Step 6 will then initialize the hashes to <code>node_hash</code> because the consistency proof does not need to include the starting node.<a href="#appendix-B.5-7.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-B.5-6.2">
-            <p id="appendix-B.5-6.2.1">In the second case above, <code>fn</code> is less than <code>sn</code>. Step 6 will then initialize the hashes to the first value in the consistency proof.<a href="#appendix-B.5-6.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-B.5-7.2">
+            <p id="appendix-B.5-7.2.1">In the second case above, <code>fn</code> is less than <code>sn</code>. Step 7 will then initialize the hashes to the first value in the consistency proof.<a href="#appendix-B.5-7.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="appendix-B.5-7">Step 7 incorporates the remainder of the consistency proof into <code>fr</code> and <code>sr</code>:<a href="#appendix-B.5-7" class="pilcrow">¶</a></p>
+<p id="appendix-B.5-8">Step 8 incorporates the remainder of the consistency proof into <code>fr</code> and <code>sr</code>:<a href="#appendix-B.5-8" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-B.5-8.1">
-            <p id="appendix-B.5-8.1.1">All hashes are incorporated into <code>sr</code>, with hashing on the left or right determined the same as in inclusion proof evaluation.<a href="#appendix-B.5-8.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-B.5-9.1">
+            <p id="appendix-B.5-9.1.1">All hashes are incorporated into <code>sr</code>, with hashing on the left or right determined the same as in inclusion proof evaluation.<a href="#appendix-B.5-9.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-B.5-8.2">
-            <p id="appendix-B.5-8.2.1">A subset of the hashes is incorporated into <code>fr</code>. It skips any hash on the right because those contain elements greater than <code>end - 1</code>. It also stops incorporating when <code>fn</code> and <code>sn</code> have converged.<a href="#appendix-B.5-8.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-B.5-9.2">
+            <p id="appendix-B.5-9.2.1">A subset of the hashes is incorporated into <code>fr</code>. It skips any hash on the right because those contain elements greater than <code>end - 1</code>. It also stops incorporating when <code>fn</code> and <code>sn</code> have converged.<a href="#appendix-B.5-9.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="appendix-B.5-9">This reconstructs the hashes of the subtree and original tree, which are then compared to expected values in step 8.<a href="#appendix-B.5-9" class="pilcrow">¶</a></p>
-<p id="appendix-B.5-10">In the case when <code>fn</code> is <code>sn</code> in step 5, the condition in step 7.2.1 is always false, and <code>fr</code> is always equal to <code>node_hash</code> in step 8. In this case, steps 6 through 8 are equivalent to verifying an inclusion proof for the truncated subtree <code>[fn, sn + 1)</code> and truncated tree <code>tn + 1</code>.<a href="#appendix-B.5-10" class="pilcrow">¶</a></p>
+<p id="appendix-B.5-10">This reconstructs the hashes of the subtree and original tree, which are then compared to expected values in step 9.<a href="#appendix-B.5-10" class="pilcrow">¶</a></p>
+<p id="appendix-B.5-11">In the case when <code>fn</code> is <code>sn</code> in step 6, the condition in step 8.2.1 is always false, and <code>fr</code> is always equal to <code>node_hash</code> in step 9. In this case, steps 6 through 9 are equivalent to verifying an inclusion proof for the truncated subtree <code>[fn, sn + 1)</code> and truncated tree <code>tn + 1</code>.<a href="#appendix-B.5-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
