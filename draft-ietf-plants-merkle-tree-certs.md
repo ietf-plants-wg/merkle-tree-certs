@@ -214,7 +214,7 @@ informative:
 
 --- abstract
 
-This document describes Merkle Tree certificates, a new form of X.509 certificates which integrate public logging of the certificate, in the style of Certificate Transparency. The integrated design reduces logging overhead in the face of both shorter-lived certificates and large post-quantum signature algorithms, while still achieving comparable security properties to existing X.509 constructions and Certificate Transparency. Merkle Tree certificates additionally support an optional size optimization, called landmark-relative certificates. Landmark-relative certificates avoid signatures altogether, at the cost of a construction delay and only being verifiable by sufficiently up-to-date relying parties.
+This document describes Merkle Tree certificates, a new form of X.509 certificates which integrate public logging of the certificate, in the style of Certificate Transparency. The integrated design reduces logging overhead in the face of both shorter-lived certificates and large post-quantum signature algorithms, while still supporting comparable security properties to existing X.509 constructions and Certificate Transparency. Merkle Tree certificates additionally support an optional size optimization, called landmark-relative certificates. Landmark-relative certificates avoid signatures altogether, at the cost of a construction delay and only being verifiable by sufficiently up-to-date relying parties.
 
 --- middle
 
@@ -957,6 +957,8 @@ A CA consists of the following components:
 
 * Optionally, a landmark sequence per log ({{landmark-tree-sizes}}), to support optimized landmark-relative certificates.
 
+CA IDs MUST NOT be reused across CAs. Changing the Merkle Tree construction (including the hash function) or CA cosigner constitutes a distinct CA and MUST use a distinct CA ID.
+
 {{representing-certification-authorities}} defines an X.509 certificate representation of a CA.
 
 ## Certification Authority Identifiers {#ca-ids}
@@ -1114,8 +1116,6 @@ struct {
 } CosignedSubtree;
 ~~~
 
-This signature format is designed to be compatible with the ML-DSA-44 signature construction in {{TLOG-COSIGNATURE}}, but it supports signature algorithms other than ML-DSA-44 and tree hashes other than SHA-256.
-
 `label` is a fixed prefix for domain separation. Its value MUST be the string `subtree/v1`, followed by a newline (U+000A), followed by a zero byte (U+0000).
 
 `cosigner_name` and `log_origin` are computed from the cosigner ID and the issuance log's ID ({{ca-ids}}), respectively. They contain the concatenation of:
@@ -1131,6 +1131,8 @@ This is equivalent to the concatenation of:
 For example, the trust anchor ID 32473.1 would be encoded as the ASCII string `oid/1.3.6.1.4.1.32473.1`.
 
 OID components in a trust anchor ID can be arbitrarily large. Implementations MAY set an upper bound on supported OID components, based on the guidance in {{Section 8 of !I-D.ietf-tls-trust-anchor-ids}}. Such implementations MUST fail signature generation or verification if an OID component is out of range.
+
+`cosigner_name` determines the cosigner and thus the signature algorithm in use. `log_origin` determines the issuance log and thus the Merkle Tree construction, including the hash algorithm. When used with an ML-DSA-44-based cosigner and a SHA-256-based issuance log, this format is designed to be compatible with the ML-DSA-44 signature construction in {{TLOG-COSIGNATURE}}.
 
 `start` and `end` MUST define a valid subtree of the log, and `subtree_hash` MUST be the subtree's hash value in the cosigner's view of the log. See {{definition-of-a-subtree}}.
 
@@ -1159,9 +1161,15 @@ Subtree signatures can be used to sign timestamped log checkpoints by using a no
 
 ### Signature Algorithms
 
-The cosigner's public key specifies both the key material and the signature algorithm to use with the key material. In order to change key or signature parameters, a cosigner operator MUST deploy a new cosigner, with a new cosigner ID. Signature algorithms MUST fully specify the algorithm parameters, such as hash functions used. Signatures are computed over the CosignedSubtree described in {{signature-format}}.
+The cosigner's public key specifies both the key material and the signature algorithm to use with the key material. In order to change key or signature parameters, a cosigner operator MUST deploy a new cosigner, with a new cosigner ID. Signature algorithms MUST fully specify:
 
-Log clients that accept cosignatures from some cosigner are assumed to be configured with all parameters necessary to verify that cosigner's signatures, including the signature algorithm and version of the signature format.
+* All parameters to the algorithm, such as any internal hash functions, salt lengths, etc.
+* Given a CosignedSubtree described in {{signature-format}}, how to determine all inputs to the signing function, including context string if any
+* The signature output as a byte string
+
+Log clients that accept cosignatures from some cosigner are assumed to be configured with all parameters necessary to verify that cosigner's signatures, including the signature algorithm and version of the signature format. {{representing-certification-authorities}} represents a CA cosigner's signature algorithm using X.509 AlgorithmIdentifiers. How to represent other cosigner roles is out of scope for this document, provided they fully specify the above.
+
+This document does not define any mandatory-to-implement algorithms and leaves it to the containing PKI or application profile.
 
 ## Certification Authority Cosigners
 
@@ -1228,7 +1236,9 @@ MTCCertificationAuthority ::= SEQUENCE {
 
 The fields of an MTCCertificationAuthority structure are defined as follows:
 
-* `sigAlg` is the CA cosigner's signature algorithm ({{signature-algorithms}}).
+* `sigAlg` describes the CA cosigner's signature algorithm ({{signature-algorithms}}). Signature algorithms are described using the same AlgorithmIdentifiers as in directly-signed X.509 certificates. The input message is a CosignedSubtree instead of a TBSCertificate, and the output signature byte string is not wrapped in an ASN.1 BIT STRING. That is, it excludes the ASN.1 BIT STRING tag, length, and unused-bits-count octets.
+
+  Concretely, if `sigAlg` is one of the three ML-DSA algorithms defined in {{Section 3 of !RFC9881}}, the encoded CosignedSubtree is the input message, the context string is the default empty string, and the output byte string is the resulting ML-DSA signature.
 
 * `minSerial` and `maxSerial` describe the minimum and maximum allowed serial numbers from this CA, respectively. See {{revoked-ranges}} for discussion on setting these values.
 
@@ -1525,7 +1535,7 @@ Relying parties SHOULD ensure authenticity by requiring a signature from the CA 
 
 While a CA signature is sufficient to prove a subtree came from the CA, this is not enough to ensure the certificate is visible to monitors. A misbehaving CA might not operate the log correctly, either presenting inconsistent versions of the log to relying parties and monitors, or refusing to publish some entries.
 
-To mitigate this, relying parties SHOULD ensure transparency by requiring a quorum of signatures from additional cosigners. At minimum, these cosigners SHOULD enforce a consistent view of the log. For example, {{TLOG-WITNESS}} describes a lightweight "witness" cosigner role that checks this with consistency proofs. This is not sufficient to ensure durable logging. {{revoked-ranges}} discusses mitigations for this. Alternatively, a relying party MAY require that cosigners serve a copy of the log, in addition to enforcing a consistent view. For example, {{TLOG-MIRROR}} describes a "mirror" cosigner role.
+To mitigate this, relying parties SHOULD ensure transparency by requiring a quorum of signatures from additional cosigners. At minimum, these cosigners SHOULD enforce a consistent view of the log. For example, {{TLOG-WITNESS}} describes a lightweight "witness" cosigner role that checks this with consistency proofs. This is not sufficient to ensure durable logging. {{revoked-ranges}} discusses mitigations for this. Alternatively, a relying party MAY require that cosigners serve a copy of the log, in addition to enforcing a consistent view. For example, {{TLOG-MIRROR}} describes a "mirror" cosigner role. {{transparency}} discusses the implications of using witnesses vs mirrors.
 
 Relying parties MAY accept the same set of additional cosigners across CAs.
 
@@ -1559,7 +1569,7 @@ If a relying party is unable to validate some active landmark, it MAY discard th
 
 To bound local state, the relying party SHOULD define some upper bound on the number of active landmarks accepted per CA. If the CA exceeds this bound, the relying party SHOULD similarly discard the newest active landmarks to meet its limit.
 
-This document does not prescribe how relying parties obtain trusted subtrees. A relying party MAY, for example, use an application-specific update service, such as the services described in {{CHROMIUM}} and {{FIREFOX}}. If the relying party considers the service sufficiently trusted (e.g. if the service provides the trust anchor list or certificate validation software), it MAY trust the update service to perform these checks.
+This document does not prescribe how relying parties obtain trusted subtrees. A relying party MAY, for example, use an application-specific update service, such as the services described in {{CHROMIUM}} and {{FIREFOX}}. If the relying party considers the service sufficiently trusted (e.g. if the service provides the trust anchor list or certificate validation software), it MAY trust the update service to perform these checks. If so, security depends on this service doing so correctly and honestly.
 
 The relying party SHOULD incorporate its trusted subtree configuration in application-protocol-specific certificate selection mechanisms, to allow an authenticating party to select a landmark-relative certificate. The trust anchor IDs of the landmarks may be used as efficient identifiers in the application protocol. {{use-in-tls}} discusses how to do this in TLS {{!RFC9846}}.
 
@@ -1760,7 +1770,7 @@ CAs and mirrors are expected to serve their log contents over HTTP. It is possib
 
 As in CT, PKIs that deploy Merkle Tree certificates SHOULD establish availability policies. These policies SHOULD be adhered to by trusted CAs and mirrors, and enforced by relying party vendors as a condition of trust. Exact availability policies for these services are out of scope for this document, but this section provides some general guidance.
 
-Availability policies MAY permit CAs and mirrors to stop serving old, long-expired entries. If so, such policies SHOULD, at minimum, require CAs and mirrors to retain entries until they have been revoked in up-to-date relying parties. See {{revoked-ranges}} for details. This is analogous to the CT practice of temporal sharding {{CHROME-CT}}, except the issuance log remains compatible with older, unupdated relying parties.
+Availability policies MAY permit CAs and mirrors to stop serving sufficiently old entries. If so, such policies SHOULD, at minimum, require CAs and mirrors to retain entries until they are long-expired and have been revoked in up-to-date relying parties. See {{revoked-ranges}} for details. This is analogous to the CT practice of temporal sharding {{CHROME-CT}}, except the issuance log remains compatible with older, unupdated relying parties.
 
 PKIs that require mirror cosignatures ({{trusted-cosigners}}) can impose minimal to no availability requirements on CAs without compromising transparency goals. If a CA never makes an entry available, mirrors will be unable to update. This will prevent relying parties from accepting the undisclosed entries. However, a CA that is persistently unavailable may not offer sufficient benefit to be used by authenticating parties or trusted by relying parties.
 
@@ -1847,9 +1857,9 @@ The subject public key is itself also hashed before incorporating into the log. 
 
 ## Transparency
 
-The transparency mechanisms in this document do not prevent a CA from issuing an unauthorized certificate. Rather, they provide comparable security properties as Certificate Transparency {{?RFC9162}} in ensuring that all certificates are either rejected by relying parties, or visible to monitors and, in particular, the subject of the certificate.
+When relying parties are configured with a trusted quorum of cosigners, Merkle Tree Certificates can provide comparable security properties as Certificate Transparency {{?RFC9162}}. While transparency does not *prevent* a CA from issuing an unauthorized certificate, it enables detection. Specifically, it ensures that such certificates are either rejected by relying parties, or visible to monitors and, in particular, the subject of the certificate.
 
-Compared to Certificate Transparency, some of the responsibilities of a log have moved to the CA. All signatures generated by the CA in this system are assertions about some view of the CA's issuance log. However, a CA does not need to function correctly to ensure transparency properties. Relying parties are expected to require a quorum of additional cosigners, which together enforce properties of the log ({{trusted-cosigners}}) and prevent or detect CA misbehavior:
+Compared to Certificate Transparency, some of the responsibilities of a log have moved to the CA. All subtree signatures generated by the CA are assertions about some view of the CA's issuance log. However, transparency properties need not depend on the CA to function correctly. A relying party can require a quorum of additional cosigners, which together enforce properties of the log ({{trusted-cosigners}}) and prevent or detect CA misbehavior:
 
 A CA might violate the append-only property of its log and present different views to different parties. However, each individual cosigner will only follow a single append-only view of the log history. Provided the cosigners are correctly operated, relying parties and monitors will observe consistent views. Views that were not cosigned at all may not be detected, but they also will not be accepted by relying parties.
 
@@ -1859,7 +1869,9 @@ A CA might correctly construct its log, but refuse to serve some unauthorized en
 
 * If the relying party requires cosignatures from trusted mirrors, the entry will either be visible to monitors in the mirrors, or have never reached a mirror. In the latter case, the entry will not have been cosigned, so the relying party would not accept it.
 
-* If the relying party accepts log views without a trusted mirror, the unauthorized entry may not be available. However, the existence of _some_ entry at that index will be visible, so monitors will know the CA is failing to present an entry. This is sufficient to determine the serial number, so relying parties can then react by revoking the undisclosed entries ({{revoked-ranges}}), and likely removing the CA.
+* If the relying party accepts log views without a trusted mirror (i.e. it only requires consistency-checking witnesses), the unauthorized entry may not be available. However, the monitors will still know that _some_ entry should exist at that index, and thus that the CA is failing to present an entry. This is sufficient to determine the serial number, so relying parties can then react by revoking the undisclosed entries ({{revoked-ranges}}), and likely removing the CA.
+
+Mirroring cosigners are most analogous to Certificate Transparency, but policies with non-mirroring cosigners may be appropriate for other applications.
 
 ### Log Failures
 
