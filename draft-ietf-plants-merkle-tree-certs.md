@@ -957,7 +957,7 @@ A CA consists of the following components:
 
 * Optionally, a landmark sequence per log ({{landmark-tree-sizes}}), to support optimized landmark-relative certificates.
 
-CA IDs MUST NOT be reused across CAs. Changing any of the above components, including changing the hash function or changing the CA cosigner key, constitutes a distinct CA and MUST use a distinct CA ID.
+CA IDs MUST NOT be reused across CAs. Changing the hash function or CA cosigner constitutes a distinct CA and MUST use a distinct CA ID.
 
 {{representing-certification-authorities}} defines an X.509 certificate representation of a CA.
 
