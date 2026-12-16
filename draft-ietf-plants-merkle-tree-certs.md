@@ -2431,7 +2431,7 @@ Note that the truncated inclusion proof may include nodes from lower levels, if 
 
 The procedure in {{verifying-a-subtree-consistency-proof}} is structured similarly to inclusion proof evaluation ({{inclusion-proof-evaluation-explain}}). It iteratively builds two hashes, `fr` (first root) and `sr` (second root), which are expected to equal `node_hash` and `root_hash`, respectively. Everything hashed into `fr` is also hashed into `sr`, so success demonstrates that `root_hash` contains `node_hash`.
 
-Step 2 handles the special case of an empty subtree (`start` equals `end`), which is trivially consistent with any tree of size `n >= end` as long as `proof` is empty, `node_hash` is `HASH()`, and (when `n` is 0) `root_hash` is also `HASH()`.
+Step 2 handles the special case of an empty subtree (`start` equals `end`). Empty subtrees are trivially consistent with any containing tree.
 
 For non-empty subtrees, step 3 initializes `fn` (first number), `sn` (second number), and `tn` (third number) to follow, respectively, the paths to `start`, `end - 1` (the last element of the subtree), and `n - 1` (the last element of the tree).
 
