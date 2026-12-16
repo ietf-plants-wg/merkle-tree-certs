@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 18 June 2027                                         Apple Inc.
+Expires: 19 June 2027                                         Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                        15 December 2026
+                                                        16 December 2026
 
 
                         Merkle Tree Certificates
@@ -64,7 +64,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 18 June 2027.
+   This Internet-Draft will expire on 19 June 2027.
 
 Copyright Notice
 
@@ -1257,7 +1257,7 @@ Table of Contents
    Future extensions to this protocol MAY define further allocations by
    adding to the registry defined in Section 14.2.3.
 
-   Note that the landmarks and landmarkGroup OIDs above will be subject
+   Note that the landmarks and landmarkGroups OIDs above will be subject
    to the 32-byte trust anchor ID length limit.  CA IDs MUST be
    allocated to leave room for this and SHOULD be relatively short.
 
