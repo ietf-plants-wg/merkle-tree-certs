@@ -1263,6 +1263,10 @@ Table of Contents
    Future extensions to this protocol MAY define further allocations by
    adding to the registry defined in Section 14.2.3.
 
+   Note that the landmarks and landmarkGroups OIDs above will be subject
+   to the 32-byte trust anchor ID length limit.  CA IDs MUST be
+   allocated to leave room for this and SHOULD be relatively short.
+
    The CA's ID determines the CA's PKIX distinguished name using the
    construction described in Section 4.1 of
    [I-D.ietf-tls-trust-anchor-ids].
@@ -1770,7 +1774,8 @@ Table of Contents
 
    *  minSerial and maxSerial describe the minimum and maximum allowed
       serial numbers from this CA, respectively.  See Section 7.5 for
-      discussion on setting these values.
+      discussion on setting these values.  If minSerial > maxSerial, no
+      serial numbers will be allowed.
 
    If this extension is present, the key described in
    subjectPublicKeyInfo is a CA cosigner key and subject to the usage
@@ -2304,38 +2309,39 @@ Table of Contents
         relying party's cosigner requirements (Section 7.3).
         Unrecognized cosigners MUST be ignored.
 
-        Signatures are verified as described in Section 5.3.1.  For each
-        signature verification, the CosignedSubtree structure is
-        constructed as follows:
+   Signatures are verified as described in Section 5.3.1.  For each
+   signature verification, the CosignedSubtree structure is constructed
+   as follows:
 
-        1.  Set the CosignedSubtree's cosigner_name based on the
-            cosigner ID as described in Section 5.3.1.
+   1.  Set the CosignedSubtree's cosigner_name based on the cosigner ID
+       as described in Section 5.3.1.
 
-        2.  Set the CosignedSubtree's timestamp to zero.
+   2.  Set the CosignedSubtree's timestamp to zero.
 
-        3.  Set the CosignedSubtree's log_origin based on log_id as
-            described in Section 5.3.1.
+   3.  Set the CosignedSubtree's log_origin based on log_id as described
+       in Section 5.3.1.
 
-        4.  Set the CosignedSubtree's start and end to the MTCProof's
-            start and end, respectively.
+   4.  Set the CosignedSubtree's start and end to the MTCProof's start
+       and end, respectively.
 
-        5.  Set the CosignedSubtree's subtree_hash to
-            expected_subtree_hash.
+   5.  Set the CosignedSubtree's subtree_hash to expected_subtree_hash.
 
    This procedure only replaces the signature verification portion of
    X.509 path validation.  The relying party MUST continue to perform
    other checks, such as checking expiry.
 
-   In this procedure, entry_hash can equivalently be computed in a
-   single pass from the DER-encoded TBSCertificate, without storing the
-   full TBSCertificateLogEntry or MTCLogEntry in memory:
+   In this procedure, entry_hash (steps 7 to 9) can equivalently be
+   computed in a single pass from the DER-encoded TBSCertificate,
+   without storing the full TBSCertificateLogEntry or MTCLogEntry in
+   memory:
 
    1.   Initialize a hash instance.
 
    2.   Write the octet 0x00 to the hash.  This is the domain separator
         for leaf nodes.
 
-   3.   Write the extensions field from the MTCProof to the hash.
+   3.   Write the extensions field from the MTCProof to the hash,
+        including its two-byte length prefix.
 
    4.   Write the big-endian, two-byte tbs_cert_entry value to the hash.
 
@@ -2359,7 +2365,10 @@ Table of Contents
    11.  Finalize the hash and set entry_hash to the result.
 
    This is possible because the structure in Section 5.2.1 omits the
-   TBSCertificateLogEntry's identifier and length octets.
+   TBSCertificateLogEntry's identifier and length octets.  This
+   procedure only replaces steps 7 to 9 above.  Relying parties MUST
+   still perform the rest of the procedure, including the validity
+   checks in steps 1 to 5.
 
 7.3.  Trusted Cosigners
 
@@ -2652,7 +2661,7 @@ Table of Contents
    *  caID itself (see Section 8.1).  This selects all standalone
       certificates.
 
-   *  {caID landmarks(1) N M} for all M from 0 to L, inclusive.  This
+   *  {caID landmarks(1) N M} for all M from 1 to L, inclusive.  This
       selects landmark-relative certificates from active landmarks up to
       L.
 

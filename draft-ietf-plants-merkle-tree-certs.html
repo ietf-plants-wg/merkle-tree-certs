@@ -3903,7 +3903,8 @@ def find_subtrees(start, end):
 </li>
         </ul>
 <p id="section-5.1-4">Future extensions to this protocol <span class="bcp14">MAY</span> define further allocations by adding to the registry defined in <a href="#mtc-ca-identifier-child-components" class="auto internal xref">Section 14.2.3</a>.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
-<p id="section-5.1-5">The CA's ID determines the CA's PKIX distinguished name using the construction described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-4.1" class="relref">Section 4.1</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">Note that the <code>landmarks</code> and <code>landmarkGroups</code> OIDs above will be subject to the 32-byte trust anchor ID length limit. CA IDs <span class="bcp14">MUST</span> be allocated to leave room for this and <span class="bcp14">SHOULD</span> be relatively short.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.1-6">The CA's ID determines the CA's PKIX distinguished name using the construction described in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-4.1" class="relref">Section 4.1</a> of [<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>.<a href="#section-5.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="issuance-logs">
@@ -4230,7 +4231,7 @@ MTCCertificationAuthority ::= SEQUENCE {
 Concretely, if <code>sigAlg</code> is one of the three ML-DSA algorithms defined in <span><a href="https://rfc-editor.org/rfc/rfc9881#section-3" class="relref">Section 3</a> of [<a href="#RFC9881" class="cite xref">RFC9881</a>]</span>, the encoded CosignedSubtree is the input message, the context string is the default empty string, and the output byte string is the resulting ML-DSA signature.<a href="#section-5.5-9.1.2" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.5-9.2">
-            <p id="section-5.5-9.2.1"><code>minSerial</code> and <code>maxSerial</code> describe the minimum and maximum allowed serial numbers from this CA, respectively. See <a href="#revoked-ranges" class="auto internal xref">Section 7.5</a> for discussion on setting these values.<a href="#section-5.5-9.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.5-9.2.1"><code>minSerial</code> and <code>maxSerial</code> describe the minimum and maximum allowed serial numbers from this CA, respectively. See <a href="#revoked-ranges" class="auto internal xref">Section 7.5</a> for discussion on setting these values. If <code>minSerial &gt; maxSerial</code>, no serial numbers will be allowed.<a href="#section-5.5-9.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.5-10">If this extension is present, the key described in <code>subjectPublicKeyInfo</code> is a CA cosigner key and subject to the usage restrictions described in <a href="#certification-authority-cosigners" class="auto internal xref">Section 5.4</a>. In particular, it <span class="bcp14">MUST NOT</span> be used to directly sign TBSCertificate structures.<a href="#section-5.5-10" class="pilcrow">¶</a></p>
@@ -4611,65 +4612,64 @@ struct {
 </li>
           <li id="section-7.2-2.12">
             <p id="section-7.2-2.12.1">Otherwise, check that the MTCProof's <code>signatures</code> contain a sufficient set of valid signatures from cosigners to satisfy the relying party's cosigner requirements (<a href="#trusted-cosigners" class="auto internal xref">Section 7.3</a>). Unrecognized cosigners <span class="bcp14">MUST</span> be ignored.<a href="#section-7.2-2.12.1" class="pilcrow">¶</a></p>
-<p id="section-7.2-2.12.2">
-Signatures are verified as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>. For each signature verification, the CosignedSubtree structure is constructed as follows:<a href="#section-7.2-2.12.2" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-7.2-2.12.3">
-<li id="section-7.2-2.12.3.1">
-                <p id="section-7.2-2.12.3.1.1">Set the CosignedSubtree's <code>cosigner_name</code> based on the cosigner ID as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>.<a href="#section-7.2-2.12.3.1.1" class="pilcrow">¶</a></p>
-</li>
-              <li id="section-7.2-2.12.3.2">
-                <p id="section-7.2-2.12.3.2.1">Set the CosignedSubtree's <code>timestamp</code> to zero.<a href="#section-7.2-2.12.3.2.1" class="pilcrow">¶</a></p>
-</li>
-              <li id="section-7.2-2.12.3.3">
-                <p id="section-7.2-2.12.3.3.1">Set the CosignedSubtree's <code>log_origin</code> based on <code>log_id</code> as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>.<a href="#section-7.2-2.12.3.3.1" class="pilcrow">¶</a></p>
-</li>
-              <li id="section-7.2-2.12.3.4">
-                <p id="section-7.2-2.12.3.4.1">Set the CosignedSubtree's <code>start</code> and <code>end</code> to the MTCProof's <code>start</code> and <code>end</code>, respectively.<a href="#section-7.2-2.12.3.4.1" class="pilcrow">¶</a></p>
-</li>
-              <li id="section-7.2-2.12.3.5">
-                <p id="section-7.2-2.12.3.5.1">Set the CosignedSubtree's <code>subtree_hash</code> to <code>expected_subtree_hash</code>.<a href="#section-7.2-2.12.3.5.1" class="pilcrow">¶</a></p>
-</li>
-            </ol>
 </li>
         </ol>
-<p id="section-7.2-3">This procedure only replaces the signature verification portion of X.509 path validation. The relying party <span class="bcp14">MUST</span> continue to perform other checks, such as checking expiry.<a href="#section-7.2-3" class="pilcrow">¶</a></p>
-<p id="section-7.2-4">In this procedure, <code>entry_hash</code> can equivalently be computed in a single pass from the DER-encoded TBSCertificate, without storing the full TBSCertificateLogEntry or MTCLogEntry in memory:<a href="#section-7.2-4" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-7.2-5">
-<li id="section-7.2-5.1">
-            <p id="section-7.2-5.1.1">Initialize a hash instance.<a href="#section-7.2-5.1.1" class="pilcrow">¶</a></p>
+<p id="section-7.2-3">Signatures are verified as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>. For each signature verification, the CosignedSubtree structure is constructed as follows:<a href="#section-7.2-3" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-7.2-4">
+<li id="section-7.2-4.1">
+            <p id="section-7.2-4.1.1">Set the CosignedSubtree's <code>cosigner_name</code> based on the cosigner ID as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>.<a href="#section-7.2-4.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li id="section-7.2-5.2">
-            <p id="section-7.2-5.2.1">Write the octet 0x00 to the hash. This is the domain separator for leaf nodes.<a href="#section-7.2-5.2.1" class="pilcrow">¶</a></p>
+          <li id="section-7.2-4.2">
+            <p id="section-7.2-4.2.1">Set the CosignedSubtree's <code>timestamp</code> to zero.<a href="#section-7.2-4.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li id="section-7.2-5.3">
-            <p id="section-7.2-5.3.1">Write the <code>extensions</code> field from the MTCProof to the hash.<a href="#section-7.2-5.3.1" class="pilcrow">¶</a></p>
+          <li id="section-7.2-4.3">
+            <p id="section-7.2-4.3.1">Set the CosignedSubtree's <code>log_origin</code> based on <code>log_id</code> as described in <a href="#signature-format" class="auto internal xref">Section 5.3.1</a>.<a href="#section-7.2-4.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li id="section-7.2-5.4">
-            <p id="section-7.2-5.4.1">Write the big-endian, two-byte <code>tbs_cert_entry</code> value to the hash.<a href="#section-7.2-5.4.1" class="pilcrow">¶</a></p>
+          <li id="section-7.2-4.4">
+            <p id="section-7.2-4.4.1">Set the CosignedSubtree's <code>start</code> and <code>end</code> to the MTCProof's <code>start</code> and <code>end</code>, respectively.<a href="#section-7.2-4.4.1" class="pilcrow">¶</a></p>
 </li>
-          <li id="section-7.2-5.5">
-            <p id="section-7.2-5.5.1">Write the TBSCertificate's <code>version</code>, <code>issuer</code>, <code>validity</code>, and <code>subject</code> fields to the hash.<a href="#section-7.2-5.5.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-5.6">
-            <p id="section-7.2-5.6.1">Write the <code>subjectPublicKeyInfo</code>'s <code>algorithm</code> field to the hash.<a href="#section-7.2-5.6.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-5.7">
-            <p id="section-7.2-5.7.1">Write the octet 0x04 to the hash. This is an OCTET STRING identifier.<a href="#section-7.2-5.7.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-5.8">
-            <p id="section-7.2-5.8.1">Write the octet L to the hash, where L is the hash length. (This assumes L is at most 127.)<a href="#section-7.2-5.8.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-5.9">
-            <p id="section-7.2-5.9.1">Write H to the hash, where H is the hash of the entire <code>subjectPublicKeyInfo</code> field.<a href="#section-7.2-5.9.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-5.10">
-            <p id="section-7.2-5.10.1">Write the remainder of the TBSCertificate contents octets to the hash, starting just after the <code>subjectPublicKeyInfo</code> field.<a href="#section-7.2-5.10.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-7.2-5.11">
-            <p id="section-7.2-5.11.1">Finalize the hash and set <code>entry_hash</code> to the result.<a href="#section-7.2-5.11.1" class="pilcrow">¶</a></p>
+          <li id="section-7.2-4.5">
+            <p id="section-7.2-4.5.1">Set the CosignedSubtree's <code>subtree_hash</code> to <code>expected_subtree_hash</code>.<a href="#section-7.2-4.5.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-7.2-6">This is possible because the structure in <a href="#log-entries" class="auto internal xref">Section 5.2.1</a> omits the TBSCertificateLogEntry's identifier and length octets.<a href="#section-7.2-6" class="pilcrow">¶</a></p>
+<p id="section-7.2-5">This procedure only replaces the signature verification portion of X.509 path validation. The relying party <span class="bcp14">MUST</span> continue to perform other checks, such as checking expiry.<a href="#section-7.2-5" class="pilcrow">¶</a></p>
+<p id="section-7.2-6">In this procedure, <code>entry_hash</code> (steps 7 to 9) can equivalently be computed in a single pass from the DER-encoded TBSCertificate, without storing the full TBSCertificateLogEntry or MTCLogEntry in memory:<a href="#section-7.2-6" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-7.2-7">
+<li id="section-7.2-7.1">
+            <p id="section-7.2-7.1.1">Initialize a hash instance.<a href="#section-7.2-7.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.2">
+            <p id="section-7.2-7.2.1">Write the octet 0x00 to the hash. This is the domain separator for leaf nodes.<a href="#section-7.2-7.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.3">
+            <p id="section-7.2-7.3.1">Write the <code>extensions</code> field from the MTCProof to the hash, including its two-byte length prefix.<a href="#section-7.2-7.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.4">
+            <p id="section-7.2-7.4.1">Write the big-endian, two-byte <code>tbs_cert_entry</code> value to the hash.<a href="#section-7.2-7.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.5">
+            <p id="section-7.2-7.5.1">Write the TBSCertificate's <code>version</code>, <code>issuer</code>, <code>validity</code>, and <code>subject</code> fields to the hash.<a href="#section-7.2-7.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.6">
+            <p id="section-7.2-7.6.1">Write the <code>subjectPublicKeyInfo</code>'s <code>algorithm</code> field to the hash.<a href="#section-7.2-7.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.7">
+            <p id="section-7.2-7.7.1">Write the octet 0x04 to the hash. This is an OCTET STRING identifier.<a href="#section-7.2-7.7.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.8">
+            <p id="section-7.2-7.8.1">Write the octet L to the hash, where L is the hash length. (This assumes L is at most 127.)<a href="#section-7.2-7.8.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.9">
+            <p id="section-7.2-7.9.1">Write H to the hash, where H is the hash of the entire <code>subjectPublicKeyInfo</code> field.<a href="#section-7.2-7.9.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.10">
+            <p id="section-7.2-7.10.1">Write the remainder of the TBSCertificate contents octets to the hash, starting just after the <code>subjectPublicKeyInfo</code> field.<a href="#section-7.2-7.10.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-7.2-7.11">
+            <p id="section-7.2-7.11.1">Finalize the hash and set <code>entry_hash</code> to the result.<a href="#section-7.2-7.11.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-7.2-8">This is possible because the structure in <a href="#log-entries" class="auto internal xref">Section 5.2.1</a> omits the TBSCertificateLogEntry's identifier and length octets. This procedure only replaces steps 7 to 9 above. Relying parties <span class="bcp14">MUST</span> still perform the rest of the procedure, including the validity checks in steps 1 to 5.<a href="#section-7.2-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="trusted-cosigners">
@@ -4822,7 +4822,7 @@ Signatures are verified as described in <a href="#signature-format" class="auto 
               <p id="section-8.2.1-3.1.1"><code>caID</code> itself (see <a href="#standalone-certificates-tls" class="auto internal xref">Section 8.1</a>). This selects all standalone certificates.<a href="#section-8.2.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-8.2.1-3.2">
-              <p id="section-8.2.1-3.2.1"><code>{caID landmarks(1) N M}</code> for all <code>M</code> from 0 to <code>L</code>, inclusive. This selects landmark-relative certificates from active landmarks up to <code>L</code>.<a href="#section-8.2.1-3.2.1" class="pilcrow">¶</a></p>
+              <p id="section-8.2.1-3.2.1"><code>{caID landmarks(1) N M}</code> for all <code>M</code> from 1 to <code>L</code>, inclusive. This selects landmark-relative certificates from active landmarks up to <code>L</code>.<a href="#section-8.2.1-3.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-8.2.1-4">To support these groups in the authenticating party, CAs <span class="bcp14">SHOULD</span> configure certificates to match the following trust anchor groups (Sections <a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-5.3" class="relref">5.3</a> and <a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08#section-7.2" class="relref">7.2</a> of <span>[<a href="#I-D.ietf-tls-trust-anchor-ids" class="cite xref">I-D.ietf-tls-trust-anchor-ids</a>]</span>):<a href="#section-8.2.1-4" class="pilcrow">¶</a></p>
