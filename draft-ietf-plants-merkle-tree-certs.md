@@ -973,7 +973,7 @@ Once allocated, the ID's entire object identifier (OID) arc is reserved by this 
 
 Future extensions to this protocol MAY define further allocations by adding to the registry defined in {{mtc-ca-identifier-child-components}}.
 
-Note that the `landmarks` and `landmarkGroup` OIDs above will be subject to the 32-byte trust anchor ID length limit. CA IDs MUST be allocated to leave room for this and SHOULD be relatively short.
+Note that the `landmarks` and `landmarkGroups` OIDs above will be subject to the 32-byte trust anchor ID length limit. CA IDs MUST be allocated to leave room for this and SHOULD be relatively short.
 
 The CA's ID determines the CA's PKIX distinguished name using the construction described in {{Section 4.1 of !I-D.ietf-tls-trust-anchor-ids}}.
 
