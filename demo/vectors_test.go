@@ -117,16 +117,63 @@ func TestSubtreeConsistencyProofVectors(t *testing.T) {
 	tree := subtreeVectorTree()
 	h := sha256.New()
 	for n := uint64(0); n <= subtreeVectorMax; n++ {
+		treeHash, err := SubtreeHash(tree, 0, n)
+		if err != nil {
+			t.Fatalf("SubtreeHash(0, %d): %v", n, err)
+		}
+		badTreeHash := treeHash
+		badTreeHash[0] ^= 1
 		for end := uint64(0); end <= n; end++ {
 			for start := uint64(0); start <= end; start++ {
 				if !IsValidSubtree(start, end) {
 					continue
+				}
+				subtreeHash, err := SubtreeHash(tree, start, end)
+				if err != nil {
+					t.Fatalf("SubtreeHash(%d, %d): %v", start, end, err)
 				}
 				proof, err := SubtreeConsistencyProof(tree, start, end, n)
 				if err != nil {
 					t.Fatalf("SubtreeConsistencyProof(%d, %d, %d): %v", start, end, n, err)
 				}
 				writeProofLine(h, fmt.Sprintf("[%d, %d) %d", start, end, n), proof)
+
+				if err := VerifySubtreeConsistencyProof(start, end, n, &subtreeHash, &treeHash, proof); err != nil {
+					t.Errorf("VerifySubtreeConsistencyProof(%d, %d, %d): %v", start, end, n, err)
+				}
+
+				if len(proof) > 0 {
+					if err := VerifySubtreeConsistencyProof(start, end, n, &subtreeHash, &treeHash, proof[:len(proof)-1]); err == nil {
+						t.Errorf("VerifySubtreeConsistencyProof(%d, %d, %d) unexpectedly succeeded with proof truncated by one byte", start, end, n)
+					}
+				}
+				if len(proof) >= HashSize {
+					if err := VerifySubtreeConsistencyProof(start, end, n, &subtreeHash, &treeHash, proof[:len(proof)-HashSize]); err == nil {
+						t.Errorf("VerifySubtreeConsistencyProof(%d, %d, %d) unexpectedly succeeded with proof truncated by a full hash", start, end, n)
+					}
+				}
+
+				extendedByte := slices.Concat(proof, []byte{0})
+				if err := VerifySubtreeConsistencyProof(start, end, n, &subtreeHash, &treeHash, extendedByte); err == nil {
+					t.Errorf("VerifySubtreeConsistencyProof(%d, %d, %d) unexpectedly succeeded with proof extended by one byte", start, end, n)
+				}
+
+				extendedHash := slices.Concat(proof, make([]byte, HashSize))
+				if err := VerifySubtreeConsistencyProof(start, end, n, &subtreeHash, &treeHash, extendedHash); err == nil {
+					t.Errorf("VerifySubtreeConsistencyProof(%d, %d, %d) unexpectedly succeeded with proof extended by a full hash", start, end, n)
+				}
+
+				badSubtreeHash := subtreeHash
+				badSubtreeHash[0] ^= 1
+				if err := VerifySubtreeConsistencyProof(start, end, n, &badSubtreeHash, &treeHash, proof); err == nil {
+					t.Errorf("VerifySubtreeConsistencyProof(%d, %d, %d) unexpectedly succeeded with modified subtree hash", start, end, n)
+				}
+
+				if start < end || n == 0 {
+					if err := VerifySubtreeConsistencyProof(start, end, n, &subtreeHash, &badTreeHash, proof); err == nil {
+						t.Errorf("VerifySubtreeConsistencyProof(%d, %d, %d) unexpectedly succeeded with modified tree hash", start, end, n)
+					}
+				}
 			}
 		}
 	}
