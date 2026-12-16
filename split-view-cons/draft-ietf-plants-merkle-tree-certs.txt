@@ -3217,7 +3217,7 @@ Table of Contents
       quorum includes some honest cosigner.
 
    *  The monitor checks log states observed by sufficient cosigners to
-      include some honest cosigner from each relying party.  Considering
+      include some honest cosigner from each quorum.  Considering
       additional checkpoints is relatively efficient for monitors, so
       Section 10.2 recommends comparing every cosigner's checkpoint.
 
