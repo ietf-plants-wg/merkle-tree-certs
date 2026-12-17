@@ -1868,6 +1868,7 @@ A CA might violate the append-only property of its log and present different vie
 
 * The relying party requires a sufficiently large quorum that each quorum includes some honest cosigner.
 * The monitor checks log states observed by sufficient cosigners to include some honest cosigner from each quorum. Considering additional checkpoints is relatively efficient for monitors, so {{choosing-cosigners}} recommends comparing every cosigner's checkpoint.
+* The monitor requires fresh log state from each cosigner, by requiring a checkpoint cosignature with a non-zero, sufficiently recent `timestamp` value ({{signature-format}}).
 
 Views that were not cosigned at all may not be detected, but they also will not be accepted by relying parties.
 
