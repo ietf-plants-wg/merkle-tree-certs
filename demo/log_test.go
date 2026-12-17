@@ -402,6 +402,9 @@ func TestLargeConsistencyProofs(t *testing.T) {
 			if err != nil {
 				t.Fatalf("SubtreeConsistencyProof(tree, %d, %d, %d) unexpectedly failed: %s", start, end, treeSize, err)
 			}
+			if err := VerifySubtreeConsistencyProof(start, end, treeSize, &subtreeHash, &treeHash, proof); err != nil {
+				t.Fatalf("VerifySubtreeConsistencyProof(%d, %d, %d) unexpectedly failed: %s", start, end, treeSize, err)
+			}
 
 			vectors = append(vectors, consistencyProofVector{
 				Start:       start,
@@ -463,4 +466,37 @@ func TestLargeConsistencyProofs(t *testing.T) {
 		t.Fatalf("could not write JSON: %s", err)
 	}
 	checkOrUpdateTestVectors(t, "large_consistency_proofs.json", vectorsJSON)
+}
+
+func TestVerifySubtreeConsistencyProofEdgeCases(t *testing.T) {
+	empty := HashEmpty()
+	badHash := empty
+	badHash[0] ^= 1
+
+	invalidInputs := []struct {
+		name           string
+		start, end, n  uint64
+		nodeHash, root HashValue
+		proof          []byte
+	}{
+		{"start > end", 3, 2, 4, empty, empty, nil},
+		{"misaligned subtree", 1, 3, 4, empty, empty, nil},
+		{"end > n", 0, 5, 4, empty, empty, nil},
+		{"empty subtree beyond n", 5, 5, 4, empty, empty, nil},
+		{"empty tree bad root hash", 0, 0, 0, empty, badHash, nil},
+		{"empty tree bad node hash", 0, 0, 0, badHash, empty, nil},
+		{"empty tree non-empty proof", 0, 0, 0, empty, empty, []byte{0}},
+		{"partial subtree empty proof", 0, 3, 4, empty, empty, nil},
+		{"partial subtree truncated first hash", 0, 3, 4, empty, empty, []byte{0}},
+	}
+	for _, tt := range invalidInputs {
+		if err := VerifySubtreeConsistencyProof(tt.start, tt.end, tt.n, &tt.nodeHash, &tt.root, tt.proof); err == nil {
+			t.Errorf("%s: VerifySubtreeConsistencyProof(%d, %d, %d) unexpectedly succeeded", tt.name, tt.start, tt.end, tt.n)
+		}
+	}
+
+	// An empty subtree in a non-empty tree does not constrain rootHash.
+	if err := VerifySubtreeConsistencyProof(2, 2, 4, &empty, &badHash, nil); err != nil {
+		t.Errorf("empty subtree in non-empty tree unexpectedly failed: %v", err)
+	}
 }
