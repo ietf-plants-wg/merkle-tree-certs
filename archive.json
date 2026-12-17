@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-15T19:21:53.897125+00:00",
+  "timestamp": "2026-12-17T05:35:46.244775+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -3077,15 +3077,22 @@
       "labels": [],
       "body": "[Requested by Michael Richardson](https://mailarchive.ietf.org/arch/msg/plants/rQPkX4tEQySSvMzsH1bciLkSL8o/)",
       "createdAt": "2026-02-08T15:40:48Z",
-      "updatedAt": "2026-12-15T12:55:18Z",
+      "updatedAt": "2026-12-16T22:24:00Z",
       "closedAt": null,
       "comments": [
         {
           "author": "grittygrease",
-          "authorAssociation": "NONE",
+          "authorAssociation": "CONTRIBUTOR",
           "body": "One note from WGLC review for when this section is expanded.\n\nSection 13.2 currently states unconditionally that monitors will spot split views and withheld entries. It also implies that individually honest cosigners give everyone a consistent view, even though disjoint cosigner quorums can follow separate histories.\n\nTwo clarifications would tighten that analysis:\n\n1. **Prevention vs. detection:** Preventing split views requires every pair of accepted quorums to share an honest consistency-enforcing cosigner. Detecting split views relies on monitors comparing checkpoints across cosigners (as Section 10.2 recommends).\n2. **Independent observation:** Monitors can only catch split views or withheld entries if they actually see the cosigners' commitments outside the CA, whether from direct cosigner endpoints, gossip, or another channel.",
           "createdAt": "2026-12-15T12:55:17Z",
           "updatedAt": "2026-12-15T12:55:17Z"
+        },
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "> Prevention vs. detection\n\nAh sure, I'll add a clause to point back here.\n\n> Independent observation\n\nThis does not seem right to me, but maybe I'm missing something?\n\nI don't think the reference to withheld entries is right. Once you know the checkpoint exists, you know which entries are supposed to exist and can flag if you can't find it.\n\nThe interesting question is whether the monitor saw a checkpoint consistent with what the relying parties observed. (As the section mentions, that's the only kind of split view that matters. If there's a split that never passed a relying party quorum, we don't care.)\n\nSo everything is relative to what the RP trusts. If you believe the cosigner is honest, then it doesn't matter where the commitment came from because the cosigner isn't going to sign a split view. If you don't believe the cosigner is honest, then that cosigner is useless and you had better require a more powerful quorum on the relying party. Fetching it directly from the cosigner isn't going to help because the cosigner is malicious here and would just give you different signatures.\n\nRFC 6962 talked about gossip schemes. _That_ could help there was some gossip path between the monitor and the relying party. However, that was mostly wishful thinking. In practice, that never materialized because there are significant privacy risks here. I think gossip is best not mentioned and left as potential future work if anyone ever makes a form that makes sense. (I'm skeptical.)\n",
+          "createdAt": "2026-12-16T22:24:00Z",
+          "updatedAt": "2026-12-16T22:24:00Z"
         }
       ]
     },
@@ -4373,15 +4380,15 @@
       "id": "I_kwDOJIBkVc8AAAABYXfY_g",
       "title": "Terminology: subtree signature vs cosignature",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/358",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "jsha",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "I count 6 instances of \"subtree signature\" in the draft and 4 instances of \"subtree cosignature.\" We should consolidate on one; I'm guessing the preference is for the latter?",
       "createdAt": "2026-10-19T19:30:52Z",
-      "updatedAt": "2026-10-21T22:23:12Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-16T21:54:15Z",
+      "closedAt": "2026-12-16T21:54:15Z",
       "comments": [
         {
           "author": "davidben",
@@ -4481,15 +4488,15 @@
       "id": "I_kwDOJIBkVc8AAAABot4htw",
       "title": "Section 4.4.3 Step 2: Check root_hash == HASH() when n == 0 (plus Appendix C.1.3 #6)",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/382",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "grittygrease",
-      "authorAssociation": "NONE",
+      "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Follow-up from [WGLC review](https://mailarchive.ietf.org/arch/msg/plants/VnRt3WMSZsfKMRwIfW5hzAJndd8/) (non-blocking verifier fix; no certificate can reference an empty tree).\n\n### Problem\nIn Section 4.4.3, a consistency verifier accepts an empty tree (`n == 0`) with any arbitrary `root_hash` instead of requiring `HASH()`.\n\nUnder RFC 9162 Section 2.1.1, an empty Merkle tree has one legal root hash: `MTH({}) = HASH()`. In Section 4.4.3, Step 1 requires `start == end == 0` when `n == 0`. Step 2 then accepts after checking only `proof` and `node_hash`:\n\n> 2. If `start` equals `end`, check the following conditions:\n>    - `proof` is an empty array.\n>    - `node_hash` is equal to `HASH()`, the hash of the empty string.\n>    If either condition does not hold, stop and fail the proof verification. If both hold, stop and accept the proof.\n\nSkipping `root_hash` makes sense for an empty subtree `[k, k)` inside a non-empty tree (`n > 0`), because any non-empty tree contains an empty range. When `n == 0`, however, the entire tree is empty, so accepting all-zero or random `root_hash` values accepts bogus empty-tree checkpoints.\n\n### Related appendix notes\n1. **Appendix C.1.3 item 6** flips a bit in `root_hash` only *\"with a non-empty subtree\"*, so the `n == 0` invalid-root case is not covered by the negative tests. (The accumulated proof-generation hash does not need to change.)\n2. **Appendix B.5 (overlap with #380):** #380 already fixes the step-number shift in Appendix B.5. Its new Step 2 explanation (*\"trivially consistent with any tree of size `n >= end` as long as `proof` is empty and `node_hash` is `HASH()`\"*) will also need the `n == 0` `root_hash == HASH()` condition once this is fixed.\n\n### Suggested fix\n- In Section 4.4.3 Step 2, add a third condition: *\"If `n` is 0, `root_hash` is equal to `HASH()`\"* (and change *\"If either condition... If both hold\"* to *\"If any condition... If all hold\"*).\n- Extend Appendix C.1.3 item 6 to also flip a bit in `root_hash` when `n == 0`.\n- Update the Step 2 sentence in Appendix B.5 to match if #380 merges first.\n\nHappy to send a PR for this if helpful.",
       "createdAt": "2026-12-15T13:19:44Z",
-      "updatedAt": "2026-12-15T17:58:37Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-16T06:40:46Z",
+      "closedAt": "2026-12-16T06:40:46Z",
       "comments": [
         {
           "author": "davidben",
@@ -4505,15 +4512,15 @@
       "id": "I_kwDOJIBkVc8AAAABouLZ_Q",
       "title": "Sections 5.1, 5.5, 7.1, 7.2, and 8.2.1: CA ID headroom, verifier parsing, and serial/landmark boundary clarifications",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/383",
-      "state": "OPEN",
+      "state": "CLOSED",
       "author": "grittygrease",
-      "authorAssociation": "NONE",
+      "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Follow-up from [WGLC review](https://mailarchive.ietf.org/arch/msg/plants/VnRt3WMSZsfKMRwIfW5hzAJndd8/) (non-blocking clarifications, updated after `4966b4f` and #378). These are small places where implementers could misread length limits, single-pass hashing, or boundary cases.\n\n### 1. CA ID length headroom (Section 5.1)\nA CA ID cannot use the full 32-byte Trust Anchor ID limit if the CA also needs derived log and landmark IDs.\n\nSection 7.1 notes that `draft-ietf-tls-trust-anchor-ids-08` caps Trust Anchor IDs at 32 bytes. Section 5.1 builds log and landmark IDs by appending child OID components to `caID`: `{caID logs(0) N}`, `{caID landmarks(1) N L}`, and `{caID landmarkGroups(2) N L}`.\n\nOver the full single-log ranges (`N <= 65535` takes up to 3 bytes; `L <= 2^48 - 1` takes up to 7 bytes; the child tag takes 1 byte), those suffixes use up to 11 bytes. That leaves 21 bytes for `caID` when using full-range landmarks, or 28 bytes for log IDs alone.\n\n**Ask:** Add a short note in Section 5.1 advising CA operators to leave headroom below 32 bytes when allocating `caID` (21 bytes covers full single-log landmark ranges; smaller ranges need less).\n\n### 2. Two small Section 7.2 verifier clarifications\n- **Single-pass Step 3 length prefix:** Clarify *\"Write the `extensions` field from the MTCProof to the hash\"* to state explicitly that the two-byte length prefix of `extensions` is hashed too (matching `MTCLogEntry` in Section 5.2.1).\n- **Cross-reference existing entry and outer constraints:** Section 5.2.1 caps reconstructed `MTCLogEntry` at 65,535 bytes, and Section 6.2 (alongside RFC 5280) requires the outer `Certificate.signatureAlgorithm` to be `id-alg-mtcProof` with omitted parameters. Brief pointers from Section 7.2 would help single-pass verifiers avoid overlooking them.\n\n### 3. Serial bounds and landmark zero (Sections 5.5, 7.1, and 8.2.1)\n- **`minSerial > maxSerial` (Sections 5.5 and 7.1):** Clarify that setting `minSerial > maxSerial` is valid and permits no serial numbers from the CA.\n- **`maxSerial` upper boundary (Section 7.1):** Note that `[maxSerial+1, 2^64)` is empty when `maxSerial` equals `mtcMaxSerial` (`2^64 - 1`), so fixed-width implementations do not overflow `maxSerial + 1`.\n- **Landmark zero in landmark groups (Section 8.2.1):** Section 8.2.1 defines single-log landmark groups *\"for all `M` from 0 to `L`, inclusive\"*, while Section 5.1 requires positive integers `N, L >= 1` and Section 6.4.1 states landmark 0 is never active. Align Section 8.2.1 to `1 <= M <= L`.\n\nHappy to send a PR covering these clarifications if helpful.",
       "createdAt": "2026-12-15T13:34:37Z",
-      "updatedAt": "2026-12-15T19:04:07Z",
-      "closedAt": null,
+      "updatedAt": "2026-12-16T06:41:41Z",
+      "closedAt": "2026-12-16T06:41:41Z",
       "comments": [
         {
           "author": "davidben",
@@ -25618,24 +25625,26 @@
       "id": "PR_kwDOJIBkVc8AAAABW7FvVA",
       "title": "Address various WGLC comments from Nick Sullivan",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/379",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "davidben",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "WGLC comments from @grittygrease in https://mailarchive.ietf.org/arch/msg/plants/VnRt3WMSZsfKMRwIfW5hzAJndd8/",
       "createdAt": "2026-12-15T00:17:51Z",
-      "updatedAt": "2026-12-15T19:05:30Z",
+      "updatedAt": "2026-12-15T20:27:16Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "6dde11c5c684f19ea52a27c6f49df9e2a5171893",
       "headRepository": "ietf-plants-wg/merkle-tree-certs",
       "headRefName": "wglc-nick",
-      "headRefOid": "36720f7fb95336e2e6b6abe5e9e3fe0d37ed9332",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "0962ac14c879d82cce696860df7420f8159a8db5",
+      "closedAt": "2026-12-15T20:27:13Z",
+      "mergedAt": "2026-12-15T20:27:13Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "98e58a5ef9acc917c4fec842a1009a04f8ddc91c"
+      },
       "comments": [
         {
           "author": "davidben",
@@ -25692,7 +25701,7 @@
             "abbreviatedOid": "d724986"
           },
           "author": "grittygrease",
-          "authorAssociation": "NONE",
+          "authorAssociation": "CONTRIBUTOR",
           "state": "COMMENTED",
           "body": "The updates to the Abstract, Section 7.4 (update service), Section 10.3 (retention), and Section 13.2 (mirrors vs. witnesses) all look good to me.\n\nOne small pairing change for Section 7.3: it defines `Transparency` as accepting only entries that monitors and subjects can see. A later paragraph then says relying parties *\"SHOULD ensure transparency by requiring a quorum of signatures from additional cosigners\"*, yet sets consistency checking as the minimum. Consistency alone does not make entries available to monitors.\n\nChanging that phrase to *\"SHOULD require a quorum of signatures from additional cosigners\"* keeps the consistency recommendation while removing the overclaim. Adding one short paragraph right after the witness/mirror paragraph covers both standalone and trusted-subtree verification, including mixed witness/mirror policies:\n\n> Consistency checking alone does not ensure entry availability. A policy intended to ensure that every accepted entry is independently available to relevant monitors needs every sufficient cosigner set, under its assumed fault model, to provide that availability. This applies both to standalone verification ({{verifying-certificate-signatures}}) and to establishing trusted subtrees ({{trusted-subtrees}}).",
           "createdAt": "2026-12-15T12:41:07Z",
@@ -25897,6 +25906,99 @@
               "updatedAt": "2026-12-15T19:05:30Z"
             }
           ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABewHeSQ",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "rjb4standards",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T19:33:59Z",
+          "updatedAt": "2026-12-15T19:34:00Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "What functions are available from the MTC Log operator for a relying party to check the status of a misissued certificate indicating it is no longer trusted. Is there some type of \"obsoleted by\" relationship pointing relying parties to more recent log entries for the certificate in the log, i.e. revoked status?",
+              "createdAt": "2026-12-15T19:33:59Z",
+              "updatedAt": "2026-12-15T19:34:00Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABewMo8g",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T19:38:58Z",
+          "updatedAt": "2026-12-15T19:38:58Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "Think we're getting a little bit disconnected from the original topic, but, [as the draft notes](https://ietf-plants-wg.github.io/merkle-tree-certs/draft-ietf-plants-merkle-tree-certs.html#name-revocation), MTCs are currently orthogonal to revocation. The existing X.509 constructions for them (CRLs, OCSP, expiry, and application-specific pushes like CRLSets and CRLite) work the same as they always did.\r\n\r\nThere's likely room to do more later. Compact serials and the log in general add some interesting opportunities. But given the need to get things deployed, the WG opted to treat this as later work. (Revocation is one of those things everyone likes to auger in on as A Thing To Solve, but both what it is and what there is to solve is a whole complex topic in itself.)",
+              "createdAt": "2026-12-15T19:38:58Z",
+              "updatedAt": "2026-12-15T19:38:58Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABewXzIw",
+          "commit": {
+            "abbreviatedOid": "d724986"
+          },
+          "author": "rjb4standards",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-15T19:50:08Z",
+          "updatedAt": "2026-12-15T19:50:09Z",
+          "comments": [
+            {
+              "originalPosition": 86,
+              "body": "Thanks for sharing your insights David. \r\nThe SCITT work group has completed a \"Trust Withdrawal\" use case/test case that you can see the results of here: https://github.com/stafordtituss/amep/tree/main/interop/scitt/sag-ctr-trust-withdrawal ",
+              "createdAt": "2026-12-15T19:50:09Z",
+              "updatedAt": "2026-12-15T19:50:09Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABewuMHw",
+          "commit": {
+            "abbreviatedOid": "36720f7"
+          },
+          "author": "grittygrease",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "LGTM once the small typo on line 1172 is fixed. Thanks for the quick updates and the clearer witness vs. mirror wording in Sections 7.3 and 13.2.",
+          "createdAt": "2026-12-15T20:13:04Z",
+          "updatedAt": "2026-12-15T20:13:04Z",
+          "comments": [
+            {
+              "originalPosition": 50,
+              "body": "Tiny typo:\n```suggestion\nThis document does not define any mandatory-to-implement algorithms and leaves it to the containing PKI or application profile.\n```",
+              "createdAt": "2026-12-15T20:13:04Z",
+              "updatedAt": "2026-12-15T20:13:04Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABew1JAA",
+          "commit": {
+            "abbreviatedOid": "36720f7"
+          },
+          "author": "lukevalenta",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-15T20:19:52Z",
+          "updatedAt": "2026-12-15T20:19:52Z",
+          "comments": []
         }
       ]
     },
@@ -25912,7 +26014,7 @@
       "labels": [],
       "body": "A few editorial fixes noticed while reviewing the draft:\n\n- **Consistency Proof Verification appendix**: Update step references after commit 519e6ee inserted the empty-subtree check as step 2 in *Verifying a Subtree Consistency Proof* (steps 2\u20138 shifted to 3\u20139, and step 7.2.1 shifted to 8.2.1), and briefly explain step 2.\n- **Subtrees appendix**: Clarify that the alignment description (`end - 1`, `BIT_WIDTH(end - start - 1)`, full vs. partial subtrees) applies to non-empty subtrees, noting empty subtrees (`start = end`).\n- **Single-Log Landmark Groups**: Update the example from \"landmarks 23 through 42\" (left over from the removed `max_active_landmarks = 20` example in commit f0ecb42) to \"active landmarks up to 42, inclusive\", and insert the missing \"certificate for\" in the pattern bullet.\n- **Minor typos**:\n  - *Verifying a Subtree Inclusion Proof*: \"as described {{...}}\" -> \"as described in {{...}}\"\n  - *Landmark Tree Sizes*: \"as determined follows:\" -> \"are determined as follows:\"\n  - *Allocating Landmarks*: \"Let `max_cert_lifetime` by\" -> \"be\"; \"equal to the its landmark's\" -> \"equal to its latest landmark's\"\n  - *Constructing Landmark-Relative Certificates*: \"Determine the `L`'s subtrees\" -> \"Determine `L`'s subtrees\"\n  - *Certificate Malleability*: \"canonical DER encoding TBSCertificate\" -> \"canonical DER encoding of TBSCertificate\"",
       "createdAt": "2026-12-15T10:31:07Z",
-      "updatedAt": "2026-12-15T18:48:48Z",
+      "updatedAt": "2026-12-16T10:37:33Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "6dde11c5c684f19ea52a27c6f49df9e2a5171893",
@@ -25925,7 +26027,15 @@
       "mergeCommit": {
         "oid": "d894853f248897d311bee66cc53196aee1982035"
       },
-      "comments": [],
+      "comments": [
+        {
+          "author": "clearmann",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "Thanks for the quick review and for adding me to the acknowledgments!",
+          "createdAt": "2026-12-16T10:37:33Z",
+          "updatedAt": "2026-12-16T10:37:33Z"
+        }
+      ],
       "reviews": [
         {
           "id": "PRR_kwDOJIBkVc8AAAABem9K7w",
@@ -25967,20 +26077,351 @@
       "id": "PR_kwDOJIBkVc8AAAABXLWv3A",
       "title": "Address various comments by Nick Sullivan",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/384",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "davidben",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Fixes #383\n\nCC @grittygrease",
       "createdAt": "2026-12-15T19:03:48Z",
-      "updatedAt": "2026-12-15T19:03:48Z",
+      "updatedAt": "2026-12-16T06:41:51Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "a923bcc43e412e7042011097107b53777388bf98",
       "headRepository": "ietf-plants-wg/merkle-tree-certs",
       "headRefName": "fix-383",
-      "headRefOid": "67e1e22b2c0c9791308c98e4e6a349c109340d00",
+      "headRefOid": "ea42b398b8f4cfc7cf88e3fbf83c467556d10b4c",
+      "closedAt": "2026-12-16T06:41:40Z",
+      "mergedAt": "2026-12-16T06:41:40Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "24d00ea4381ebbfd7fa15b1432f9d8c2cc9e7920"
+      },
+      "comments": [
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Thanks for the careful look over everything!",
+          "createdAt": "2026-12-16T06:41:51Z",
+          "updatedAt": "2026-12-16T06:41:51Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABewsshw",
+          "commit": {
+            "abbreviatedOid": "67e1e22"
+          },
+          "author": "lukevalenta",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-15T20:11:35Z",
+          "updatedAt": "2026-12-15T20:11:35Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABewuN2w",
+          "commit": {
+            "abbreviatedOid": "67e1e22"
+          },
+          "author": "grittygrease",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "LGTM with one tiny typo fix on line 976. Thanks for turning this around so quickly.",
+          "createdAt": "2026-12-15T20:13:06Z",
+          "updatedAt": "2026-12-15T20:13:06Z",
+          "comments": [
+            {
+              "originalPosition": 4,
+              "body": "Tiny typo to match `{caID landmarkGroups(2) N L}` above:\n```suggestion\nNote that the `landmarks` and `landmarkGroups` OIDs above will be subject to the 32-byte trust anchor ID length limit. CA IDs MUST be allocated to leave room for this and SHOULD be relatively short.\n```",
+              "createdAt": "2026-12-15T20:13:06Z",
+              "updatedAt": "2026-12-15T20:13:06Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 385,
+      "id": "PR_kwDOJIBkVc8AAAABXMeVAw",
+      "title": "Check root_hash == HASH() when n == 0 in consistency proof verification",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/385",
+      "state": "MERGED",
+      "author": "grittygrease",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Fixes #382.\n\n- In Section 4.4.3 Step 2, check that `root_hash` equals `HASH()` when `n` is 0.\n- Update the matching Step 2 sentence in Appendix B.5 (from #380).\n- Extend Appendix C.1.3 item 6 to also test flipping a bit in `root_hash` when `n` is 0.",
+      "createdAt": "2026-12-15T20:14:40Z",
+      "updatedAt": "2026-12-16T06:40:45Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "a923bcc43e412e7042011097107b53777388bf98",
+      "headRepository": "grittygrease/merkle-tree-certs",
+      "headRefName": "fix/empty-tree-consistency-check",
+      "headRefOid": "93bde45e198d68eca94406f3613e2b505375a6d0",
+      "closedAt": "2026-12-16T06:40:44Z",
+      "mergedAt": "2026-12-16T06:40:44Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "9d59eaf793d23229a8f47828f2327f4ffbc478c2"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABexC-Ow",
+          "commit": {
+            "abbreviatedOid": "8eb9d6b"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-15T20:33:43Z",
+          "updatedAt": "2026-12-15T20:35:50Z",
+          "comments": [
+            {
+              "originalPosition": 16,
+              "body": "Hmm, having \"when `n` is 0\" be a parenthetical reads odd to me when it's critical to making the next clause work. But if we surround with commas, I mean, it's *true* but getting increasingly difficult to parse. Since this is just non-normative explanatory text, what do you think about:\n\n```suggestion\nStep 2 handles the special case of an empty subtree (`start` equals `end`). Empty subtrees are trivially consistent with any containing tree.\n```\n\nIt's not very precise, but I think it communicates the important point. The precise thing is in the normative text.",
+              "createdAt": "2026-12-15T20:33:43Z",
+              "updatedAt": "2026-12-15T20:35:50Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 386,
+      "id": "PR_kwDOJIBkVc8AAAABXN9Jhg",
+      "title": "Firm up the recommended landmark allocation procedure",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/386",
+      "state": "OPEN",
+      "author": "davidben",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "WGLC feedback suggested it's a little ambiguous. Try to firm that up.",
+      "createdAt": "2026-12-15T21:52:30Z",
+      "updatedAt": "2026-12-17T03:45:41Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "98e58a5ef9acc917c4fec842a1009a04f8ddc91c",
+      "headRepository": "ietf-plants-wg/merkle-tree-certs",
+      "headRefName": "max-cert-lifetime",
+      "headRefOid": "50165c301954e47872dc20d9caeb3055be510f8c",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [
+        {
+          "author": "ounsworth",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "Thanks for trying to tighten this up. I think the way you're clarifying this actually points out the problem I'm trying to highlight.\r\n\r\nI'm still scratching my head over the way you're defining `max_cert_lifetime`. Normally, you'd define something by that name as a global CA parameter which is the largest `notAfter - notBefore` that the CA will ever put into an EE cert. But you're defining it as something different: the largest `notAfter - now()` of  all existing, non-revoked certs. So that's a _highly_ dynamic quantity that, in general, requires an O(n) pass over the entire merkle tree + CRLs in order to calculate it. And for what?\r\n\r\nYou probably have in your mind a CA that produces 7-day certs, and always 7-day certs, and `notBefore = now()` for all certs, and so `max(notAfter - now()) | forall certs` is always <= 7 days. But that's not going to be true once you leave WebPKI land. In fact I suspect there are enterprise CAs where that's gonna be highly not true. For example, a CA that's issuing TLS server certs for the corp intranet, and device LDevID certs for onboarded laptops and networking equipment (which commonly have a `notAfter = infinity`), and S/MIME certs, and physical ID badge certs, etc is going to have extremely dynamic cert lifetimes.\r\n\r\nI'll also pull in this sentence from the current 6.4.1:\r\n\r\n> A landmark's expiration time MUST be greater or equal to the notAfter time of every TBSCertificateLogEntry whose index is less than the tree size.\r\n\r\nIt's not clear to me why you need such a complicated calculation that takes into account the longest lived cert that the CA has ever issued. And like, if the CA issues even one cert with `notAfter = 99991231235959Z` (GeneralizedTime, 31 December 9999, 23:59:59 UTC -- which is the magic infinity value in RFC5280), then by this definition, no landmark above that is ever allowed to expire, even if every cert in that landmark is finite and expired. That doesn't make any sense to me.\r\n\r\n# First strawman scenario\r\n\r\nImagine an enterprise CA that typically issues short-lived certs, but once in a while it'll issue an admin credential that has the same lifetime as the CA cert (ex.: certifying a smartcard token for accessing the CA's HSM, let's say). Let's say the super long-lived cert is in Landmark N. The way you've defined this (I think), landmarks up to N-1 expire as you would expect, Landmark N effectively never expires, and landmarks > N also effectively never expire, even if every cert within their range is expired. \r\n\r\n\r\n# Second strawman scenario\r\n\r\nThis is gonna sound like a nitpick, but please bear with me: does this draft define the term \"current time\"?\r\n\r\nThere are two relevant definitions of \"current time\":\r\n\r\n1. Wall time, like, the thing on my watch.\r\n2. The time that the CA will put in the `notBefore` field of the cert it's currently issuing.\r\n\r\nIn WebPKI those will always be the same because you want issued certs to be usable immediately (in fact, if `notBefore` was OPTIONAL, WebPKI would have removed it from the CABF cert profile).\r\n\r\nBut in enterprise it's common to issue certs with a notBefore in the future.\r\n\r\nConsider:\r\n\r\nThe CA issues a batch of certs with `notBefore = now() + 1 year`, and `notAfter = now() + 1 year + 10 mins`. (which is valid X.509 and I'm sure there are special-purpose PKIs on the planet that do things like this; voting systems for example where you know well in advance the exact 8 hours during which the polling station will be open)\r\nThe CA creates a landmark for those certs.\r\nI think the way you're defining `max_cert_lifetime` is gonna behave really bizarrely here.\r\n\r\n# Third strawman scenario\r\n\r\nAny PKI issuing device certs with a `notAfter = infinity` (technically 99991231235959Z (GeneralizedTime, 31 December 9999, 23:59:59 UTC). This is the one case where a CA can issue certs with a `notAfter` value that's higher than the `notAfter` in the CA cert. Under the current draft wording, this will get you into situations where you have landmark expiry times of 99991231235959Z converted to linux epoch (which ... does that even fit in a u64?). Or worse, some badly-written implementation might try to compute `99991231235959Z - now()` and end up in an even bigger mess.\r\n\r\n# Summary\r\n\r\nThanks for clarifying the text, which has highlighted that I think the whole idea presented here will apply badly to enterprise CAs that have either erratic cert lifetimes, or that use the magic \"does not expire\" GeneralizedTime value.\r\n\r\nI think that this idea that landmarks expire monotonically needs a big re-think. I suspect that you could land in the right place by just deleting a bunch of text that makes assumptions about landmarks being sequentially expiring -- just say that each landmark's metadata carries its expiry time, which is the highest `notAfter` within its range, and don't say anything else.\r\n\r\nAnd landmark expiry times probably need to carry forward the magic infinity value from 5280.\r\n",
+          "createdAt": "2026-12-17T00:51:27Z",
+          "updatedAt": "2026-12-17T01:40:53Z"
+        },
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Ah yeah, that's a good point that there's a hidden assumption here. I think that assumption is pretty unavoidable at this layer, but perhaps you have better ideas than me.\r\n\r\nSo, it's worth noting (as the new text says) this is just a _recommended_ allocation pattern. If some application needs to do something different, that's fine. Even on the Web, Chrome's current policy does not mandate this. Chrome's policy says, for up-to-7-day CAs:\r\n\r\n> SHOULD generate landmarks approximately every hour, and MUST NOT exceed a total of 220 landmarks over any 7-day period\r\n\r\nAnd for up-to-47-day CAs:\r\n\r\n> SHOULD generate landmarks approximately every 4 hours, and MUST NOT exceed a total of 370 landmarks over any 47-day period.\r\n\r\nThe spec's version of this text is less specific, but it says:\r\n\r\n> As the issuance log grows, CAs continuously allocate new landmarks. More frequent allocation reduces landmark-relative certificate delay, while less frequent allocation reduces the size of the relying party's predistributed state. As described in [Section 7.4](https://ietf-plants-wg.github.io/merkle-tree-certs/draft-ietf-plants-merkle-tree-certs.html#trusted-subtrees), relying parties maintain some upper bound on active landmarks per CA. CAs SHOULD allocate landmarks such that the number of active landmarks, across all their logs, is within the bound for supported relying parties. [Section 6.4.2](https://ietf-plants-wg.github.io/merkle-tree-certs/draft-ietf-plants-merkle-tree-certs.html#allocating-landmarks) gives a RECOMMENDED procedure for allocating landmarks.\r\n\r\nI think that also points to where this is coming from, and the somewhat incompatibility between the landmarks optimization and expires = never certificates. At the end of the day, the client needs to get the landmark hashes for landmark-relative certificates to work. And we cannot have the client store unbounded state. (If we could, we wouldn't need PKIs. Pre-distribute every certificate to the client and move on.)\r\n\r\nWhatever that budget is for your application (let's arbitrarily pick 1,000 hashes), new certificates are going to keep coming in, which means new landmarks have to keep coming in, at whatever rate it is. At some point, you will exceed that budget, and then need to have things fall off the end. That's where expiry and monotonicity come from. If things fall off before they expire, you have a problem.\r\n\r\nSo what does that mean for your scenarios?\r\n\r\n### First strawman scenario\r\n\r\nIf your have an enterprise CA that is mostly short-lived (let's say 7 days) but sometimes long-lived (let's say 1 year), I think there are a few reasonable options:\r\n\r\n1. Don't do landmarks. Maybe you don't need landmarks and that's fine!\r\n\r\n2. Clock your CA to the 1 year window instead of the 7 day window. The main cost is that, for the same client state budget, you have to scale up your time between landmarks significantly, which makes landmarks less useful for the 7 day certs. But if the parameters work out, fine. This is an _upper bound_ on the lifetime, not the actual lifetime.\r\n\r\n3. Split into two CAs. Operate two bits of infrastructure next to each other, and configure your RPs to trust both. One issues up-to-7-day certs and one issues up-to-1-year certs. Now you're free to clock landmarks for each independently. Or maybe you only care about landmarks for one and not the other, that's fine too.\r\n\r\n### Second strawman scenario\r\n\r\nThe text was trying to avoid exactly that ambiguity. It's not the notBefore time.\r\n\r\n>  1. **At the time the CA begins running this procedure**, all existing, unrevoked TBSCertificateLogEntry structures in the current log, if any, MUST have a `notAfter` no more than `max_cert_lifetime` after the current time.\r\n> 2. **At the time the CA begins running this procedure**, all existing landmarks of the current log, if any, must expire no more than `max_cert_lifetime` after the current time.\r\n\r\nThat is, when you schedule the cron job, you have to make sure that, *at the time you schedule that cron job*, everything will expire before your `max_cert_lifetime`. That is so that setting landmark expiry will work.\r\n\r\nAnd then this one doesn't say \"current time\" in the first place.\r\n\r\n> 3. As long as the CA uses this procedure, whenever it adds a new TBSCertificateLogEntry to an issuance log, the entry MUST have a `notAfter` no more than `max_cert_lifetime` after **the log insertion time**.\r\n\r\n### Third strawman scenario\r\n\r\nSo, since the landmarks optimization fundamentally only works because certificates expire, you really just can't use the optimization with notAfter = infinity. That doesn't mean you can't issue notAfter = infinity. It just means that, as in the first strawman, you can:\r\n\r\n1. Don't do landmarks. Maybe you don't need landmarks and that's fine!\r\n\r\n2. Split into two CAs. The CA that issues infinite-lifetime certificates doesn't allocate landmarks.\r\n\r\nAbove all, remember that:\r\n\r\n1. Landmarks are optional. If they don't work for your application, don't use them. This is not trying to be all things to all applications.\r\n2. MTCs are optional. If they don't work for your PKI, use RFC 9881. It's fine. The Web PKI needs MTCs because it has a transparency requirement. But if some enterprise PKI needs RFC 9881, go use RFC 9881. It's fine. It'll even work in Chrome as a user-added root. Meh.\r\n\r\nDoes that address the concerns?",
+          "createdAt": "2026-12-17T02:22:22Z",
+          "updatedAt": "2026-12-17T02:23:36Z"
+        },
+        {
+          "author": "VeriCommons",
+          "authorAssociation": "NONE",
+          "body": "Step 1.3 answers the question I raised on the list about when the clock starts. To put a number on it: in a simulation of my future-dated example, a CA that clocked landmarks at 7 days would have a trusted landmark for only 144 of each certificate's 168 valid hours.\n\nI also simulated Mike's suggestion, that a landmark expires at the highest `notAfter` within its own range, against the current rule and against splitting the CA. Hourly landmarks, 7-day certificates, 450 days. The figures are active landmarks.\n\n| Long-lived issuance | Current rule | Per-range expiry | Two CAs |\n|---|---|---|---|\n| One never-expiring certificate | grows without bound | 169 | 168 + 1 |\n| One 398-day certificate per day | 9,552 | 559 | 168 + 398 |\n\nPer-range expiry never has more active landmarks than the current rule. With rare long-lived certificates it matches the split without a second CA.\n\nWith steady long-lived issuance it does not get around a per-CA limit. At a limit of 220, landmarks are pushed out from day 60. Discarding the newest, as Section 7.4 recommends, takes landmarks away from short-lived certificates: coverage averages 32% over the run, and half of them never have a trusted landmark. With two CAs the short-lived one stays at 100%. So \"fall off before they expire\" holds there.\n\nPer-range expiry would also bring two things with it:\n\n- A short-lived certificate that shares a landmark with a long-lived one is kept or evicted with it.\n- The C2SP landmark format requires expiration times to be monotonically decreasing and lets a decoder stop at the first expired landmark, so it would have to change as well: https://github.com/C2SP/C2SP/blob/mtc-tlog/v0.2.0/mtc-tlog.md",
+          "createdAt": "2026-12-17T03:03:16Z",
+          "updatedAt": "2026-12-17T03:03:16Z"
+        },
+        {
+          "author": "ounsworth",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "You said:\r\n\r\n> So, it's worth noting (as the new text says) this is just a recommended allocation pattern. If some application needs to do something different, that's fine. \r\n\r\nRespectfully, that's not true because the text in 6.4.2 that this PR is changing is actually not the source of the problem; the problem is text from  6.4.1, which is a fully normative MUST and therefore does not allow some application to do something different:\r\n\r\n> A landmark's expiration time MUST be greater or equal to the notAfter time of every TBSCertificateLogEntry whose index is less than the tree size.\r\n\r\nThat's the sentence causing all the problems where once you have a landmark that contains a cert with `notAfter = infinity`, then every landmark after it also can never expire, even if all the certs in that landmark are expired.\r\n\r\nNow that landmarks explicitly carry an expiry timestamp in their metadata, I really don't see why the expiry time of Landmark N needs to depend on the expiry time of Landmark N-1.\r\n",
+          "createdAt": "2026-12-17T03:06:13Z",
+          "updatedAt": "2026-12-17T03:08:15Z"
+        },
+        {
+          "author": "ounsworth",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "> At the end of the day, the client needs to get the landmark hashes for landmark-relative certificates to work. And we cannot have the client store unbounded state. (If we could, we wouldn't need PKIs. Pre-distribute every certificate to the client and move on.)\r\n\r\nThis sentence doesn't make any sense to me.\r\n\r\n\r\n> Whatever that budget is for your application (let's arbitrarily pick 1,000 hashes), new certificates are going to keep coming in, which means new landmarks have to keep coming in\r\n\r\nNot necessarily.\r\n\r\nConsider a batch of IoT devices that will comprise the internal network of a car or a satellite or something. It could well be that those want to use MTC for wire bandwidth reasons. You can well provision those things with `notAfter = infinity` certs, and provision them at manufacture time with all the landmarks they'll need to validate their peers. That'll be a fixed finite set of landmarks, determined at manufacture time, where the landmarks need to never expire because they cover certs that never expire. A setup like that is still much more robust with smaller local databases compared with direct public key pinning, so I don't understand why this would fall into the case of \"If we could, we wouldn't need PKIs\".\r\n\r\nSo, I think that \"landmarks that never expire leads to client needing to store an infinite number of landmarks\" is a false equivalence.\r\n\r\n# First strawman scenario\r\n\r\n> If your have an enterprise CA that is mostly short-lived (let's say 7 days) but sometimes long-lived (let's say 1 year), I think there are a few reasonable options:\r\n>\r\n> Don't do landmarks. Maybe you don't need landmarks and that's fine!\r\n\r\nBut landmarks are the only reason to do MTC. Without landmarks, you're better off just going with straight ML-DSA ... Are you admitting that for enterprise or IoT, straight ML-DSA is better than MTC?",
+          "createdAt": "2026-12-17T03:12:37Z",
+          "updatedAt": "2026-12-17T03:25:10Z"
+        },
+        {
+          "author": "ounsworth",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "> Third strawman scenario\r\n>\r\n> So, since the landmarks optimization fundamentally only works because certificates expire,\r\n\r\nCan you please explain that in more detail?\r\n\r\nLet me introduce Strawman Four:\r\n\r\nI am producing a batch of IoT devices / laptop secure boot chips, whatever that have an indeterminate lifetime, so there is no reasonable `notAfter` date that I can put on them. So even though I will issue the certs for all of these devices as a batch, you are saying that there is a fundamental reason that I can't group them into a landmark and give them landmark-relative certs? If that's true, then there's something fundamentally broken about the MTC design.",
+          "createdAt": "2026-12-17T03:33:52Z",
+          "updatedAt": "2026-12-17T03:33:52Z"
+        },
+        {
+          "author": "ounsworth",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "> Landmarks are optional. If they don't work for your application, don't use them. This is not trying to be all things to all applications.\r\n\r\nI am not convinced about this argument because as I see it, landmarks are **the only reason** that MTC would ever get used in an enterprise or IoT setting. These ecosystems already don't use CT. So a standalone MTC is strictly worse than a regular X.509 cert, right? Because a standalone MTC is 1 ML-DSA signature + some merkle tree path stuff; compared to 1 ML-DSA signature, right?\r\n\r\nSo when we're talking about enterprise / IoT, then landmarks are literally the entire reason to use MTC.\r\n\r\nIf that's really true that landmarks are fundamentally incompatible with long-lived EE certs, then I will vote against WGLC because either that needs to be re-designed, or we need to admit that MTCs are purpose-built for WebPKI and not appropriate for enterprise or IoT.",
+          "createdAt": "2026-12-17T03:38:54Z",
+          "updatedAt": "2026-12-17T03:45:41Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABeyYYsw",
+          "commit": {
+            "abbreviatedOid": "904d266"
+          },
+          "author": "lukevalenta",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-15T22:05:00Z",
+          "updatedAt": "2026-12-15T22:08:21Z",
+          "comments": [
+            {
+              "originalPosition": 10,
+              "body": "```suggestion\n   2. At the time the CA begins running this procedure, all existing landmarks of the current log, if any, must expire no more than `max_cert_lifetime` after the current time.\n```",
+              "createdAt": "2026-12-15T22:05:00Z",
+              "updatedAt": "2026-12-15T22:08:21Z"
+            },
+            {
+              "originalPosition": 9,
+              "body": "This reads a little better to me.\n```suggestion\n   1. At the time the CA begins running this procedure, all existing, unrevoked TBSCertificateLogEntry structures in the current log, if any, MUST have a `notAfter` no more than `max_cert_lifetime` after the current time.\n```",
+              "createdAt": "2026-12-15T22:05:27Z",
+              "updatedAt": "2026-12-15T22:08:21Z"
+            },
+            {
+              "originalPosition": 11,
+              "body": "```suggestion\n   3. As long as the CA uses this procedure, whenever it adds a new TBSCertificateLogEntry to an issuance log, the entry MUST have a `notAfter` no more than `max_cert_lifetime` after the log insertion time.\n```",
+              "createdAt": "2026-12-15T22:06:22Z",
+              "updatedAt": "2026-12-15T22:08:21Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 387,
+      "id": "PR_kwDOJIBkVc8AAAABXVADOA",
+      "title": "Consolidate on \"subtree cosignature\" terminology",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/387",
+      "state": "MERGED",
+      "author": "clearmann",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Replace the remaining 6 occurrences of \"subtree signature(s)\" in the draft body with \"subtree cosignature(s)\" to align with `c2sp.org/tlog-cosignature` and the rest of the document (leaving the historical changelog entry untouched).\n\nFixes #358",
+      "createdAt": "2026-12-16T07:59:43Z",
+      "updatedAt": "2026-12-16T21:54:14Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "24d00ea4381ebbfd7fa15b1432f9d8c2cc9e7920",
+      "headRepository": "clearmann/merkle-tree-certs",
+      "headRefName": "fix/subtree-cosignature-terminology",
+      "headRefOid": "a7ee878a80c8f64280f6d39861db7e3d0e78b1e2",
+      "closedAt": "2026-12-16T21:54:14Z",
+      "mergedAt": "2026-12-16T21:54:14Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "765824546dd7fca5fe784d33d439830e8d5428e5"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABe3_MWA",
+          "commit": {
+            "abbreviatedOid": "a7ee878"
+          },
+          "author": "copilot-pull-request-reviewer",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota. Try requesting a review at a lower effort level.\n\nAn organization owner can choose the repository organization as the billing source for reviews requested by members with a paid Copilot license. [Learn about Copilot code review billing](https://docs.github.com/en/copilot/concepts/agents/code-review#code-review-usage).",
+          "createdAt": "2026-12-16T07:59:51Z",
+          "updatedAt": "2026-12-16T07:59:51Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfFfMVA",
+          "commit": {
+            "abbreviatedOid": "a7ee878"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-16T21:54:07Z",
+          "updatedAt": "2026-12-16T21:54:07Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 388,
+      "id": "PR_kwDOJIBkVc8AAAABXXHh-g",
+      "title": "demo: add VerifySubtreeConsistencyProof and vector verification tests",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/388",
+      "state": "OPEN",
+      "author": "clearmann",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Currently `demo/log.go` implements `SubtreeConsistencyProof` generation, and `demo/vectors_test.go` / `demo/log_test.go` check the generated proof hashes, but `demo/` does not implement or exercise the verification procedure in Section 4.4.3 (unlike inclusion proofs, where `EvaluateSubtreeInclusionProof` is implemented and exercised against all vectors and negative cases).\n\nThis PR adds:\n- `VerifySubtreeConsistencyProof` in `demo/log.go`, following Section 4.4.3 (including the `n == 0` `root_hash == HASH()` check from #385).\n- Positive and negative verification checks in `TestSubtreeConsistencyProofVectors` matching all 6 items in Appendix C.1.3 (valid proofs, 1-byte / 1-hash truncation, 1-byte / 1-hash extension, modified subtree hash, and modified tree hash for non-empty subtrees and `n == 0`).\n- Verification of all 21 large-tree (48/63/64-bit) consistency proof vectors in `TestLargeConsistencyProofs`, plus `TestVerifySubtreeConsistencyProofEdgeCases` for invalid inputs and empty-tree/partial-subtree edge cases.\n\nTesting:\n- `gofmt -l demo/log.go demo/log_test.go demo/vectors_test.go` (clean)\n- `go vet ./...` (clean)\n- `go test -race -count=1 ./...` (pass; 100.0% statement coverage on `VerifySubtreeConsistencyProof`)",
+      "createdAt": "2026-12-16T10:19:31Z",
+      "updatedAt": "2026-12-16T10:37:36Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "24d00ea4381ebbfd7fa15b1432f9d8c2cc9e7920",
+      "headRepository": "clearmann/merkle-tree-certs",
+      "headRefName": "demo-verify-consistency-proof",
+      "headRefOid": "e4a83094810dc1a05652abafd76da39453645911",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [
+        {
+          "author": "clearmann",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "I noticed `demo/` didn't yet implement or test Section 4.4.3's consistency proof verification. Since CI currently only checks the draft and ASN.1, I verified all accumulated and large-tree vectors locally with `go test -race -count=1 ./...`. Happy to adjust the API or test layout if you'd prefer a different structure.",
+          "createdAt": "2026-12-16T10:37:36Z",
+          "updatedAt": "2026-12-16T10:37:36Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABe6CMNg",
+          "commit": {
+            "abbreviatedOid": "e4a8309"
+          },
+          "author": "copilot-pull-request-reviewer",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota. Try requesting a review at a lower effort level.\n\nAn organization owner can choose the repository organization as the billing source for reviews requested by members with a paid Copilot license. [Learn about Copilot code review billing](https://docs.github.com/en/copilot/concepts/agents/code-review#code-review-usage).",
+          "createdAt": "2026-12-16T10:19:39Z",
+          "updatedAt": "2026-12-16T10:19:39Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 389,
+      "id": "PR_kwDOJIBkVc8AAAABXjk8eg",
+      "title": "Elaborate on split views a bit more",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/389",
+      "state": "OPEN",
+      "author": "davidben",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Addresses the first half of #180\n\n@grittygrease, how does this look to you?",
+      "createdAt": "2026-12-16T22:53:25Z",
+      "updatedAt": "2026-12-16T22:53:25Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "765824546dd7fca5fe784d33d439830e8d5428e5",
+      "headRepository": "ietf-plants-wg/merkle-tree-certs",
+      "headRefName": "split-view-cons",
+      "headRefOid": "fabd68ce0eed2f220b333fedb03548a6b58246e6",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
