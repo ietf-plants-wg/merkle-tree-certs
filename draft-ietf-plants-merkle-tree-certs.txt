@@ -2111,7 +2111,10 @@ Table of Contents
 
    A serving protocol that publishes landmarks SHOULD publish enough
    information to determine each active landmark's number, tree size,
-   and expiration time.
+   expiration time, and landmark subtrees.  For the oldest active
+   landmark, this can be achieved by additionally publishing the tree
+   size of the immediately preceding landmark, even if that landmark has
+   expired.
 
    For example, [MTC-TLOG] defines a format for publishing active
    landmarks for Merkle Tree Certificates that use [TLOG-TILES].
