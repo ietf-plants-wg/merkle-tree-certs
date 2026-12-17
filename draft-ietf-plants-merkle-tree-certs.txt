@@ -4856,10 +4856,10 @@ Acknowledgements
    contributed over the history of these protocols.
 
    The authors additionally thank Bob Beck, Corey Bonnell, Steven
-   Collison, Ryan Dickson, Aaron Gable, Ameer Ghani, Nick Harper, Jacob
-   Hoffman-Andrews, Russ Housley, Dennis Jackson, Man Liu, Ilari
-   Liusvaara, Brendan McMillion, Matthew McPherrin, Sanketh Menda, Matt
-   Mueller, Mike Ounsworth, Chris Patton, Michael Richardson, Ryan
+   Collison, Ryan Dickson, Aaron Gable, Ameer Ghani, Egor Gudzenko, Nick
+   Harper, Jacob Hoffman-Andrews, Russ Housley, Dennis Jackson, Man Liu,
+   Ilari Liusvaara, Brendan McMillion, Matthew McPherrin, Sanketh Menda,
+   Matt Mueller, Mike Ounsworth, Chris Patton, Michael Richardson, Ryan
    Sleevi, Job Snijders, Emily Stark, Rob Stradling, and Nick Sullivan
    for many valuable discussions and insights which led to this
    document, as well as feedback and contributions to the document
