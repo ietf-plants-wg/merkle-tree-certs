@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 19 June 2027                                         Apple Inc.
+Expires: 20 June 2027                                         Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                        16 December 2026
+                                                        17 December 2026
 
 
                         Merkle Tree Certificates
@@ -64,7 +64,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 19 June 2027.
+   This Internet-Draft will expire on 20 June 2027.
 
 Copyright Notice
 
@@ -3210,10 +3210,23 @@ Table of Contents
    A CA might violate the append-only property of its log and present
    different views to different parties.  However, each individual
    cosigner will only follow a single append-only view of the log
-   history.  Provided the cosigners are correctly operated, relying
-   parties and monitors will observe consistent views.  Views that were
-   not cosigned at all may not be detected, but they also will not be
-   accepted by relying parties.
+   history.  A relying party will observe consistent views with a
+   monitor provided:
+
+   *  The relying party requires a sufficiently large quorum that each
+      quorum includes some honest cosigner.
+
+   *  The monitor checks log states observed by sufficient cosigners to
+      include some honest cosigner from each quorum.  Considering
+      additional checkpoints is relatively efficient for monitors, so
+      Section 10.2 recommends comparing every cosigner's checkpoint.
+
+   *  The monitor requires fresh log state from each cosigner, by
+      requiring a checkpoint cosignature with a non-zero, sufficiently
+      recent timestamp value (Section 5.3.1).
+
+   Views that were not cosigned at all may not be detected, but they
+   also will not be accepted by relying parties.
 
    If the CA sends one view to some cosigners and another view to other
    cosigners, it is possible that multiple views will be accepted by
