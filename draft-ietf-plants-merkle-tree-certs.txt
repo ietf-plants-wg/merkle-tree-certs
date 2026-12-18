@@ -5,13 +5,13 @@
 PKI, Logs, And Tree Signatures                               D. Benjamin
 Internet-Draft                                                Google LLC
 Intended status: Standards Track                              D. O'Brien
-Expires: 20 June 2027                                         Apple Inc.
+Expires: 21 June 2027                                         Apple Inc.
                                                         B. E. Westerbaan
                                                               L. Valenta
                                                               Cloudflare
                                                              F. Valsorda
                                                                   Geomys
-                                                        17 December 2026
+                                                        18 December 2026
 
 
                         Merkle Tree Certificates
@@ -64,7 +64,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 20 June 2027.
+   This Internet-Draft will expire on 21 June 2027.
 
 Copyright Notice
 
@@ -4264,7 +4264,8 @@ B.2.  Subtrees
        |1| |2| |3| |4|              level 0
        +-+ +-+ +-+ +-+
 
-                   Figure 14: An example misaligned tree
+      Figure 14: An example of a misaligned tree which does not share
+                   intermediate nodes with the full tree.
 
    The numerical constraints on start and end in Section 4.1 restrict
    non-empty subtrees to ensure that they are properly aligned with the
@@ -4294,8 +4295,8 @@ B.2.  Subtrees
 
    *  Subtrees whose sizes are not a power of two are called _partial
       subtrees_. A partial subtree's root node will be in the original
-      tree of size n, if and only if n = end.  Otherwise, non-leaf nodes
-      along the partial subtree's right edge will not be part of the
+      tree of size n, if and only if n = end.  Otherwise, not all nodes
+      along the partial subtree's right edge will be present in the
       original tree.
 
    The difference between full and partial subtrees does not impact
