@@ -2325,7 +2325,7 @@ Given a list of elements and a Merkle Tree over them, it is possible to construc
     |1| |2| |3| |4|              level 0
     +-+ +-+ +-+ +-+
 ~~~
-{: #fig-misaligned-tree title="An example of misaligned tree"}
+{: #fig-misaligned-tree title="An example of a misaligned tree which does not share intermediate nodes with the full tree."}
 
 The numerical constraints on `start` and `end` in {{definition-of-a-subtree}} restrict non-empty subtrees to ensure that they are properly aligned with the original tree as to permit subtree consistency proofs. (Empty subtrees, where `start = end`, contain no elements and are always valid for `0 <= start <= n`.) A Merkle Tree built over a non-empty `[start, end)` has size `end - start`, and is constructed as if `start` were the first element of the sequence at index zero. To be aligned, `start` must be the leftmost leaf of the lowest common ancestor of `start` and `end - 1` in the original tree:
 
