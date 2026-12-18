@@ -2331,7 +2331,7 @@ Given a list of elements and a Merkle Tree over them, it is possible to construc
     |1| |2| |3| |4|              level 0
     +-+ +-+ +-+ +-+
 ~~~
-{: #fig-misaligned-tree title="An example misaligned tree"}
+{: #fig-misaligned-tree title="An example of a misaligned tree which does not share intermediate nodes with the full tree."}
 
 The numerical constraints on `start` and `end` in {{definition-of-a-subtree}} restrict non-empty subtrees to ensure that they are properly aligned with the original tree as to permit subtree consistency proofs. (Empty subtrees, where `start = end`, contain no elements and are always valid for `0 <= start <= n`.) A Merkle Tree built over a non-empty `[start, end)` has size `end - start`, and is constructed as if `start` were the first element of the sequence at index zero. To be aligned, `start` must be the leftmost leaf of the lowest common ancestor of `start` and `end - 1` in the original tree:
 
@@ -2343,7 +2343,7 @@ Though most nodes overlap, not every node of the subtree is necessarily in the l
 
 * Subtrees whose sizes are a power of two are called *full subtrees*. A full subtree's root node will always be in the original tree.
 
-* Subtrees whose sizes are not a power of two are called *partial subtrees*. A partial subtree's root node will be in the original tree of size `n`, if and only if `n = end`. Otherwise, non-leaf nodes along the partial subtree's right edge will not be part of the original tree.
+* Subtrees whose sizes are not a power of two are called *partial subtrees*. A partial subtree's root node will be in the original tree of size `n`, if and only if `n = end`. Otherwise, not all nodes along the partial subtree's right edge will be present in the original tree.
 
 The difference between full and partial subtrees does not impact their usage, but they can help in understanding the proof constructions below.
 
