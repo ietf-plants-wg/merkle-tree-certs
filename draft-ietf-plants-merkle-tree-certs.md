@@ -1382,14 +1382,21 @@ Mistakes in landmark sequence allocation only impact availability, not security.
 
 It is RECOMMENDED that landmarks be allocated using the following procedure:
 
-1. Let `max_cert_lifetime` be some upper bound on the CA's certificate lifetime.
-1. Select some `time_between_landmarks` duration.
-2. Define a series of consecutive, non-overlapping time intervals, each of duration `time_between_landmarks`.
-3. At most once per time interval, run the following:
+1. Select an upper bound on the lifetime of certificates issued by the CA, `max_cert_lifetime`. Specifically:
+   1. At the time the CA begins running this procedure, all existing, unrevoked TBSCertificateLogEntry structures in the current log, if any, MUST have a `notAfter` no more than `max_cert_lifetime` after the current time.
+   2. At the time the CA begins running this procedure, all existing landmarks of the current log, if any, must expire no more than `max_cert_lifetime` after the current time.
+   3. As long as the CA uses this procedure, whenever it adds a new TBSCertificateLogEntry to an issuance log, the entry MUST have a `notAfter` no more than `max_cert_lifetime` after the log insertion time.
+2. Select a time duration, `time_between_landmarks`.
+3. Define a series of consecutive, non-overlapping time intervals, each of duration `time_between_landmarks`.
+4. At most once per time interval, run the following:
    1. If the current log's tree size is equal to its latest landmark's tree size, do nothing.
    2. Otherwise, append a landmark to the current log whose tree size is the current tree size and whose expiry is the current time plus `max_cert_lifetime`.
 
 This procedure ensures there are at most `ceil(max_cert_lifetime / time_between_landmarks) + 1` active landmarks across all of the CA's logs. For example, if `max_cert_lifetime` is 7 days and `time_between_landmarks` is one hour, there will be at most 169 active landmarks, or 338 active landmark subtrees. The relying party state is then 10,816 bytes with SHA-256.
+
+The CA MAY restart this procedure with different `max_cert_lifetime` or `time_between_landmarks`, but this is NOT RECOMMENDED. If a CA reduces its `time_between_landmarks`, the number of active landmarks will increase, which may then hit relying party limits. If a CA wishes to reduces its `max_cert_lifetime`, it MUST satisfy all the requirements in step 1. In particular, requirements 1.1 and 1.2 can require the CA to increment its current log number, or wait for existing entries in the current log to become sufficiently old.
+
+CAs are not required to follow this procedure and MAY allocate landmarks in any way that satisfies the requirements in {{landmark-tree-sizes}} and any policy requirements set by supported relying parties. For example, a CA that sees more issuance during certain hours of the day MAY opt to allocate landmarks more frequently during those hours.
 
 ### Publishing Landmarks
 
