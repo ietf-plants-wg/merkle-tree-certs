@@ -2337,7 +2337,7 @@ Though most nodes overlap, not every node of the subtree is necessarily in the l
 
 * Subtrees whose sizes are a power of two are called *full subtrees*. A full subtree's root node will always be in the original tree.
 
-* Subtrees whose sizes are not a power of two are called *partial subtrees*. A partial subtree's root node will be in the original tree of size `n`, if and only if `n = end`. Otherwise, nodes along the partial subtree's right edge are present in the original tree if and only if they are roots of full subtrees.
+* Subtrees whose sizes are not a power of two are called *partial subtrees*. A partial subtree's root node will be in the original tree of size `n`, if and only if `n = end`. Otherwise, not all nodes along the partial subtree's right edge will be present in the original tree.
 
 The difference between full and partial subtrees does not impact their usage, but they can help in understanding the proof constructions below.
 
