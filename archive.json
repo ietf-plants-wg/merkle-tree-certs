@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T05:35:46.244775+00:00",
+  "timestamp": "2026-12-20T04:42:13.743902+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -3077,7 +3077,7 @@
       "labels": [],
       "body": "[Requested by Michael Richardson](https://mailarchive.ietf.org/arch/msg/plants/rQPkX4tEQySSvMzsH1bciLkSL8o/)",
       "createdAt": "2026-02-08T15:40:48Z",
-      "updatedAt": "2026-12-16T22:24:00Z",
+      "updatedAt": "2026-12-17T20:19:30Z",
       "closedAt": null,
       "comments": [
         {
@@ -3093,6 +3093,27 @@
           "body": "> Prevention vs. detection\n\nAh sure, I'll add a clause to point back here.\n\n> Independent observation\n\nThis does not seem right to me, but maybe I'm missing something?\n\nI don't think the reference to withheld entries is right. Once you know the checkpoint exists, you know which entries are supposed to exist and can flag if you can't find it.\n\nThe interesting question is whether the monitor saw a checkpoint consistent with what the relying parties observed. (As the section mentions, that's the only kind of split view that matters. If there's a split that never passed a relying party quorum, we don't care.)\n\nSo everything is relative to what the RP trusts. If you believe the cosigner is honest, then it doesn't matter where the commitment came from because the cosigner isn't going to sign a split view. If you don't believe the cosigner is honest, then that cosigner is useless and you had better require a more powerful quorum on the relying party. Fetching it directly from the cosigner isn't going to help because the cosigner is malicious here and would just give you different signatures.\n\nRFC 6962 talked about gossip schemes. _That_ could help there was some gossip path between the monitor and the relying party. However, that was mostly wishful thinking. In practice, that never materialized because there are significant privacy risks here. I think gossip is best not mentioned and left as potential future work if anyone ever makes a form that makes sense. (I'm skeptical.)\n",
           "createdAt": "2026-12-16T22:24:00Z",
           "updatedAt": "2026-12-16T22:24:00Z"
+        },
+        {
+          "author": "grittygrease",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "The case I had in mind is an **honest** cosigner paired with a **malicious CA** that hides the cosigner's latest checkpoint from monitors.\n\nAsking only the CA what a cosigner signed is like an auditor asking a suspect bookkeeper to relay a notary's receipts: the notary is honest, yet the bookkeeper can still hold back the newest receipt.\n\nConcretely, even if every cosigner is honest:\n\n- **Hidden extension:** A malicious CA serves tree size 100 publicly, appends a rogue cert at index 100 (size 101), gets honest witness `W` to cosign size 101, uses that cosignature on a targeted cert, and keeps serving size 100 to monitors. Because `W` saw a valid append (`100 -> 101`), `W` acted honestly, yet monitors never learn size 101 (or the withheld entry) exists unless they check `W` directly.\n- **Hidden fork (`1-of-2`):** The CA sends Tree A to honest `W1` (and serves `W1`'s checkpoints publicly) and sends Tree B to honest `W2` (using `W2`'s cosignature only on a targeted cert). Both witnesses acted honestly; monitors only see the conflict if they fetch `W2`'s latest checkpoint from `W2` itself rather than relying on the CA to relay it.\n\nThat is why `tlog-witness` defines its Monitor Retrieval Mechanism (`GET <monitoring prefix>/<origin hash>/checkpoint`) and `draft-sanketh-plants-mtc-architecture-00` Section 2.5 says monitors fetch checkpoints from the cosigners themselves rather than only through the CA.",
+          "createdAt": "2026-12-17T16:25:30Z",
+          "updatedAt": "2026-12-17T16:25:30Z"
+        },
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Ah I see. So you're just worried about stale checkpoints here? That's why the checkpoint cosignatures have timestamps in them:\n\n> Semantically, a checkpoint cosignature is a statement that the specified tree hash is consistent with all other historical views of the log observed by the cosigner. **It is also a statement that, as of the specified time, this is the largest consistent tree the cosigner has observed for the log.** Any additional statements by the cosigner, described below, also apply.\n\nhttps://c2sp.org/tlog-cosignature@v1.1.0#checkpoint-cosignatures\n\nSo while I agree that monitors should fetch signatures from the cosigners anyway, the timestamps are enough to let a monitor demand freshness even without it.\n\n(Aside: this stronger property is also why subtree cosignatures lack timestamps. That property is not meaningful for subtrees. Possibly we could have had them be totally separate signature types, but mostly there wasn't a clear reason for subtree timestamps when indices did the job. Ah well)\n\n",
+          "createdAt": "2026-12-17T20:11:07Z",
+          "updatedAt": "2026-12-17T20:11:07Z"
+        },
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Merged https://github.com/ietf-plants-wg/merkle-tree-certs/pull/389 with a note about timestamps. Let me know if that covers everything!",
+          "createdAt": "2026-12-17T20:19:30Z",
+          "updatedAt": "2026-12-17T20:19:30Z"
         }
       ]
     },
@@ -4474,14 +4495,29 @@
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/381",
       "state": "OPEN",
       "author": "grittygrease",
-      "authorAssociation": "NONE",
+      "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Follow-up from WGLC discussion ([David's reply](https://mailarchive.ietf.org/arch/msg/plants/7cTYI9xh3iP65EF_GOzAzy_sLLw/) and [Kevin Kai's RFC 5035 note](https://mailarchive.ietf.org/arch/msg/plants/XsE8V2A7_Z-Ki2E-OLkyRHym3tI/)).\n\n### Purpose and scope\nI agree with keeping operational lifecycles, retirement procedures, and incident playbooks out of this document. Still, three narrow protocol-level traps follow directly from the wire format (`timestamp = 0` on certificate cosignatures, cached trusted subtrees skipping Step 12, and malleable `MTCProof` encodings).\n\nBelow is a minimal split: a few short sentences here to state those protocol constraints, and the operational procedures moved to the architecture document (`#192` and `draft-sanketh-plants-mtc-architecture`).\n\n### 1. Small Additions to This Draft\n\n**Section 7.4 (1 sentence, after the existing assurance requirement):**\n> When a policy change affects the assurance used to establish a trusted subtree, the relying party MUST NOT use that subtree unless it has assurance that the subtree satisfies the revised policy (including via a trusted update service).\n\n**Section 7.5 (3 short sentences, appended to the prospective-distrust / `[SCTNotAfter]` paragraph):**\n> `TBSCertificate.validity.notBefore` alone does not establish issuance before a distrust cutoff, since base cosignature guarantees do not authenticate issuance time. Index-based freezes must bound every permitted log (rejecting unlisted logs) and rely on trusted commitments to those prefixes. Because certificate cosignatures require `timestamp` to be zero, shared-cosigner retirement cannot rely on cosignature timestamps, and index bounds alone do not protect against a compromised cosigner that can still satisfy an accepted quorum.\n\n**Section 13.6 (Certificate Malleability, clarifying the final sentence):**\n> Applications needing an identifier stable across alternative `MTCProof` encodings MUST derive it from `TBSCertificate`; protocols that deliberately hash the full `Certificate` (such as `SigningCertificateV2`, {{?RFC5035}}) will no longer match if `MTCProof` is replaced.\n\n### 2. Operational Guidance for the Architecture Document (`#192` / `draft-sanketh-plants-mtc-architecture`)\n\n1. **Planned shared-cosigner retirement (extending Section 5.2):** Keep the per-log index bound under `timestamp = 0`. Add remaining-validity ceilings that account for future-dated certificates, plus failing closed on unlisted or failover logs for a retiring cosigner. Also add Kevin Kai's case: re-establishing trust in an identical active landmark subtree lets Step 11 verify the original certificate unchanged, preserving full-certificate hashes like RFC 5035 `SigningCertificateV2`.\n2. **Cosigner key compromise recovery (Section 7.3):** Building on Section 5.1's trusted-subtree discarding and Section 5.2's post-retirement note, spell out why per-log bounds fail against a compromised cosigner key that can complete an accepted quorum (for example, signing a fresh `[k, k+1)` subtree below the bound). Contrast immediate key removal with planned index-bound retirement.\n3. **Multi-log CA freezes:** Appendix C.2 and Section 5.4 already cover per-log bounds across earlier logs and authenticated prefix commitments. Cross-link that guidance from the revocation and distrust section. Also cover rejecting skipped or unlisted earlier logs, not just later log numbers, and checking that accepted quorums cannot bypass the retained prefix commitments.\n\nLet me know if this split works; happy to send a small PR for the text above and help with the architecture document.",
       "createdAt": "2026-12-15T12:49:19Z",
-      "updatedAt": "2026-12-15T14:20:13Z",
+      "updatedAt": "2026-12-18T19:43:02Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "VeriCommons",
+          "authorAssociation": "NONE",
+          "body": "I support the proposed split between the core document and the architecture document.\n\nI tested the four cases covered by the proposed additions to Sections 7.4 and 7.5 against the current wire format, using a harness around the demo tool and an independent verifier. All test data was synthetic.\n\nEach case exposed a different gap when the corresponding check was omitted.\n\n- A `notBefore` cutoff accepted a certificate backdated after the freeze. An index bound rejected it.\n- Bounding only the current log left an earlier log open to additional entries.\n- Per-log index bounds alone accepted a newly signed subtree below the bound when the CA and a compromised cosigner together still satisfied the accepted quorum. Removing that cosigner from the policy rejected it in this configuration.\n- After removing the cosigner, a forged subtree previously installed as trusted under the old policy still allowed a forged landmark-relative certificate to pass Step 11. Applying the revised policy to the cached subtree closed that gap.\n\nWith the corresponding checks enabled, both verifiers rejected all four cases.\n\nTwo observations for the proposed text and the architecture guidance.\n\n**1. Re-establishing trust without replacing the proof**\n\nIn the RFC 5035 case, the evidence establishing trust in the subtree has to satisfy the revised policy. In my test, the original checkpoint was cosigned by the CA and the retiring cosigner and no longer met that policy.\n\nA later checkpoint cosigned under the revised policy, together with a subtree consistency proof, re-established trust in the same active landmark subtree. The original certificate then verified at Step 11 without changing a single byte, and its `SigningCertificateV2` hash still matched.\n\nReplacing the proof preserved the `TBSCertificate` but changed the full-certificate hash.\n\n**2. An incorrectly trusted subtree also affects availability**\n\nThe same cached subtree that accepted the forged certificate rejected the honest landmark-relative certificate for the same log and interval. Step 11 returns failure on a hash mismatch without falling through to Step 12.\n\nSection 7.1 already describes trusted subtrees as consistent with the relying party's cosigner requirements. The proposed addition to Section 7.4 makes explicit what happens when those requirements change.\n\nThere is also a compatibility cost to immediate removal. In the absence of a matching trusted subtree, an honest standalone certificate that depended on the removed cosigner to satisfy the quorum was rejected. Index-bounded retirement preserved that certificate in my test, but did not address the two compromise cases above.\n\nI think that distinction is worth keeping explicit in the architecture document when discussing planned retirement and recovery from key compromise.",
+          "createdAt": "2026-12-17T22:46:13Z",
+          "updatedAt": "2026-12-17T22:46:13Z"
+        },
+        {
+          "author": "sgmenda",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "Thanks @grittygrease \n\nI agree that draft-sanketh-plants-mtc-architecture is the better home for operational guidance like freezes, cosigner retirement, and key compromise.",
+          "createdAt": "2026-12-18T19:43:02Z",
+          "updatedAt": "2026-12-18T19:43:02Z"
+        }
+      ]
     },
     {
       "number": 382,
@@ -4530,6 +4566,22 @@
           "updatedAt": "2026-12-15T19:04:07Z"
         }
       ]
+    },
+    {
+      "number": 390,
+      "id": "I_kwDOJIBkVc8AAAABpZVPPw",
+      "title": "Missing information for the oldest active landmark",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/390",
+      "state": "CLOSED",
+      "author": "egudzenko",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "In Section 6.4.3 we have these:\n\n> A serving protocol that publishes landmarks SHOULD publish enough information to determine each active landmark's number, tree size, and expiration time.\n\nSo we recommend publishing each active landmark's number, tree size, and expiration time. However, Section 6.4.1 also requires the previous landmark's tree size to determine the landmark subtrees:\n\n> Otherwise, let tree_size be landmark L's tree size and prev_tree_size be that of landmark L - 1.\n\nFor example, suppose the only active landmark has tree size 10. For entry 7, a previous tree size of 4 yields subtree [4,8), while a previous tree size of 6 yields [6,8). A new relying party cannot distinguish these cases from the active landmark alone.",
+      "createdAt": "2026-12-17T08:16:36Z",
+      "updatedAt": "2026-12-17T20:40:06Z",
+      "closedAt": "2026-12-17T20:40:05Z",
+      "comments": []
     }
   ],
   "pulls": [
@@ -26360,24 +26412,26 @@
       "id": "PR_kwDOJIBkVc8AAAABXXHh-g",
       "title": "demo: add VerifySubtreeConsistencyProof and vector verification tests",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/388",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "clearmann",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
       "labels": [],
       "body": "Currently `demo/log.go` implements `SubtreeConsistencyProof` generation, and `demo/vectors_test.go` / `demo/log_test.go` check the generated proof hashes, but `demo/` does not implement or exercise the verification procedure in Section 4.4.3 (unlike inclusion proofs, where `EvaluateSubtreeInclusionProof` is implemented and exercised against all vectors and negative cases).\n\nThis PR adds:\n- `VerifySubtreeConsistencyProof` in `demo/log.go`, following Section 4.4.3 (including the `n == 0` `root_hash == HASH()` check from #385).\n- Positive and negative verification checks in `TestSubtreeConsistencyProofVectors` matching all 6 items in Appendix C.1.3 (valid proofs, 1-byte / 1-hash truncation, 1-byte / 1-hash extension, modified subtree hash, and modified tree hash for non-empty subtrees and `n == 0`).\n- Verification of all 21 large-tree (48/63/64-bit) consistency proof vectors in `TestLargeConsistencyProofs`, plus `TestVerifySubtreeConsistencyProofEdgeCases` for invalid inputs and empty-tree/partial-subtree edge cases.\n\nTesting:\n- `gofmt -l demo/log.go demo/log_test.go demo/vectors_test.go` (clean)\n- `go vet ./...` (clean)\n- `go test -race -count=1 ./...` (pass; 100.0% statement coverage on `VerifySubtreeConsistencyProof`)",
       "createdAt": "2026-12-16T10:19:31Z",
-      "updatedAt": "2026-12-16T10:37:36Z",
+      "updatedAt": "2026-12-17T20:27:05Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "24d00ea4381ebbfd7fa15b1432f9d8c2cc9e7920",
       "headRepository": "clearmann/merkle-tree-certs",
       "headRefName": "demo-verify-consistency-proof",
       "headRefOid": "e4a83094810dc1a05652abafd76da39453645911",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-12-17T20:27:05Z",
+      "mergedAt": "2026-12-17T20:27:05Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "b97bf91e7b370ea18715a1cd1b3dc6cd85acc122"
+      },
       "comments": [
         {
           "author": "clearmann",
@@ -26400,6 +26454,19 @@
           "createdAt": "2026-12-16T10:19:39Z",
           "updatedAt": "2026-12-16T10:19:39Z",
           "comments": []
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfXHlXA",
+          "commit": {
+            "abbreviatedOid": "e4a8309"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Ah yeah, consistency proofs aren't needed as much outside the monitoring side of the ecosystem, but may as well implement it to make sure the algorithm works. Thanks!",
+          "createdAt": "2026-12-17T20:26:58Z",
+          "updatedAt": "2026-12-17T20:26:58Z",
+          "comments": []
         }
       ]
     },
@@ -26408,26 +26475,235 @@
       "id": "PR_kwDOJIBkVc8AAAABXjk8eg",
       "title": "Elaborate on split views a bit more",
       "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/389",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "davidben",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "Addresses the first half of #180\n\n@grittygrease, how does this look to you?",
       "createdAt": "2026-12-16T22:53:25Z",
-      "updatedAt": "2026-12-16T22:53:25Z",
+      "updatedAt": "2026-12-17T20:19:12Z",
       "baseRepository": "ietf-plants-wg/merkle-tree-certs",
       "baseRefName": "main",
       "baseRefOid": "765824546dd7fca5fe784d33d439830e8d5428e5",
       "headRepository": "ietf-plants-wg/merkle-tree-certs",
       "headRefName": "split-view-cons",
-      "headRefOid": "fabd68ce0eed2f220b333fedb03548a6b58246e6",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "4f0ff77f72186be1d377fd15d623c2a96877d6be",
+      "closedAt": "2026-12-17T20:19:09Z",
+      "mergedAt": "2026-12-17T20:19:09Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "8a11154426d3955c78db00ab4894052b7b959353"
+      },
+      "comments": [
+        {
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "body": "Added a note about freshness, which I think covers the same thing without being too opinionated about where the checkpoint comes from, though I do agree fetching it from the cosigner is the natural thing. Just avoids bringing in questions like what it means to fetch it from the cosigner. (HTTP? HTTPS? How do you authenticate that? This way we don't care.)",
+          "createdAt": "2026-12-17T20:18:51Z",
+          "updatedAt": "2026-12-17T20:18:51Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfTFyYA",
+          "commit": {
+            "abbreviatedOid": "fabd68c"
+          },
+          "author": "grittygrease",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "This looks good to me for the quorum-intersection and monitor-coverage half of #180.\n\nOne small note tied to my reply on #180: in the second bullet, it would help to say that monitors fetch those checkpoints from the cosigners themselves rather than only via the CA (matching `tlog-witness`'s Monitor Retrieval Mechanism), so a malicious CA cannot hide a newer or conflicting checkpoint signed by an honest cosigner. Either way, happy for this PR to land.",
+          "createdAt": "2026-12-17T16:25:31Z",
+          "updatedAt": "2026-12-17T16:25:31Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 391,
+      "id": "PR_kwDOJIBkVc8AAAABXqIPyw",
+      "title": "add more guidance on landmark information",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/391",
+      "state": "MERGED",
+      "author": "egudzenko",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Closes #390\n\nI believe this closes it. https://c2sp.org/mtc-tlog@v0.2.0#landmarks - does this already.",
+      "createdAt": "2026-12-17T08:21:33Z",
+      "updatedAt": "2026-12-17T20:40:04Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "765824546dd7fca5fe784d33d439830e8d5428e5",
+      "headRepository": "egudzenko/merkle-tree-certs",
+      "headRefName": "main",
+      "headRefOid": "4cf38d8e4386336cb1f5759b482591c15345ea3a",
+      "closedAt": "2026-12-17T20:40:04Z",
+      "mergedAt": "2026-12-17T20:40:04Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "ae30e37fd3eb72106be8fdfd1eee95851dce793e"
+      },
+      "comments": [
+        {
+          "author": "egudzenko",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "I by mistake applied changes that were intended for a different PR, reverted them with a force-push.",
+          "createdAt": "2026-12-17T08:55:33Z",
+          "updatedAt": "2026-12-17T08:55:33Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfXWDzw",
+          "commit": {
+            "abbreviatedOid": "4cf38d8"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "Thanks! Good catch!",
+          "createdAt": "2026-12-17T20:39:58Z",
+          "updatedAt": "2026-12-17T20:39:58Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 392,
+      "id": "PR_kwDOJIBkVc8AAAABXq3xvg",
+      "title": "Fix factual error in B.2",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/pull/392",
+      "state": "MERGED",
+      "author": "egudzenko",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Appendix B.2 states:\n\n> Otherwise, non-leaf nodes along the partial subtree's right edge will not be part of the original tree.\n\nHowever Figure 15 provides a counterexample, as [4,6) is a non leaf node on the right edge of the partial subtree [0,6) and is present in both trees.",
+      "createdAt": "2026-12-17T09:14:09Z",
+      "updatedAt": "2026-12-18T16:02:54Z",
+      "baseRepository": "ietf-plants-wg/merkle-tree-certs",
+      "baseRefName": "main",
+      "baseRefOid": "765824546dd7fca5fe784d33d439830e8d5428e5",
+      "headRepository": "egudzenko/merkle-tree-certs",
+      "headRefName": "b2-fix",
+      "headRefOid": "54aa2636aec93748b30d84ec8baae0e0d362746a",
+      "closedAt": "2026-12-18T16:02:54Z",
+      "mergedAt": "2026-12-18T16:02:54Z",
+      "mergedBy": "davidben",
+      "mergeCommit": {
+        "oid": "456af45fb670c81eca9e33f1d7526316aafa143a"
+      },
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfXlZxA",
+          "commit": {
+            "abbreviatedOid": "b97ebed"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "Ah good catch! Couple minor nitpicks.",
+          "createdAt": "2026-12-17T20:56:59Z",
+          "updatedAt": "2026-12-17T20:58:49Z",
+          "comments": [
+            {
+              "originalPosition": 5,
+              "body": "Nit: \"An example of misaligned tree\" reads weirdly to me without some articles in there. I think \"An example misaligned tree\" is fine. Or it could be \"An example of a misaligned tree which does not share intermediate notes with the full tree.\"\n",
+              "createdAt": "2026-12-17T20:56:59Z",
+              "updatedAt": "2026-12-17T20:58:49Z"
+            },
+            {
+              "originalPosition": 14,
+              "body": "Do we actually use this fact? Perhaps it's simpler to say:\n\n```suggestion\n* Subtrees whose sizes are not a power of two are called *partial subtrees*. A partial subtree's root node will be in the original tree of size `n`, if and only if `n = end`. Otherwise, not all nodes along the partial subtree's right edge will be present in the original tree.\n```\n\nI forget exactly, but I think when I wrote this, I was just trying to add color to \"A partial subtree's root node will be in the original tree of size `n`, if and only if `n = end`\".",
+              "createdAt": "2026-12-17T20:58:35Z",
+              "updatedAt": "2026-12-17T20:58:49Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfkFT6w",
+          "commit": {
+            "abbreviatedOid": "b97ebed"
+          },
+          "author": "egudzenko",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-18T15:30:47Z",
+          "updatedAt": "2026-12-18T15:30:47Z",
+          "comments": [
+            {
+              "originalPosition": 5,
+              "body": "Second variant looks good!\r\n<img width=\"836\" height=\"526\" alt=\"image\" src=\"https://github.com/user-attachments/assets/29b34c2a-f534-48ef-b8fb-0d1254de33a8\" />\r\n\r\nBut I believe you meant \"nodes\", right?",
+              "createdAt": "2026-12-18T15:30:47Z",
+              "updatedAt": "2026-12-18T15:30:47Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfkI6nA",
+          "commit": {
+            "abbreviatedOid": "b97ebed"
+          },
+          "author": "egudzenko",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-18T15:33:54Z",
+          "updatedAt": "2026-12-18T15:33:54Z",
+          "comments": [
+            {
+              "originalPosition": 14,
+              "body": "I agree, that level of detail isn't really necessary.",
+              "createdAt": "2026-12-18T15:33:54Z",
+              "updatedAt": "2026-12-18T15:33:54Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfkYU9w",
+          "commit": {
+            "abbreviatedOid": "b97ebed"
+          },
+          "author": "egudzenko",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-18T15:50:29Z",
+          "updatedAt": "2026-12-18T15:50:30Z",
+          "comments": [
+            {
+              "originalPosition": 5,
+              "body": "Or maybe it's too long... I'm honestly not sure. Please pick whichever you prefer, and let's leave it at that.",
+              "createdAt": "2026-12-18T15:50:29Z",
+              "updatedAt": "2026-12-18T15:50:30Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOJIBkVc8AAAABfkjXuQ",
+          "commit": {
+            "abbreviatedOid": "b97ebed"
+          },
+          "author": "davidben",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-18T16:02:47Z",
+          "updatedAt": "2026-12-18T16:02:47Z",
+          "comments": [
+            {
+              "originalPosition": 5,
+              "body": "Eh, works for me. *shrug*",
+              "createdAt": "2026-12-18T16:02:47Z",
+              "updatedAt": "2026-12-18T16:02:47Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
