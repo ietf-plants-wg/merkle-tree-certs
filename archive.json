@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-20T04:42:13.743902+00:00",
+  "timestamp": "2026-12-29T06:54:00.535374+00:00",
   "repo": "ietf-plants-wg/merkle-tree-certs",
   "labels": [
     {
@@ -4581,6 +4581,22 @@
       "createdAt": "2026-12-17T08:16:36Z",
       "updatedAt": "2026-12-17T20:40:06Z",
       "closedAt": "2026-12-17T20:40:05Z",
+      "comments": []
+    },
+    {
+      "number": 393,
+      "id": "I_kwDOJIBkVc8AAAABs8mCmA",
+      "title": "Clarify how to handle a partial hash in a subtree inclusion proof",
+      "url": "https://github.com/ietf-plants-wg/merkle-tree-certs/issues/393",
+      "state": "OPEN",
+      "author": "b7n0de",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Thank you for the draft. In -09, Section 4.3.2 does not say what to do if `inclusion_proof` ends in a partial hash.\n\n### Smallest example\n\nFor subtree `[0, 1)` and index 0 the proof is empty. With one byte, `00`, evaluation should fail.\n\n- **Before.** In -06 the elements were `HashValue`, so a partial one was a decoding error. #345 changed the type to `opaque`.\n- **Now.** Appendix C.1.2 expects failure if one byte is added.\n- **Measured.** We added one byte to eleven proofs. Our second reader accepts all if it reads only whole hashes, none if it checks the length.\n\n### Proposal\n\nA first step in Section 4.3.2:\n\n> For a proof encoded as in Section 6.2, fail proof evaluation if the byte length of `inclusion_proof` is not a multiple of `HASH_SIZE`.\n\nWhen we froze our first reader, we knew the draft's examples, the Appendix C headings and the `demo` filenames.\n\nAssisted by little helpers.\n",
+      "createdAt": "2026-12-27T14:25:24Z",
+      "updatedAt": "2026-12-27T14:25:24Z",
+      "closedAt": null,
       "comments": []
     }
   ],
