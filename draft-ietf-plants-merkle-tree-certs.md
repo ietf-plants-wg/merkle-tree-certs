@@ -571,7 +571,7 @@ In some cases, not every node of a subtree will appear in the larger Merkle Tree
 
 Subtrees are Merkle Trees, so entries can be proven to be contained in the subtree. A subtree inclusion proof for entry `index` of the subtree `[start, end)` is a Merkle inclusion proof, as defined in {{Section 2.1.3.1 of !RFC9162}}, where `m` is `index - start` and the tree inputs are `D[start:end]`.
 
-Subtree inclusion proofs contain a sequence of nodes that are sufficient to reconstruct the subtree hash, `MTH(D[start:end])`, out of the hash for entry `index`, `MTH({d[index]})`, thus demonstrating that the subtree hash contains the entry's hash.
+Subtree inclusion proofs contain a sequence of nodes that are sufficient to reconstruct the subtree hash, `MTH(D[start:end])`, out of the hash for entry `index`, `MTH({d[index]})`, thus demonstrating that the subtree hash contains the entry's hash. Each node has a fixed length (the size of the hash), so a subtree inclusion proof can be represented as a byte string by concatenating the nodes together.
 
 A subtree inclusion proof for a subtree of size `n` contains at most ceil(log2(n)) hashes, or `BIT_WIDTH(n - 1)` hashes.
 
@@ -646,7 +646,7 @@ Given a subtree inclusion proof, `inclusion_proof`, for entry `index`, with hash
 
 A subtree `[start, end)` can be efficiently proven to be consistent with the full Merkle Tree. That is, given `MTH(D[start:end])` and `MTH(D_n)`, the proof demonstrates that the input `D[start:end]` to the subtree hash was equal to the corresponding elements of the input `D_n` to the Merkle Tree hash.
 
-Subtree consistency proofs contain sufficient nodes to reconstruct both the subtree hash, `MTH(D[start:end])`, and the original tree hash, `MTH(D_n)`, in such a way that every input to the subtree hash was also incorporated into the original tree hash.
+Subtree consistency proofs contain sufficient nodes to reconstruct both the subtree hash, `MTH(D[start:end])`, and the original tree hash, `MTH(D_n)`, in such a way that every input to the subtree hash was also incorporated into the original tree hash. Each node has a fixed length (the size of the hash), so a subtree consistency proof can be represented as a byte string by concatenating the nodes together.
 
 ### Generating a Subtree Consistency Proof
 
@@ -1488,11 +1488,13 @@ When verifying the signature of an X.509 certificate (Step (a)(1) of {{Section 6
 
 9. Let `entry_hash` be the hash of the entry, `MTH({entry}) = HASH(0x00 || entry)`, as defined in {{Section 2.1.1 of !RFC9162}}.
 
-10. Let `expected_subtree_hash` be the result of evaluating the MTCProof's `inclusion_proof` for entry `index`, with hash `entry_hash`, of the subtree described by the MTCProof's `start` and `end`, following the procedure in {{evaluating-a-subtree-inclusion-proof}}. If evaluation fails, abort this process and fail verification.
+10. Decode the MTCProof's `inclusion_proof` as a concatenated list of hash values, each of length `HASH_SIZE`. If this is not possible, i.e. `inclusion_proof`'s length is not a multiple of `HASH_SIZE`, abort this process and fail verification. This step and the following step MAY be combined in implementations that represent inclusion proofs in this concatenated form.
 
-11. If `log_number`, `start`, and `end` match a trusted subtree ({{trusted-subtrees}}) for the CA, check that `expected_subtree_hash` is equal to the trusted subtree's hash. Return success if it matches and failure if it does not.
+11. Let `expected_subtree_hash` be the result of evaluating the decoded inclusion proof for entry `index`, with hash `entry_hash`, of the subtree described by the MTCProof's `start` and `end`, following the procedure in {{evaluating-a-subtree-inclusion-proof}}. If evaluation fails, abort this process and fail verification.
 
-12. Otherwise, check that the MTCProof's `signatures` contain a sufficient set of valid signatures from cosigners to satisfy the relying party's cosigner requirements ({{trusted-cosigners}}). Unrecognized cosigners MUST be ignored.
+12. If `log_number`, `start`, and `end` match a trusted subtree ({{trusted-subtrees}}) for the CA, check that `expected_subtree_hash` is equal to the trusted subtree's hash. Return success if it matches and failure if it does not.
+
+13. Otherwise, check that the MTCProof's `signatures` contain a sufficient set of valid signatures from cosigners to satisfy the relying party's cosigner requirements ({{trusted-cosigners}}). Unrecognized cosigners MUST be ignored.
 
    Signatures are verified as described in {{signature-format}}. For each signature verification, the CosignedSubtree structure is constructed as follows:
 
